@@ -1,0 +1,1519 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Escucha Era — Adivina el año de la canción</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+      scroll-behavior: smooth;
+    }
+    button, a, label, select, input {
+      touch-action: manipulation;
+    }
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .safe-bottom {
+      padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 1.25rem));
+    }
+    @keyframes scanLine {
+      0% { transform: translateY(0%); opacity: 0.25; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(200px); opacity: 0.25; }
+    }
+    .scan-laser {
+      animation: scanLine 2.1s ease-in-out infinite;
+      background: linear-gradient(90deg, transparent, #f59e0b, #fde047, #f59e0b, transparent);
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.9);
+    }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBounce 0.9s ease-in-out infinite;
+    }
+    .eq-paused .eq-bar {
+      animation-play-state: paused;
+      transform: scaleY(0.2);
+    }
+    .video-aspect {
+      position: relative;
+      width: 100%;
+      min-height: 220px;
+      padding-top: 56.25%;
+    }
+    .video-aspect > iframe,
+    .video-aspect > .player-inner {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    .glass-panel {
+      background: rgba(24, 24, 27, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 antialiased">
+
+  <!-- Compact Mobile-First Header -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-zinc-950/92 backdrop-blur-md safe-top">
+    <div class="max-w-lg mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-900/40 shrink-0">
+          <i data-lucide="disc-3" class="w-4 h-4 text-zinc-950"></i>
+        </div>
+        <div class="min-w-0 leading-tight"><h1 class="text-base font-bold tracking-tight truncate">Escucha Era</h1><p class="text-[10px] text-amber-300/80 truncate">1960–2026 · Escanea y adivina el año</p></div>
+      </div>
+
+      <span id="statusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium bg-zinc-800/90 text-zinc-300 border border-white/10 shrink-0">
+        <span id="statusDot" class="w-2 h-2 rounded-full bg-zinc-500"></span>
+        <span id="statusText">Cámara detenida</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- Mobile-First Single Column Flow: QR Camera Scanner ALWAYS FIRST at the top -->
+  <main class="flex-1 max-w-lg w-full mx-auto px-3 sm:px-4 pt-3 safe-bottom flex flex-col gap-4">
+
+
+
+    <!-- 1. QR Camera Scanner (Strictly Camera Only) -->
+    <section id="scannerSection" class="glass-panel rounded-2xl p-3 sm:p-4 flex flex-col gap-3 shadow-2xl shadow-black/50">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <i data-lucide="scan-qr-code" class="w-4 h-4 text-amber-400 shrink-0"></i>
+          <h2 class="text-sm font-semibold text-white">Escanea tu tarjeta QR</h2>
+        </div>
+
+        <div class="flex items-center gap-1.5">
+          <button id="torchBtn" type="button" title="Linterna"
+            class="hidden min-h-[38px] min-w-[38px] inline-flex items-center justify-center px-2.5 rounded-xl text-xs font-medium bg-zinc-800 active:scale-95 hover:bg-zinc-700 text-zinc-200 transition">
+            <i data-lucide="flashlight" class="w-4 h-4"></i>
+          </button>
+          <button id="switchCameraBtn" type="button" title="Cambiar cámara"
+            class="min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-xl text-xs font-medium bg-zinc-800 active:scale-95 hover:bg-zinc-700 text-zinc-200 transition">
+            <i data-lucide="switch-camera" class="w-4 h-4"></i>
+            <span>Cambiar</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Camera Viewfinder -->
+      <div class="relative w-full aspect-square max-h-[360px] mx-auto rounded-2xl overflow-hidden bg-black border border-white/10 flex items-center justify-center">
+        <video id="cameraVideo" class="w-full h-full object-cover hidden" playsinline muted></video>
+        <canvas id="scanCanvas" class="hidden"></canvas>
+        <canvas id="overlayCanvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+
+        <!-- Idle / Error Placeholder -->
+        <div id="cameraPlaceholder" class="absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-gradient-to-b from-zinc-900 to-black">
+          <div class="w-16 h-16 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center mb-3">
+            <i data-lucide="camera" class="w-8 h-8 text-amber-400"></i>
+          </div>
+          <p id="cameraPlaceholderTitle" class="text-sm font-semibold text-zinc-100">Listo para escanear</p>
+          <p id="cameraPlaceholderMsg" class="text-xs text-zinc-400 mt-1 max-w-[250px]">
+            Activa la cámara para desbloquear el sonido y apunta a una tarjeta del juego para escuchar la canción.
+          </p>
+        </div>
+
+        <!-- Viewfinder Brackets -->
+        <div id="viewfinder" class="hidden absolute inset-0 pointer-events-none flex items-center justify-center">
+          <div class="relative w-52 h-52 sm:w-56 sm:h-56">
+            <span class="absolute top-0 left-0 w-8 h-8 border-t-4 border-l-4 border-amber-400 rounded-tl-xl"></span>
+            <span class="absolute top-0 right-0 w-8 h-8 border-t-4 border-r-4 border-amber-400 rounded-tr-xl"></span>
+            <span class="absolute bottom-0 left-0 w-8 h-8 border-b-4 border-l-4 border-amber-400 rounded-bl-xl"></span>
+            <span class="absolute bottom-0 right-0 w-8 h-8 border-b-4 border-r-4 border-amber-400 rounded-br-xl"></span>
+            <div class="scan-laser absolute left-2 right-2 top-2 h-0.5 rounded-full"></div>
+          </div>
+        </div>
+
+        <!-- Paused Overlay -->
+        <div id="scanPausedOverlay" class="hidden absolute inset-0 bg-black/75 backdrop-blur-sm flex flex-col items-center justify-center p-5 text-center">
+          <div class="w-12 h-12 rounded-full bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center mb-2">
+            <i data-lucide="volume-2" class="w-6 h-6 text-emerald-400"></i>
+          </div>
+          <p class="text-sm font-semibold text-white">¡Escucha con atención!</p>
+          <p id="pausedModeLabel" class="text-xs text-zinc-300 mt-1">Reproduciendo con sonido activo</p>
+          <button id="resumeOverlayBtn" type="button"
+            class="mt-4 min-h-[44px] px-5 rounded-xl bg-emerald-600 active:scale-95 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+            Escanear otro QR
+          </button>
+        </div>
+      </div>
+
+      <!-- Camera Selector (only shown if multiple cameras exist) -->
+      <div id="cameraSelectWrap" class="hidden">
+        <label for="cameraSelect" class="block text-[11px] font-medium text-zinc-400 mb-1">Cámara seleccionada</label>
+        <select id="cameraSelect"
+          class="w-full min-h-[42px] px-3 rounded-xl bg-zinc-900 border border-white/10 text-xs text-zinc-200 focus:outline-none focus:ring-2 focus:ring-red-500/60">
+        </select>
+      </div>
+
+      <!-- Single Large Mobile-Friendly Camera Action Button -->
+      <button id="toggleCameraBtn" type="button"
+        class="w-full min-h-[50px] inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-amber-500 active:scale-[0.98] hover:bg-amber-400 text-sm font-bold text-zinc-950 shadow-lg shadow-amber-900/35 transition">
+        <i data-lucide="camera" class="w-4 h-4"></i>
+        <span id="toggleCameraLabel">Iniciar cámara</span>
+      </button>
+    </section>
+
+    <!-- 2. Unified Autoplay Player (Audio-Only HTML5 OR Hardened YouTube IFrame) -->
+    <section id="playerCard" class="glass-panel rounded-2xl overflow-hidden shadow-2xl shadow-black/50">
+      <div class="px-3.5 py-2.5 border-b border-white/10 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <i id="nowPlayingIcon" data-lucide="music" class="w-4 h-4 text-red-500 shrink-0"></i>
+          <span id="nowPlayingTitle" class="text-xs sm:text-sm font-semibold text-zinc-200 truncate">Esperando tarjeta QR…</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+            <i data-lucide="volume-2" class="w-3 h-3"></i>
+            <span>100%</span>
+          </span>
+          <a id="openExternalLink" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer"
+            class="min-h-[34px] inline-flex items-center gap-1 px-2.5 rounded-lg text-xs font-medium bg-red-600/90 active:scale-95 hover:bg-red-500 text-white transition pointer-events-none opacity-35">
+            <span id="openExternalLabel">Abrir</span>
+            <i data-lucide="external-link" class="w-3 h-3"></i>
+          </a>
+        </div>
+      </div>
+
+      <!-- Idle State -->
+      <div id="playerPlaceholder" class="p-7 flex flex-col items-center justify-center text-center bg-gradient-to-b from-zinc-900 to-black min-h-[200px]">
+        <div class="w-12 h-12 rounded-2xl bg-red-500/15 border border-red-500/30 flex items-center justify-center mb-2.5">
+          <i data-lucide="volume-2" class="w-6 h-6 text-red-400"></i>
+        </div>
+        <p class="text-sm font-semibold text-white">¿De qué año es esta canción?</p>
+        <p class="text-xs text-zinc-400 mt-1 max-w-xs">
+          Escanea una tarjeta con la cámara para escuchar la canción al 100% (compatible con audio MP3/M4A/WAV/OGG y YouTube).
+        </p>
+      </div>
+
+      <!-- Mode A: Direct Audio-Only Player (no controls, unmutable in page) -->
+      <div id="audioPlayerView" class="hidden p-5 bg-gradient-to-br from-zinc-900 via-zinc-950 to-black">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0">
+            <div id="audioEqualizer" class="eq-paused flex items-end gap-1 h-7">
+              <span class="eq-bar w-1.5 h-7 rounded-full bg-emerald-400" style="animation-delay: 0ms;"></span>
+              <span class="eq-bar w-1.5 h-7 rounded-full bg-emerald-300" style="animation-delay: 180ms;"></span>
+              <span class="eq-bar w-1.5 h-7 rounded-full bg-emerald-500" style="animation-delay: 360ms;"></span>
+              <span class="eq-bar w-1.5 h-7 rounded-full bg-emerald-300" style="animation-delay: 120ms;"></span>
+            </div>
+          </div>
+          <div class="min-w-0 flex-1">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mb-1">
+              SOLO AUDIO
+            </span>
+            <p id="audioTrackName" class="text-sm font-semibold text-white truncate">Pista de audio</p>
+            <p id="audioStatusLabel" class="text-[11px] text-zinc-400">Cargando audio…</p>
+          </div>
+        </div>
+
+        <!-- Read-only progress bar (no mute/pause controls) -->
+        <div class="mt-4">
+          <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+            <div id="audioProgressFill" class="h-full bg-gradient-to-r from-emerald-500 to-teal-300 transition-[width] duration-200" style="width: 0%;"></div>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[11px] text-zinc-400 tabular-nums">
+            <span id="audioCurrentTime">0:00</span>
+            <span id="audioDuration">0:00</span>
+          </div>
+        </div>
+
+        <audio id="nativeAudio" playsinline preload="auto" class="hidden"></audio>
+      </div>
+
+      <!-- Mode B: Hardened YouTube Player (visible min size per YouTube policy, controls hidden, click shield active) -->
+      <div id="ytPlayerView" class="hidden relative bg-black">
+        <div class="video-aspect" id="playerWrapper">
+          <div id="ytPlayerMount" class="player-inner"></div>
+          <!-- Transparent shield prevents tapping player to mute/pause from screen -->
+          <div id="ytTouchShield" class="absolute inset-0 z-10 bg-transparent" aria-hidden="true"></div>
+        </div>
+      </div>
+
+      <!-- Track Title & Author Bar (below the video) -->
+      <div id="trackInfoBar" class="hidden px-4 py-3 bg-zinc-900/90 border-t border-white/10 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="music-2" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <p id="trackTitleText" class="text-sm font-bold text-white truncate">Cargando canción…</p>
+          <p id="trackAuthorText" class="text-xs text-amber-300/90 truncate">Obteniendo autor…</p>
+        </div>
+      </div>
+
+      <!-- Player Notice -->
+      <div id="playerNotice" class="hidden px-3.5 py-2.5 bg-amber-500/10 border-t border-amber-500/20 text-amber-200 text-xs flex items-center justify-between gap-3">
+        <span id="playerNoticeText"></span>
+        <button id="dismissNoticeBtn" type="button" class="text-amber-300 hover:text-white shrink-0 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="px-3.5 py-2.5 bg-zinc-900/70 border-t border-white/5 flex items-center justify-between gap-2 text-xs text-zinc-400">
+        <span id="mediaMetaText" class="truncate">Sin pista cargada</span>
+        <button id="resumeScanBtn" type="button"
+          class="hidden min-h-[34px] inline-flex items-center gap-1.5 px-3 rounded-lg bg-emerald-600 active:scale-95 hover:bg-emerald-500 text-white font-medium transition shrink-0">
+          <i data-lucide="scan-line" class="w-3.5 h-3.5"></i>
+          <span>Escanear otro</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. Scanner Options -->
+    <section class="glass-panel rounded-2xl p-4 space-y-3.5">
+      <div class="flex items-center gap-2">
+        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-zinc-400"></i>
+        <h3 class="text-sm font-semibold text-zinc-200">Opciones</h3>
+      </div>
+
+      <label class="flex items-center justify-between gap-3 cursor-pointer min-h-[40px]">
+        <div>
+          <p class="text-xs font-medium text-zinc-200">Pausar escáner al reproducir</p>
+          <p class="text-[11px] text-zinc-400">Evita que el mismo QR reinicie la pista</p>
+        </div>
+        <input id="pauseOnPlayToggle" type="checkbox" checked
+          class="w-5 h-5 accent-amber-500 rounded cursor-pointer shrink-0" />
+      </label>
+
+      <label class="flex items-center justify-between gap-3 cursor-pointer min-h-[40px]">
+        <div>
+          <p class="text-xs font-medium text-zinc-200">Sonido de confirmación al leer QR</p>
+          <p class="text-[11px] text-zinc-400">Emite un tono breve y vibra al detectar el código</p>
+        </div>
+        <input id="beepToggle" type="checkbox" checked
+          class="w-5 h-5 accent-amber-500 rounded cursor-pointer shrink-0" />
+      </label>
+
+      <div class="rounded-xl bg-zinc-900/70 border border-white/5 px-3 py-2.5 text-[11px] text-zinc-400 leading-relaxed">
+        El audio se fuerza al <strong>100% sin botón de silencio</strong> y con controles ocultos. Los botones físicos de volumen del teléfono siguen dependiendo del sistema operativo.
+      </div>
+    </section>
+
+    <!-- 4. Scanned QR History -->
+    <section class="glass-panel rounded-2xl p-4">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4 text-zinc-400"></i>
+          <h3 class="text-sm font-semibold text-zinc-200">Historial</h3>
+          <span id="historyCount" class="text-[11px] px-2 py-0.5 rounded-full bg-zinc-800 text-zinc-400">0</span>
+        </div>
+        <button id="clearHistoryBtn" type="button"
+          class="min-h-[34px] px-2 text-xs text-zinc-400 hover:text-red-400 transition inline-flex items-center gap-1 disabled:opacity-30" disabled>
+          <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          <span>Limpiar</span>
+        </button>
+      </div>
+
+      <div id="historyList" class="space-y-2 max-h-60 overflow-y-auto custom-scroll pr-0.5">
+        <p id="historyEmpty" class="text-xs text-zinc-500 py-4 text-center">
+          Aquí aparecerán las tarjetas escaneadas en esta partida.
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Floating Brave Recommendation Modal (auto-shown only when NOT running in Brave) -->
+  <div id="braveBanner" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="braveModalTitle">
+    <div class="relative w-full max-w-sm rounded-3xl border border-amber-400/40 bg-zinc-950/95 p-5 shadow-2xl shadow-black/80">
+      <button id="dismissBraveBtn" type="button" title="Cerrar aviso"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white inline-flex items-center justify-center transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="shield-alert" class="w-6 h-6 text-amber-400"></i>
+      </div>
+
+      <h2 id="braveModalTitle" class="text-base font-bold text-white text-center">Ábrelo con Brave</h2>
+      <p class="text-xs text-zinc-300 text-center mt-1.5 leading-relaxed">
+        Para evitar comerciales en las canciones de YouTube durante el juego, usa el navegador <strong class="text-amber-300">Brave</strong>.
+      </p>
+
+      <div class="mt-4 flex flex-col gap-2">
+        <a id="openInBraveAndroid"
+          href="intent://antonsimal.github.io/Escucha-Era/#Intent;scheme=https;package=com.brave.browser;end"
+          class="hidden w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold shadow-lg shadow-amber-900/30 transition">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>Abrir en Brave ahora</span>
+        </a>
+
+        <div class="grid grid-cols-2 gap-2">
+          <a href="https://play.google.com/store/apps/details?id=com.brave.browser&amp;hl=es_MX" target="_blank" rel="noopener noreferrer"
+            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-100 text-xs font-semibold transition">
+            <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+            <span>Android</span>
+          </a>
+          <a href="https://apps.apple.com/es/app/brave-navegador-web-privado/id1052879175" target="_blank" rel="noopener noreferrer"
+            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-100 text-xs font-semibold transition">
+            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i>
+            <span>iOS</span>
+          </a>
+        </div>
+
+        <button id="copyAppUrlBtn" type="button"
+          class="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 text-xs font-medium transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>Copiar enlace para Brave</span>
+        </button>
+
+        <button id="continueBrowserBtn" type="button"
+          class="w-full min-h-[38px] text-[11px] text-zinc-400 hover:text-zinc-200 transition mt-0.5">
+          Continuar en este navegador
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- State ---
+      const STORAGE_KEY = 'escucha_era_history_v1';
+      const AUDIO_EXT_REGEX = /\.(mp3|m4a|wav|ogg|aac|flac|opus|webm)(\?|#|$)/i;
+
+      let stream = null;
+      let videoTrack = null;
+      let isTorchOn = false;
+      let rafId = null;
+      let isCameraActive = false;
+      let isScanPaused = false;
+      let currentFacingMode = 'environment';
+      let selectedDeviceId = null;
+      let lastScannedText = '';
+      let lastScannedTime = 0;
+
+      let currentMedia = null; // { type: 'youtube'|'audio', id?, url, start?, label }
+      let ytPlayer = null;
+      let ytApiReady = false;
+      let pendingYouTube = null;
+      let volumeGuardTimer = null;
+      let audioCtxUnlocked = false;
+      let sharedAudioCtx = null;
+
+      let history = loadHistory();
+
+      // --- DOM Elements ---
+      const scannerSection = document.getElementById('scannerSection');
+      const cameraVideo = document.getElementById('cameraVideo');
+      const scanCanvas = document.getElementById('scanCanvas');
+      const overlayCanvas = document.getElementById('overlayCanvas');
+      const scanCtx = scanCanvas.getContext('2d', { willReadFrequently: true });
+      const overlayCtx = overlayCanvas.getContext('2d');
+
+      const cameraPlaceholder = document.getElementById('cameraPlaceholder');
+      const cameraPlaceholderTitle = document.getElementById('cameraPlaceholderTitle');
+      const cameraPlaceholderMsg = document.getElementById('cameraPlaceholderMsg');
+      const viewfinder = document.getElementById('viewfinder');
+      const scanPausedOverlay = document.getElementById('scanPausedOverlay');
+      const pausedModeLabel = document.getElementById('pausedModeLabel');
+      const cameraSelectWrap = document.getElementById('cameraSelectWrap');
+      const cameraSelect = document.getElementById('cameraSelect');
+
+      const toggleCameraBtn = document.getElementById('toggleCameraBtn');
+      const toggleCameraLabel = document.getElementById('toggleCameraLabel');
+      const switchCameraBtn = document.getElementById('switchCameraBtn');
+      const torchBtn = document.getElementById('torchBtn');
+      const resumeScanBtn = document.getElementById('resumeScanBtn');
+      const resumeOverlayBtn = document.getElementById('resumeOverlayBtn');
+
+      const statusDot = document.getElementById('statusDot');
+      const statusText = document.getElementById('statusText');
+
+      const playerCard = document.getElementById('playerCard');
+      const playerPlaceholder = document.getElementById('playerPlaceholder');
+      const audioPlayerView = document.getElementById('audioPlayerView');
+      const audioEqualizer = document.getElementById('audioEqualizer');
+      const audioTrackName = document.getElementById('audioTrackName');
+      const audioStatusLabel = document.getElementById('audioStatusLabel');
+      const audioProgressFill = document.getElementById('audioProgressFill');
+      const audioCurrentTime = document.getElementById('audioCurrentTime');
+      const audioDuration = document.getElementById('audioDuration');
+      const nativeAudio = document.getElementById('nativeAudio');
+
+      const ytPlayerView = document.getElementById('ytPlayerView');
+      const ytPlayerMount = document.getElementById('ytPlayerMount');
+      const nowPlayingIcon = document.getElementById('nowPlayingIcon');
+      const nowPlayingTitle = document.getElementById('nowPlayingTitle');
+      const mediaMetaText = document.getElementById('mediaMetaText');
+      const openExternalLink = document.getElementById('openExternalLink');
+      const openExternalLabel = document.getElementById('openExternalLabel');
+      const playerNotice = document.getElementById('playerNotice');
+      const playerNoticeText = document.getElementById('playerNoticeText');
+      const dismissNoticeBtn = document.getElementById('dismissNoticeBtn');
+
+      const braveBanner = document.getElementById('braveBanner');
+      const dismissBraveBtn = document.getElementById('dismissBraveBtn');
+      const openInBraveAndroid = document.getElementById('openInBraveAndroid');
+      const copyAppUrlBtn = document.getElementById('copyAppUrlBtn');
+
+      const trackInfoBar = document.getElementById('trackInfoBar');
+      const trackTitleText = document.getElementById('trackTitleText');
+      const trackAuthorText = document.getElementById('trackAuthorText');
+
+      const pauseOnPlayToggle = document.getElementById('pauseOnPlayToggle');
+      const beepToggle = document.getElementById('beepToggle');
+
+      const historyList = document.getElementById('historyList');
+      const historyEmpty = document.getElementById('historyEmpty');
+      const historyCount = document.getElementById('historyCount');
+      const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+      const toastContainer = document.getElementById('toastContainer');
+
+      // --- Copy Text Helper with Fallback ---
+      function copyTextWithFallback(text, successMsg) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg || 'Enlace copiado.', 'success');
+          }).catch(function () {
+            legacyCopy(text, successMsg);
+          });
+        } else {
+          legacyCopy(text, successMsg);
+        }
+      }
+
+      function legacyCopy(text, successMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(successMsg || 'Enlace copiado.', 'success');
+        } catch (e) {
+          showToast('No se pudo copiar automáticamente.', 'error');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // --- Brave Browser Detection ---
+      async function detectBraveAndSetup() {
+        const ua = navigator.userAgent || '';
+        const isAndroid = /Android/i.test(ua);
+        let isBrave = false;
+        try {
+          if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+            isBrave = await navigator.brave.isBrave();
+          }
+        } catch (e) {
+          isBrave = false;
+        }
+        if (!isBrave) {
+          if (isAndroid && openInBraveAndroid) {
+            openInBraveAndroid.classList.remove('hidden');
+          }
+          if (braveBanner) {
+            braveBanner.classList.remove('hidden');
+          }
+          refreshIcons();
+        }
+      }
+
+      // --- Display Song Title & Author Below Player ---
+      function setTrackInfo(title, author) {
+        if (!trackInfoBar) return;
+        trackInfoBar.classList.remove('hidden');
+        trackTitleText.textContent = title || 'Canción desconocida';
+        trackAuthorText.textContent = author || 'Autor no disponible';
+      }
+
+      async function fetchYouTubeMetadata(videoId) {
+        setTrackInfo('Canción de YouTube', 'Cargando autor y título…');
+        const embedUrl = 'https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + videoId);
+        try {
+          const res = await fetch(embedUrl);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!currentMedia || currentMedia.type !== 'youtube' || currentMedia.id !== videoId) return;
+          if (data && (data.title || data.author_name)) {
+            const title = data.title || ('Video ' + videoId);
+            const author = data.author_name || 'Canal de YouTube';
+            setTrackInfo(title, author);
+            currentMedia.label = title;
+            nowPlayingTitle.textContent = title;
+          } else {
+            setTrackInfo('Video ' + videoId, 'YouTube');
+          }
+        } catch (err) {
+          if (!currentMedia || currentMedia.type !== 'youtube' || currentMedia.id !== videoId) return;
+          syncYouTubeMetaFromPlayer(ytPlayer, videoId);
+          if (trackAuthorText.textContent === 'Cargando autor y título…') {
+            setTrackInfo('Video ' + videoId, 'YouTube');
+          }
+        }
+      }
+
+      function syncYouTubeMetaFromPlayer(player, videoId) {
+        if (!player || typeof player.getVideoData !== 'function') return;
+        try {
+          const data = player.getVideoData();
+          if (data && (data.title || data.author)) {
+            if (!currentMedia || currentMedia.type !== 'youtube' || currentMedia.id !== videoId) return;
+            const title = data.title || ('Video ' + videoId);
+            const author = data.author || 'Canal de YouTube';
+            setTrackInfo(title, author);
+            currentMedia.label = title;
+            nowPlayingTitle.textContent = title;
+          }
+        } catch (e) {}
+      }
+
+      // --- Initialize Icons ---
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // --- Unlock Audio Context on First User Gesture (helps mobile autoplay with sound) ---
+      function unlockAudioOnGesture() {
+        if (audioCtxUnlocked) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            sharedAudioCtx = sharedAudioCtx || new AudioCtx();
+            if (sharedAudioCtx.state === 'suspended') {
+              sharedAudioCtx.resume().catch(function () {});
+            }
+            const buffer = sharedAudioCtx.createBuffer(1, 1, 22050);
+            const src = sharedAudioCtx.createBufferSource();
+            src.buffer = buffer;
+            src.connect(sharedAudioCtx.destination);
+            src.start(0);
+          }
+          nativeAudio.muted = false;
+          nativeAudio.volume = 1;
+          audioCtxUnlocked = true;
+        } catch (err) {
+          // Ignore unlock restrictions
+        }
+      }
+
+      // --- Load YouTube IFrame API ---
+      (function loadYouTubeAPI() {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        const firstScript = document.getElementsByTagName('script')[0];
+        if (firstScript && firstScript.parentNode) {
+          firstScript.parentNode.insertBefore(tag, firstScript);
+        } else {
+          document.head.appendChild(tag);
+        }
+      })();
+
+      window.onYouTubeIframeAPIReady = function () {
+        ytApiReady = true;
+        if (pendingYouTube) {
+          const toPlay = pendingYouTube;
+          pendingYouTube = null;
+          playWithYouTubeAPI(toPlay.id, toPlay.start);
+        }
+      };
+
+      // --- Utility: Toast Notification ---
+      function showToast(message, type) {
+        const toast = document.createElement('div');
+        const colors = {
+          success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-100',
+          error: 'bg-red-950/95 border-red-500/40 text-red-100',
+          info: 'bg-zinc-900/95 border-white/15 text-zinc-100'
+        };
+        toast.className = 'pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium text-center shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 translate-y-2 ' + (colors[type] || colors.info);
+        toast.textContent = message;
+        toastContainer.appendChild(toast);
+
+        requestAnimationFrame(function () {
+          toast.classList.remove('opacity-0', 'translate-y-2');
+        });
+
+        setTimeout(function () {
+          toast.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(function () {
+            if (toast.parentNode) toast.parentNode.removeChild(toast);
+          }, 300);
+        }, 3000);
+      }
+
+      function showPlayerNotice(text) {
+        playerNoticeText.textContent = text;
+        playerNotice.classList.remove('hidden');
+      }
+
+      function hidePlayerNotice() {
+        playerNotice.classList.add('hidden');
+      }
+
+      // --- Utility: Confirmation Beep + Vibration ---
+      function playBeep() {
+        if (navigator.vibrate) {
+          try { navigator.vibrate(90); } catch (e) {}
+        }
+        if (!beepToggle.checked) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          const ctx = sharedAudioCtx || (AudioCtx ? new AudioCtx() : null);
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(function () {});
+          }
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(1174.66, ctx.currentTime + 0.08);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.17);
+        } catch (err) {
+          // Ignore audio errors
+        }
+      }
+
+      // --- Parse QR Content: Direct Audio OR YouTube ---
+      function parseStartSeconds(value) {
+        if (!value) return 0;
+        if (/^\d+$/.test(value)) return parseInt(value, 10);
+        const match = value.match(/(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?/i);
+        if (!match) return 0;
+        return (parseInt(match[1] || '0', 10) * 3600) +
+               (parseInt(match[2] || '0', 10) * 60) +
+               parseInt(match[3] || '0', 10);
+      }
+
+      function getTrackLabelFromUrl(urlStr) {
+        try {
+          const u = new URL(urlStr);
+          const segments = u.pathname.split('/').filter(Boolean);
+          const last = segments[segments.length - 1] || u.hostname;
+          return decodeURIComponent(last).replace(/\.(mp3|m4a|wav|ogg|aac|flac|opus|webm)$/i, '');
+        } catch (e) {
+          return 'Pista de audio';
+        }
+      }
+
+      function parseMediaFromQR(rawText) {
+        if (!rawText || typeof rawText !== 'string') return null;
+        const trimmed = rawText.trim();
+
+        // Direct 11-char YouTube ID
+        if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) {
+          return {
+            type: 'youtube',
+            id: trimmed,
+            start: 0,
+            url: 'https://www.youtube.com/watch?v=' + trimmed,
+            label: 'YouTube (' + trimmed + ')'
+          };
+        }
+
+        let candidate = trimmed;
+        if (!/^https?:\/\//i.test(candidate) && (candidate.includes('youtube.com') || candidate.includes('youtu.be'))) {
+          candidate = 'https://' + candidate;
+        }
+
+        let parsed;
+        try {
+          parsed = new URL(candidate);
+        } catch (e) {
+          return null;
+        }
+
+        if (!/^https?:$/i.test(parsed.protocol)) return null;
+
+        // 1. Check Direct Audio URL first (MP3 / M4A / WAV / OGG / AAC / FLAC / OPUS)
+        const host = parsed.hostname.replace(/^www\./i, '').replace(/^m\./i, '').toLowerCase();
+        const isYouTubeHost = host === 'youtu.be' || host === 'youtube.com' || host === 'youtube-nocookie.com' || host === 'music.youtube.com';
+
+        if (!isYouTubeHost && AUDIO_EXT_REGEX.test(parsed.pathname + parsed.search)) {
+          const safeUrl = parsed.toString();
+          return {
+            type: 'audio',
+            url: safeUrl,
+            label: getTrackLabelFromUrl(safeUrl)
+          };
+        }
+
+        // 2. Check YouTube URL
+        let id = null;
+        const start = parseStartSeconds(parsed.searchParams.get('t') || parsed.searchParams.get('start'));
+
+        if (host === 'youtu.be') {
+          const seg = parsed.pathname.split('/').filter(Boolean)[0];
+          if (seg && /^[a-zA-Z0-9_-]{11}$/.test(seg)) id = seg;
+        } else if (isYouTubeHost) {
+          const v = parsed.searchParams.get('v');
+          if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) {
+            id = v;
+          } else {
+            const parts = parsed.pathname.split('/').filter(Boolean);
+            const prefixes = ['embed', 'shorts', 'live', 'v'];
+            if (parts.length >= 2 && prefixes.includes(parts[0]) && /^[a-zA-Z0-9_-]{11}$/.test(parts[1])) {
+              id = parts[1];
+            }
+          }
+        }
+
+        if (!id) return null;
+        const canonical = 'https://www.youtube.com/watch?v=' + id + (start > 0 ? '&t=' + start + 's' : '');
+        return {
+          type: 'youtube',
+          id: id,
+          start: start,
+          url: canonical,
+          label: 'YouTube (' + id + ')'
+        };
+      }
+
+      // --- Storage / History ---
+      function loadHistory() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(history.slice(0, 30)));
+        } catch (e) {}
+      }
+
+      function getCardNumber(info) {
+        const idx = history.findIndex(function (item) { return item.url === info.url; });
+        if (idx !== -1) {
+          return history.length - idx;
+        }
+        return history.length + 1;
+      }
+
+      function getMysteryLabel(info) {
+        return 'Tarjeta #' + getCardNumber(info) + ' · ¿Qué año es?';
+      }
+
+      function addToHistory(info) {
+        const key = info.type === 'youtube' ? ('yt:' + info.id) : ('aud:' + info.url);
+        const existingIndex = history.findIndex(function (item) {
+          const itemKey = item.type === 'youtube' ? ('yt:' + item.id) : ('aud:' + item.url);
+          return itemKey === key;
+        });
+        if (existingIndex !== -1) history.splice(existingIndex, 1);
+
+        history.unshift({
+          type: info.type,
+          id: info.id || null,
+          url: info.url,
+          start: info.start || 0,
+          label: info.label || info.url,
+          timestamp: new Date().toISOString()
+        });
+        if (history.length > 30) history.length = 30;
+        saveHistory();
+        renderHistory();
+      }
+
+      function formatTimeLabel(iso) {
+        try {
+          return new Date(iso).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function formatSeconds(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return '0:00';
+        const m = Math.floor(sec / 60);
+        const s = Math.floor(sec % 60);
+        return m + ':' + (s < 10 ? '0' + s : s);
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderHistory() {
+        historyCount.textContent = String(history.length);
+        clearHistoryBtn.disabled = history.length === 0;
+        historyList.innerHTML = '';
+
+        if (history.length === 0) {
+          historyList.appendChild(historyEmpty);
+          historyEmpty.classList.remove('hidden');
+          return;
+        }
+
+        history.forEach(function (item) {
+          const isCurrent = currentMedia && currentMedia.url === item.url;
+          const isAudio = item.type === 'audio';
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-3 p-2 rounded-xl border transition ' + (
+            isCurrent
+              ? (isAudio ? 'bg-emerald-500/15 border-emerald-500/40' : 'bg-red-500/15 border-red-500/40')
+              : 'bg-zinc-900/70 border-white/5 hover:border-white/15'
+          );
+
+          const mediaThumb = document.createElement('div');
+          mediaThumb.className = isAudio
+            ? 'w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center shrink-0'
+            : 'w-10 h-10 rounded-xl bg-red-500/15 border border-red-500/30 flex items-center justify-center shrink-0';
+          mediaThumb.innerHTML = isAudio
+            ? '<i data-lucide="disc-3" class="w-4 h-4 text-emerald-400"></i>'
+            : '<i data-lucide="music" class="w-4 h-4 text-red-400"></i>';
+
+          const infoDiv = document.createElement('button');
+          infoDiv.type = 'button';
+          infoDiv.className = 'flex-1 min-w-0 text-left py-1';
+          const badgeHtml = isAudio
+            ? '<span class="text-[10px] font-semibold text-emerald-300">AUDIO</span>'
+            : '<span class="text-[10px] font-semibold text-red-400">YOUTUBE</span>';
+          const cardNum = history.length - history.indexOf(item);
+          infoDiv.innerHTML =
+            '<p class="text-xs font-semibold text-zinc-100 truncate">Tarjeta #' + cardNum + (isCurrent ? ' · Sonando' : '') + '</p>' +
+            '<p class="text-[11px] text-zinc-400 truncate flex items-center gap-1.5">' + badgeHtml + '<span>· ' + escapeHtml(formatTimeLabel(item.timestamp)) + '</span></p>';
+          infoDiv.addEventListener('click', function () {
+            unlockAudioOnGesture();
+            loadAndPlayMedia(item, false);
+
+          });
+
+          const removeBtn = document.createElement('button');
+          removeBtn.type = 'button';
+          removeBtn.title = 'Quitar del historial';
+          removeBtn.className = 'min-w-[36px] min-h-[36px] inline-flex items-center justify-center rounded-lg text-zinc-500 hover:text-red-400 hover:bg-zinc-800 transition shrink-0';
+          removeBtn.innerHTML = '<i data-lucide="x" class="w-4 h-4"></i>';
+          removeBtn.addEventListener('click', function () {
+            history = history.filter(function (entry) { return entry.url !== item.url; });
+            saveHistory();
+            renderHistory();
+          });
+
+          row.appendChild(mediaThumb);
+          row.appendChild(infoDiv);
+          row.appendChild(removeBtn);
+          historyList.appendChild(row);
+        });
+
+        refreshIcons();
+      }
+
+      // --- Enforce Loud Audio / Anti-Mute Guard ---
+      function stopVolumeGuard() {
+        if (volumeGuardTimer) {
+          clearInterval(volumeGuardTimer);
+          volumeGuardTimer = null;
+        }
+      }
+
+      function enforceAudioUnmuted() {
+        if (!currentMedia) return;
+        if (currentMedia.type === 'audio') {
+          if (nativeAudio.muted) nativeAudio.muted = false;
+          if (nativeAudio.volume !== 1) nativeAudio.volume = 1;
+        } else if (currentMedia.type === 'youtube' && ytPlayer) {
+          try {
+            if (typeof ytPlayer.isMuted === 'function' && ytPlayer.isMuted()) {
+              ytPlayer.unMute();
+            }
+            if (typeof ytPlayer.getVolume === 'function' && ytPlayer.getVolume() < 100) {
+              ytPlayer.setVolume(100);
+            }
+          } catch (e) {}
+        }
+      }
+
+      function startVolumeGuard() {
+        stopVolumeGuard();
+        volumeGuardTimer = setInterval(enforceAudioUnmuted, 800);
+      }
+
+      // --- Stop Inactive Player ---
+      function stopDirectAudio() {
+        nativeAudio.pause();
+        nativeAudio.removeAttribute('src');
+        nativeAudio.load();
+        audioEqualizer.classList.add('eq-paused');
+        audioProgressFill.style.width = '0%';
+        audioCurrentTime.textContent = '0:00';
+        audioDuration.textContent = '0:00';
+      }
+
+      function stopYouTube() {
+        pendingYouTube = null;
+        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+          try { ytPlayer.stopVideo(); } catch (e) {}
+        }
+      }
+
+      // --- Direct Audio Playback (HTML5 <audio>, no controls, unmutable) ---
+      function playDirectAudio(info) {
+        stopYouTube();
+        ytPlayerView.classList.add('hidden');
+        audioPlayerView.classList.remove('hidden');
+
+        nowPlayingIcon.setAttribute('data-lucide', 'music');
+        nowPlayingIcon.className = 'w-4 h-4 text-emerald-400 shrink-0';
+        nowPlayingTitle.textContent = 'Reproduciendo canción…';
+        fetchYouTubeMetadata(info.id);
+        openExternalLabel.textContent = 'Audio';
+        openExternalLink.href = info.url;
+        openExternalLink.classList.remove('pointer-events-none', 'opacity-35');
+        mediaMetaText.textContent = 'Modo solo audio · Sin video';
+        pausedModeLabel.textContent = '¿De qué año es? (solo audio al 100%)';
+
+        audioTrackName.textContent = info.label || getMysteryLabel(info);
+        setTrackInfo(info.label || 'Pista de audio', 'Audio directo');
+        audioStatusLabel.textContent = 'Cargando pista…';
+        audioEqualizer.classList.add('eq-paused');
+
+        nativeAudio.controls = false;
+        nativeAudio.muted = false;
+        nativeAudio.volume = 1;
+        nativeAudio.src = info.url;
+
+        const playPromise = nativeAudio.play();
+        if (playPromise && typeof playPromise.then === 'function') {
+          playPromise.then(function () {
+            audioStatusLabel.textContent = 'Reproduciendo al 100%';
+            audioEqualizer.classList.remove('eq-paused');
+          }).catch(function () {
+            audioStatusLabel.textContent = 'Toca “Iniciar cámara” para desbloquear el sonido.';
+            showPlayerNotice('El navegador bloqueó el inicio automático del audio. Pulsa “Iniciar cámara” o toca la pista en el historial.');
+          });
+        }
+
+        startVolumeGuard();
+        refreshIcons();
+      }
+
+      // --- Native Audio Events ---
+      nativeAudio.addEventListener('volumechange', function () {
+        if (nativeAudio.muted || nativeAudio.volume < 1) {
+          nativeAudio.muted = false;
+          nativeAudio.volume = 1;
+        }
+      });
+
+      nativeAudio.addEventListener('play', function () {
+        nativeAudio.muted = false;
+        nativeAudio.volume = 1;
+        audioStatusLabel.textContent = 'Reproduciendo al 100%';
+        audioEqualizer.classList.remove('eq-paused');
+        hidePlayerNotice();
+      });
+
+      nativeAudio.addEventListener('pause', function () {
+        audioEqualizer.classList.add('eq-paused');
+      });
+
+      nativeAudio.addEventListener('timeupdate', function () {
+        const cur = nativeAudio.currentTime || 0;
+        const dur = nativeAudio.duration || 0;
+        audioCurrentTime.textContent = formatSeconds(cur);
+        if (dur > 0 && Number.isFinite(dur)) {
+          audioDuration.textContent = formatSeconds(dur);
+          audioProgressFill.style.width = Math.min(100, (cur / dur) * 100) + '%';
+        }
+      });
+
+      nativeAudio.addEventListener('ended', function () {
+        audioStatusLabel.textContent = 'Pista finalizada';
+        audioEqualizer.classList.add('eq-paused');
+        audioProgressFill.style.width = '100%';
+        if (isCameraActive && isScanPaused) {
+          showPlayerNotice('Audio finalizado. Pulsa “Escanear otro” para leer un nuevo QR.');
+        }
+      });
+
+      nativeAudio.addEventListener('error', function () {
+        audioStatusLabel.textContent = 'No se pudo reproducir el audio';
+        audioEqualizer.classList.add('eq-paused');
+        showPlayerNotice('No se pudo cargar este archivo de audio. Verifica que el enlace sea público y compatible (MP3/M4A/OGG).');
+      });
+
+      // --- Hardened YouTube Playback ---
+      function playFallbackIframe(videoId, startSeconds) {
+        const src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(videoId) +
+          '?autoplay=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&rel=0&playsinline=1&mute=0&enablejsapi=1' +
+          (startSeconds > 0 ? '&start=' + Math.floor(startSeconds) : '');
+        ytPlayerMount.innerHTML = '';
+        const iframe = document.createElement('iframe');
+        iframe.src = src;
+        iframe.title = 'Reproductor de YouTube';
+        iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+        iframe.className = 'w-full h-full border-0';
+        ytPlayerMount.appendChild(iframe);
+      }
+
+      function playWithYouTubeAPI(videoId, startSeconds) {
+        if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+          try {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(100);
+            ytPlayer.loadVideoById({
+              videoId: videoId,
+              startSeconds: startSeconds || 0
+            });
+            ytPlayer.playVideo();
+            setTimeout(function () { syncYouTubeMetaFromPlayer(ytPlayer, videoId); }, 600);
+            return;
+          } catch (e) {}
+        }
+
+        ytPlayerMount.innerHTML = '<div id="ytInnerTarget" class="w-full h-full"></div>';
+        try {
+          ytPlayer = new window.YT.Player('ytInnerTarget', {
+            videoId: videoId,
+            playerVars: {
+              autoplay: 1,
+              controls: 0,
+              disablekb: 1,
+              fs: 0,
+              iv_load_policy: 3,
+              rel: 0,
+              playsinline: 1,
+              modestbranding: 1,
+              mute: 0,
+              start: startSeconds || 0
+            },
+            events: {
+              onReady: function (event) {
+                event.target.unMute();
+                event.target.setVolume(100);
+                event.target.playVideo();
+                syncYouTubeMetaFromPlayer(event.target, videoId);
+              },
+              onStateChange: function (event) {
+                if (event.data === window.YT.PlayerState.PLAYING) {
+                  event.target.unMute();
+                  event.target.setVolume(100);
+                  hidePlayerNotice();
+                  syncYouTubeMetaFromPlayer(event.target, videoId);
+                }
+                if (event.data === window.YT.PlayerState.ENDED && isCameraActive && isScanPaused) {
+                  showPlayerNotice('Video finalizado. Pulsa “Escanear otro” para leer un nuevo QR.');
+                }
+              },
+              onError: function (event) {
+                if (event.data === 101 || event.data === 150) {
+                  showPlayerNotice('Este video restringió su inserción. Pulsa “YouTube” para abrirlo.');
+                } else {
+                  showPlayerNotice('No se pudo cargar este video (código ' + event.data + ').');
+                }
+              }
+            }
+          });
+        } catch (err) {
+          playFallbackIframe(videoId, startSeconds);
+        }
+      }
+
+      function playYouTubeMedia(info) {
+        stopDirectAudio();
+        audioPlayerView.classList.add('hidden');
+        ytPlayerView.classList.remove('hidden');
+
+        nowPlayingIcon.setAttribute('data-lucide', 'youtube');
+        nowPlayingIcon.className = 'w-4 h-4 text-red-500 shrink-0';
+        nowPlayingTitle.textContent = getMysteryLabel(info);
+        openExternalLabel.textContent = 'YouTube';
+        openExternalLink.href = info.url;
+        openExternalLink.classList.remove('pointer-events-none', 'opacity-35');
+        mediaMetaText.textContent = 'YouTube · Controles ocultos y sonido al 100%';
+        pausedModeLabel.textContent = '¿De qué año es? (sonido al 100%)';
+
+        if (ytApiReady && window.YT && typeof window.YT.Player === 'function') {
+          playWithYouTubeAPI(info.id, info.start || 0);
+        } else {
+          pendingYouTube = info;
+          playFallbackIframe(info.id, info.start || 0);
+        }
+
+        startVolumeGuard();
+        refreshIcons();
+      }
+
+      // --- Unified Media Launcher ---
+      function loadAndPlayMedia(info, fromScanner) {
+        hidePlayerNotice();
+        currentMedia = info;
+        playerPlaceholder.classList.add('hidden');
+        addToHistory(info);
+
+        if (fromScanner) {
+          playBeep();
+          showToast(
+            'Tarjeta detectada: ¡adivina el año!',
+            'success'
+          );
+          if (pauseOnPlayToggle.checked && isCameraActive) {
+            pauseScanner();
+          }
+
+        } else {
+          showToast('Reproduciendo: ' + info.label, 'info');
+        }
+
+        if (info.type === 'audio') {
+          playDirectAudio(info);
+        } else {
+          playYouTubeMedia(info);
+        }
+      }
+
+      // --- Scanner Control ---
+      function setStatus(label, colorClass) {
+        statusText.textContent = label;
+        statusDot.className = 'w-2 h-2 rounded-full ' + colorClass;
+      }
+
+      function pauseScanner() {
+        isScanPaused = true;
+        scanPausedOverlay.classList.remove('hidden');
+        viewfinder.classList.add('hidden');
+        resumeScanBtn.classList.remove('hidden');
+        setStatus('En pausa', 'bg-amber-400');
+      }
+
+      function resumeScanner() {
+        if (!isCameraActive) return;
+        isScanPaused = false;
+        scanPausedOverlay.classList.add('hidden');
+        viewfinder.classList.remove('hidden');
+        resumeScanBtn.classList.add('hidden');
+        lastScannedText = '';
+        setStatus('Escaneando…', 'bg-emerald-400 animate-pulse');
+        scannerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+
+      function updateTorchAvailability(track) {
+        isTorchOn = false;
+        torchBtn.classList.remove('bg-amber-500', 'text-zinc-950');
+        torchBtn.classList.add('bg-zinc-800', 'text-zinc-200');
+        if (track && typeof track.getCapabilities === 'function') {
+          try {
+            const caps = track.getCapabilities();
+            if (caps && caps.torch) {
+              torchBtn.classList.remove('hidden');
+              return;
+            }
+          } catch (e) {}
+        }
+        torchBtn.classList.add('hidden');
+      }
+
+      async function populateCameraList() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+        try {
+          const devices = await navigator.mediaDevices.enumerateDevices();
+          const videoInputs = devices.filter(function (d) { return d.kind === 'videoinput'; });
+          cameraSelect.innerHTML = '';
+          if (videoInputs.length > 1) {
+            videoInputs.forEach(function (device, idx) {
+              const option = document.createElement('option');
+              option.value = device.deviceId;
+              option.textContent = device.label || ('Cámara ' + (idx + 1));
+              if (device.deviceId === selectedDeviceId) option.selected = true;
+              cameraSelect.appendChild(option);
+            });
+            cameraSelectWrap.classList.remove('hidden');
+          } else {
+            cameraSelectWrap.classList.add('hidden');
+          }
+        } catch (err) {}
+      }
+
+      async function startCamera(deviceIdOverride) {
+        unlockAudioOnGesture();
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          cameraPlaceholderTitle.textContent = 'Cámara no disponible';
+          cameraPlaceholderMsg.textContent = 'Este navegador no permite abrir la cámara. Ábrelo desde HTTPS en tu móvil.';
+          showToast('Cámara no disponible en este navegador.', 'error');
+          return;
+        }
+
+        stopCamera();
+
+        const videoConstraints = deviceIdOverride
+          ? { deviceId: { exact: deviceIdOverride } }
+          : { facingMode: { ideal: currentFacingMode } };
+
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: Object.assign({ width: { ideal: 1280 }, height: { ideal: 1280 } }, videoConstraints),
+            audio: false
+          });
+
+          videoTrack = stream.getVideoTracks()[0] || null;
+          if (videoTrack && typeof videoTrack.getSettings === 'function') {
+            selectedDeviceId = videoTrack.getSettings().deviceId || deviceIdOverride || null;
+          }
+          updateTorchAvailability(videoTrack);
+          if (videoTrack && typeof videoTrack.applyConstraints === 'function') {
+            try {
+              const caps = typeof videoTrack.getCapabilities === 'function' ? videoTrack.getCapabilities() : null;
+              if (caps && Array.isArray(caps.focusMode) && caps.focusMode.includes('continuous')) {
+                videoTrack.applyConstraints({ advanced: [{ focusMode: 'continuous' }] }).catch(function () {});
+              }
+            } catch (e) {}
+          }
+
+          cameraVideo.srcObject = stream;
+          await cameraVideo.play();
+
+          isCameraActive = true;
+          isScanPaused = false;
+          cameraVideo.classList.remove('hidden');
+          cameraPlaceholder.classList.add('hidden');
+          viewfinder.classList.remove('hidden');
+          scanPausedOverlay.classList.add('hidden');
+          resumeScanBtn.classList.add('hidden');
+
+          toggleCameraLabel.textContent = 'Detener cámara';
+          toggleCameraBtn.classList.remove('bg-amber-500', 'hover:bg-amber-400', 'text-zinc-950');
+          toggleCameraBtn.classList.add('bg-zinc-700', 'hover:bg-zinc-600', 'text-white');
+          setStatus('Escaneando…', 'bg-emerald-400 animate-pulse');
+
+          populateCameraList();
+          if (rafId) cancelAnimationFrame(rafId);
+          rafId = requestAnimationFrame(scanFrameLoop);
+        } catch (err) {
+          isCameraActive = false;
+          setStatus('Sin permiso', 'bg-red-500');
+          cameraPlaceholderTitle.textContent = 'Permiso de cámara necesario';
+          cameraPlaceholderMsg.textContent = 'Concede acceso a la cámara en tu navegador y vuelve a intentarlo.';
+          showToast('No se pudo abrir la cámara. Revisa los permisos.', 'error');
+        }
+      }
+
+      function stopCamera() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        if (stream) {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          stream = null;
+        }
+        videoTrack = null;
+        isTorchOn = false;
+        torchBtn.classList.add('hidden');
+        cameraVideo.pause();
+        cameraVideo.srcObject = null;
+        cameraVideo.classList.add('hidden');
+        viewfinder.classList.add('hidden');
+        scanPausedOverlay.classList.add('hidden');
+        resumeScanBtn.classList.add('hidden');
+        cameraPlaceholder.classList.remove('hidden');
+        overlayCtx.clearRect(0, 0, overlayCanvas.width, overlayCanvas.height);
+
+        isCameraActive = false;
+        isScanPaused = false;
+        toggleCameraLabel.textContent = 'Iniciar cámara';
+        toggleCameraBtn.classList.add('bg-amber-500', 'hover:bg-amber-400', 'text-zinc-950');
+        toggleCameraBtn.classList.remove('bg-zinc-700', 'hover:bg-zinc-600', 'text-white');
+        setStatus('Cámara detenida', 'bg-zinc-500');
+      }
+
+      function drawDetectionBox(location, color) {
+        if (!location) return;
+        overlayCtx.beginPath();
+        overlayCtx.moveTo(location.topLeftCorner.x, location.topLeftCorner.y);
+        overlayCtx.lineTo(location.topRightCorner.x, location.topRightCorner.y);
+        overlayCtx.lineTo(location.bottomRightCorner.x, location.bottomRightCorner.y);
+        overlayCtx.lineTo(location.bottomLeftCorner.x, location.bottomLeftCorner.y);
+        overlayCtx.closePath();
+        overlayCtx.lineWidth = 4;
+        overlayCtx.strokeStyle = color;
+        overlayCtx.stroke();
+      }
+
+      function handleDecodedText(text) {
+        const now = Date.now();
+        if (text === lastScannedText && now - lastScannedTime < 4000) {
+          return false;
+        }
+
+        const mediaInfo = parseMediaFromQR(text);
+        if (mediaInfo) {
+          lastScannedText = text;
+          lastScannedTime = now;
+          loadAndPlayMedia(mediaInfo, true);
+          return true;
+        }
+
+        lastScannedText = text;
+        lastScannedTime = now;
+        showToast('El QR debe ser un enlace de YouTube o de audio (MP3/M4A/OGG/WAV).', 'error');
+        return false;
+      }
+
+      function scanFrameLoop() {
+        if (!isCameraActive) return;
+
+        if (!isScanPaused && cameraVideo.readyState === cameraVideo.HAVE_ENOUGH_DATA && typeof window.jsQR === 'function') {
+          const w = cameraVideo.videoWidth;
+          const h = cameraVideo.videoHeight;
+          if (w > 0 && h > 0) {
+            scanCanvas.width = w;
+            scanCanvas.height = h;
+            overlayCanvas.width = w;
+            overlayCanvas.height = h;
+            scanCtx.drawImage(cameraVideo, 0, 0, w, h);
+            overlayCtx.clearRect(0, 0, w, h);
+
+            const imageData = scanCtx.getImageData(0, 0, w, h);
+            const code = window.jsQR(imageData.data, imageData.width, imageData.height, {
+              inversionAttempts: 'attemptBoth'
+            });
+
+            if (code && code.data) {
+              const matched = handleDecodedText(code.data);
+              drawDetectionBox(code.location, matched ? '#22c55e' : '#f59e0b');
+            }
+          }
+        }
+
+        rafId = requestAnimationFrame(scanFrameLoop);
+      }
+
+      // --- Event Listeners ---
+      toggleCameraBtn.addEventListener('click', function () {
+        if (isCameraActive) {
+          stopCamera();
+        } else {
+          startCamera(selectedDeviceId);
+        }
+      });
+
+      switchCameraBtn.addEventListener('click', function () {
+        currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+        selectedDeviceId = null;
+        if (isCameraActive) {
+          startCamera(null);
+        } else {
+          showToast('Cámara: ' + (currentFacingMode === 'environment' ? 'trasera' : 'frontal'), 'info');
+        }
+      });
+
+      torchBtn.addEventListener('click', async function () {
+        if (!videoTrack || typeof videoTrack.applyConstraints !== 'function') return;
+        try {
+          isTorchOn = !isTorchOn;
+          await videoTrack.applyConstraints({ advanced: [{ torch: isTorchOn }] });
+          if (isTorchOn) {
+            torchBtn.classList.remove('bg-zinc-800', 'text-zinc-200');
+            torchBtn.classList.add('bg-amber-500', 'text-zinc-950');
+          } else {
+            torchBtn.classList.add('bg-zinc-800', 'text-zinc-200');
+            torchBtn.classList.remove('bg-amber-500', 'text-zinc-950');
+          }
+        } catch (e) {
+          isTorchOn = false;
+          showToast('No se pudo activar la linterna.', 'error');
+        }
+      });
+
+      cameraSelect.addEventListener('change', function () {
+        const nextId = cameraSelect.value;
+        if (nextId) {
+          selectedDeviceId = nextId;
+          if (isCameraActive) {
+            startCamera(nextId);
+          }
+        }
+      });
+
+      resumeScanBtn.addEventListener('click', resumeScanner);
+      resumeOverlayBtn.addEventListener('click', resumeScanner);
+      dismissNoticeBtn.addEventListener('click', hidePlayerNotice);
+
+      const continueBrowserBtn = document.getElementById('continueBrowserBtn');
+      function closeBraveModal() {
+        if (braveBanner) braveBanner.classList.add('hidden');
+      }
+      if (dismissBraveBtn) dismissBraveBtn.addEventListener('click', closeBraveModal);
+      if (continueBrowserBtn) continueBrowserBtn.addEventListener('click', closeBraveModal);
+      if (braveBanner) {
+        braveBanner.addEventListener('click', function (e) {
+          if (e.target === braveBanner) closeBraveModal();
+        });
+      }
+      if (copyAppUrlBtn) {
+        copyAppUrlBtn.addEventListener('click', function () {
+          copyTextWithFallback('https://antonsimal.github.io/Escucha-Era/', 'Enlace copiado. Pégalo en Brave.');
+        });
+      }
+
+      clearHistoryBtn.addEventListener('click', function () {
+        history = [];
+        saveHistory();
+        renderHistory();
+        showToast('Historial limpiado.', 'info');
+      });
+
+      window.addEventListener('beforeunload', function () {
+        stopCamera();
+        stopVolumeGuard();
+        stopDirectAudio();
+      });
+
+      renderHistory();
+      refreshIcons();
+      detectBraveAndSetup();
+    })();
+  </script>
+</body>
+</html>
