@@ -1,0 +1,1768 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Escucha Era" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Escucha Era — Modo Digital (Sin tarjetas)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, label, select, input { touch-action: manipulation; }
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    .safe-bottom { padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 1.5rem)); }
+    .glass-panel {
+      background: rgba(24, 24, 27, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .vinyl-spin { animation: spinSlow 6s linear infinite; }
+    .vinyl-paused { animation-play-state: paused; }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar { transform-origin: bottom; animation: eqBounce 0.85s ease-in-out infinite; }
+    .eq-paused .eq-bar { animation-play-state: paused; transform: scaleY(0.2); }
+    .yt-stage {
+      position: relative;
+      width: 100%;
+      height: 220px;
+      overflow: hidden;
+      border-radius: 1rem;
+      background: #000;
+    }
+    .yt-stage iframe, .yt-stage > div {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    @keyframes alarmPulse {
+      0%, 100% { background-color: rgba(127, 29, 29, 0.96); border-color: #f87171; box-shadow: 0 0 28px rgba(239, 68, 68, 0.85); }
+      50% { background-color: rgba(220, 38, 38, 0.96); border-color: #fef08a; box-shadow: 0 0 42px rgba(250, 204, 21, 0.7); }
+    }
+    .alarm-flash { animation: alarmPulse 0.45s ease-in-out infinite; }
+    @keyframes screenStrobe {
+      0%, 100% { opacity: 0; }
+      20%, 40% { opacity: 0.72; background-color: #ffffff; }
+      60%, 80% { opacity: 0.65; background-color: #ef4444; }
+    }
+    .screen-strobe-active { animation: screenStrobe 0.36s steps(2, end) 6; }
+        .custom-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-zinc-950 text-zinc-100 antialiased">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-zinc-950/92 backdrop-blur-md safe-top">
+    <div class="max-w-xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center shadow-lg shadow-amber-900/40 shrink-0">
+          <i data-lucide="disc-3" class="w-4 h-4 text-zinc-950"></i>
+        </div>
+        <div class="min-w-0 leading-tight">
+          <h1 class="text-base font-bold tracking-tight truncate">Escucha Era</h1>
+          <p class="text-[10px] text-amber-300/80 truncate">Modo Digital · 498 canciones</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="deckRemainingBadge" class="hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-zinc-900 text-zinc-300 border border-white/10">
+          <i data-lucide="layers" class="w-3 h-3 text-amber-400"></i>
+          <span id="deckRemainingText">498</span>
+        </span>
+        <button id="restartTopBtn" type="button" title="Nueva partida"
+          class="hidden w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 inline-flex items-center justify-center transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+        <button id="rulesBtn" type="button" title="Reglas rápidas" aria-label="Reglas rápidas"
+          class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-amber-400/35 text-amber-300 inline-flex items-center justify-center transition">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-xl w-full mx-auto px-3 sm:px-4 pt-4 safe-bottom flex flex-col gap-4">
+
+    <!-- SCREEN 1: SETUP -->
+    <section id="setupView" class="flex flex-col gap-4">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-white">Configura tu partida</h2>
+          <p class="text-xs text-zinc-400 mt-0.5">Cada jugador usa su propio celular. Llega a 10 cartas correctas sin imprimir nada.</p>
+        </div>
+
+        <!-- Single Player Name -->
+        <div class="space-y-1.5">
+          <label for="soloPlayerNameInput" class="block text-xs font-semibold text-zinc-200">Tu nombre</label>
+          <input id="soloPlayerNameInput" type="text" maxlength="20" placeholder="Ej. Ana" value="Jugador"
+            class="w-full min-h-[44px] px-3.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400/60" />
+        </div>
+
+        <!-- Zero-overlap Partitioned Deck by Room Code + Player Count + Turn -->
+        <div class="rounded-xl bg-zinc-900/70 border border-white/10 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-zinc-200">Sala sin canciones repetidas</span>
+            <span class="text-[10px] font-bold text-emerald-400">Opcional · 0% choques</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="numPlayersSelect" class="block text-[10px] text-zinc-400 mb-1">Núm. jugadores</label>
+              <select id="numPlayersSelect"
+                class="w-full min-h-[38px] px-2 rounded-lg bg-zinc-950 border border-white/10 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400/60">
+                <option value="2">2 jugadores</option>
+                <option value="3">3 jugadores</option>
+                <option value="4" selected>4 jugadores</option>
+                <option value="5">5 jugadores</option>
+                <option value="6">6 jugadores</option>
+                <option value="7">7 jugadores</option>
+                <option value="8">8 jugadores</option>
+              </select>
+            </div>
+            <div>
+              <label for="seatSelect" class="block text-[10px] text-zinc-400 mb-1">Mi turno</label>
+              <select id="seatSelect"
+                class="w-full min-h-[38px] px-2 rounded-lg bg-zinc-950 border border-white/10 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400/60">
+                <option value="0">Libre</option>
+                <option value="1">Turno 1</option>
+                <option value="2">Turno 2</option>
+                <option value="3">Turno 3</option>
+                <option value="4">Turno 4</option>
+              </select>
+            </div>
+          </div>
+          <p class="text-[10px] text-zinc-400 leading-snug">
+            Elige cuántos jugadores son y qué <strong>turno</strong> te toca para repartir las 498 canciones sin repetir ninguna.
+          </p>
+        </div>
+
+        <!-- Target cards -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-zinc-200">Cartas para ganar</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-target="5" class="target-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">5 cartas</button>
+            <button type="button" data-target="7" class="target-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">7 cartas</button>
+            <button type="button" data-target="10" class="target-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-amber-500 border-amber-400 text-zinc-950">10 cartas</button>
+          </div>
+        </div>
+
+        <!-- Region Filter -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-semibold text-zinc-200">Categoría</label>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" data-region="ALL" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-amber-500 border-amber-400 text-zinc-950">Todas</button>
+            <button type="button" data-region="MÉXICO" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">MÉXICO</button>
+            <button type="button" data-region="MUNDIAL" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">MUNDIAL</button>
+          </div>
+        </div>
+
+        <!-- Era Filter -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-semibold text-zinc-200">Eras incluidas</label>
+            <span id="filteredCountLabel" class="text-[11px] font-semibold text-amber-300">498 canciones</span>
+          </div>
+          <div id="eraFiltersWrap" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <button id="startGameBtn" type="button"
+          class="w-full min-h-[52px] inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-zinc-950 text-sm font-extrabold shadow-lg shadow-amber-900/35 transition">
+          <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+          <span>Comenzar mi partida</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: ACTIVE GAME -->
+    <section id="gameView" class="hidden flex flex-col gap-4">
+
+      <!-- Solo Progress Bar -->
+      <div class="glass-panel rounded-2xl px-4 py-3 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <span id="soloStatsLabel" class="font-semibold text-zinc-300">Intentos: 0 · Fallos: 0</span>
+          <span id="soloGoalLabel" class="font-extrabold text-amber-300 tabular-nums">Meta: 10</span>
+        </div>
+        <div id="gameSettingsWarning" class="hidden px-2.5 py-1.5 rounded-lg bg-red-950/80 border border-red-500/40 text-[11px] font-bold text-red-200 text-center"></div>
+                <div class="w-full h-2 rounded-full bg-zinc-900 overflow-hidden">
+          <div id="soloProgressFill" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-[width] duration-300" style="width: 10%;"></div>
+        </div>
+      </div>
+
+      <!-- Current Player Card + Mystery Player -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3 shadow-2xl shadow-black/50">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <p class="text-[11px] text-amber-300/90 font-semibold uppercase tracking-wide">Tu partida</p>
+            <h2 id="turnPlayerName" class="text-lg font-extrabold text-white truncate">Jugador 1</h2>
+          </div>
+          <span id="turnProgressBadge" class="px-3 py-1 rounded-full bg-zinc-900 border border-amber-400/30 text-xs font-bold text-amber-300 shrink-0">
+            1 / 10
+          </span>
+        </div>
+
+        <!-- Mystery YouTube Audio Stage -->
+        <div class="yt-stage border border-white/10">
+          <div id="ytPlayerMount"></div>
+          <!-- Mystery Cover Shield (hides video/title during guessing; revealed after answering) -->
+          <div id="mysteryOverlay" class="z-10 flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-black">
+            <div id="vinylDisc" class="vinyl-spin vinyl-paused w-20 h-20 rounded-full bg-zinc-900 border-2 border-amber-400/70 flex items-center justify-center shadow-lg shadow-amber-900/20 mb-2.5">
+              <div class="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center">
+                <i data-lucide="music" class="w-4 h-4 text-zinc-950"></i>
+              </div>
+            </div>
+            <p id="mysteryStatusTitle" class="text-sm font-bold text-white">Escucha la canción…</p>
+            <div id="mysteryEqualizer" class="eq-paused mt-2 flex items-end gap-1 h-4">
+              <span class="eq-bar w-1 h-4 rounded-full bg-amber-400" style="animation-delay:0ms;"></span>
+              <span class="eq-bar w-1 h-4 rounded-full bg-amber-300" style="animation-delay:160ms;"></span>
+              <span class="eq-bar w-1 h-4 rounded-full bg-amber-500" style="animation-delay:320ms;"></span>
+              <span class="eq-bar w-1 h-4 rounded-full bg-amber-300" style="animation-delay:100ms;"></span>
+            </div>
+            <button id="forcePlayBtn" type="button"
+              class="mt-3 min-h-[36px] inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition">
+              <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+              <span>Reproducir sonido</span>
+            </button>
+          </div>
+          <!-- Touch shield when revealed (prevents accidental pause/mute on screen) -->
+          <div id="revealedShield" class="hidden z-10 bg-transparent" aria-hidden="true"></div>
+        </div>
+
+        <!-- Result Reveal Box (shown after player picks a slot) -->
+        <div id="revealBox" class="hidden rounded-2xl p-4 border space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="revealVerdictBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold"></span>
+            <span id="revealRegionBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-black/40 border border-white/15 text-zinc-100"></span>
+          </div>
+          <div class="flex items-baseline gap-3">
+            <span id="revealYearText" class="text-4xl font-black tracking-tight text-white tabular-nums">1985</span>
+            <div class="min-w-0 flex-1">
+              <p id="revealSongTitle" class="text-sm font-bold text-white truncate">Canción</p>
+              <p id="revealAuthorText" class="text-xs text-amber-200 truncate">Autor</p>
+            </div>
+          </div>
+          <p id="revealYoutubeTitle" class="hidden text-[11px] text-white/70 truncate"></p>
+
+          <p id="nextTurnCallout" class="hidden rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-center text-xs font-extrabold text-amber-200"></p>
+          <button id="nextTurnBtn" type="button"
+            class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-zinc-950 text-sm font-extrabold transition">
+            <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+            <span>Mi turno</span>
+          </button>
+        </div>
+
+        <div id="turnQuickControls" class="grid grid-cols-2 gap-2">
+          <button id="reloadSongBtn" type="button"
+            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] border border-white/10 text-zinc-100 text-xs font-semibold transition">
+            <i data-lucide="rotate-cw" class="w-4 h-4 text-amber-400"></i>
+            <span>Recargar canción</span>
+          </button>
+          <button id="skip10Btn" type="button"
+            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] border border-white/10 text-zinc-100 text-xs font-semibold transition">
+            <i data-lucide="fast-forward" class="w-4 h-4 text-amber-400"></i>
+            <span>Adelantar +10 s</span>
+          </button>
+        </div>
+
+                <p id="turnHintText" class="text-xs text-zinc-400 text-center">
+          ¿En qué posición de tu línea de tiempo va esta canción?
+        </p>
+      </div>
+
+      <!-- Interactive Timeline -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wide text-zinc-300">Tu línea de tiempo</h3>
+          <span id="timelineRuleHint" class="text-[11px] text-zinc-400">Mismo año = ¡Acierto válido!</span>
+        </div>
+        <div id="timelineContainer" class="flex flex-col gap-2"></div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: WINNER -->
+    <section id="winnerView" class="hidden flex flex-col gap-4">
+      <div class="glass-panel rounded-3xl p-6 text-center space-y-4 border border-amber-400/40 shadow-2xl shadow-amber-900/20">
+        <div class="w-16 h-16 rounded-2xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center mx-auto">
+          <i data-lucide="trophy" class="w-8 h-8 text-amber-400"></i>
+        </div>
+        <div>
+          <p class="text-xs font-bold uppercase tracking-widest text-amber-300">¡Tenemos ganador!</p>
+          <h2 id="winnerNameText" class="text-2xl font-black text-white mt-1">Jugador 1</h2>
+          <p id="winnerSubtitleText" class="text-xs text-zinc-400 mt-1">Completó 10 cartas en su línea de tiempo</p>
+        </div>
+
+        <div id="winnerMusicCard" class="rounded-2xl border border-amber-400/35 bg-zinc-900/80 p-3 flex items-center justify-between gap-3 text-left">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-amber-500 text-zinc-950 flex items-center justify-center shrink-0">
+              <i data-lucide="music-2" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <p class="text-xs font-bold text-white truncate">We Are the Champions</p>
+              <p class="text-[11px] text-amber-300 truncate">Queen · Himno del ganador</p>
+            </div>
+          </div>
+          <button id="stopChampionBtn" type="button"
+            class="min-h-[34px] px-3 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-[11px] font-semibold text-zinc-200 shrink-0 transition">
+            Detener
+          </button>
+        </div>
+        <div id="winnerYtBox" class="yt-stage border border-amber-400/30">
+          <div id="winnerYtMount"></div>
+        </div>
+        <div id="winnerTimelineWrap" class="flex flex-wrap justify-center gap-1.5 pt-2"></div>
+
+        <div id="winnerSettingsWarning" class="hidden px-3 py-2 rounded-xl bg-red-950/80 border border-red-500/40 text-xs font-bold text-red-200 text-center"></div>
+        <div id="finalStatsBox" class="grid grid-cols-3 gap-2 pt-2 text-center"></div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2">
+          <button id="rematchBtn" type="button"
+            class="min-h-[48px] rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs sm:text-sm font-extrabold transition">
+            Jugar otra vez
+          </button>
+          <button id="newSetupBtn" type="button"
+            class="min-h-[48px] rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/10 text-white text-xs sm:text-sm font-semibold transition">
+            Cambiar configuración
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contador de visitas -->
+    <div style="text-align:center">
+      <a href="https://websmultimedia.com/contador-de-visitas-gratis/" rel="nofollow"><img src="https://websmultimedia.com/widgets/contador/0c8e88af-f21d-4e3c-a42a-e8534409ded8/" alt="Contador de visitas" referrerpolicy="no-referrer"></a><br>
+      <a href="https://websmultimedia.com/contador-de-visitas-gratis/" rel="nofollow" class="text-[11px] text-zinc-500 hover:text-zinc-300">Contador de visitas</a>
+    </div>
+
+  </main>
+
+  <!-- Floating Brave Recommendation Modal (auto-shown when NOT in Brave) -->
+  <div id="braveBanner" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-sm rounded-3xl border border-amber-400/40 bg-zinc-950/95 p-5 shadow-2xl shadow-black/80">
+      <button id="dismissBraveBtn" type="button" title="Cerrar"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white inline-flex items-center justify-center transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="shield-alert" class="w-6 h-6 text-amber-400"></i>
+      </div>
+      <h2 class="text-base font-bold text-white text-center">Ábrelo con Brave</h2>
+      <p class="text-xs text-zinc-300 text-center mt-1.5 leading-relaxed">
+        Para escuchar todas las canciones sin comerciales de YouTube durante la partida, usa <strong class="text-amber-300">Brave</strong>.
+      </p>
+      <div class="mt-4 flex flex-col gap-2">
+        <a id="openInBraveAndroid"
+          href="intent://antonsimal.github.io/Escucha-Era/digital.html#Intent;scheme=https;package=com.brave.browser;end"
+          class="hidden w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>Abrir en Brave ahora</span>
+        </a>
+        <div class="grid grid-cols-2 gap-2">
+          <a href="https://play.google.com/store/apps/details?id=com.brave.browser&amp;hl=es_MX" target="_blank" rel="noopener noreferrer"
+            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-100 text-xs font-semibold transition">
+            <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+            <span>Android</span>
+          </a>
+          <a href="https://apps.apple.com/us/app/brave-navegador-web-privado/id1052879175?l=es-MX" target="_blank" rel="noopener noreferrer"
+            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-100 text-xs font-semibold transition">
+            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i>
+            <span>iOS</span>
+          </a>
+        </div>
+        <button id="copyAppUrlBtn" type="button"
+          class="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 text-xs font-medium transition">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>Copiar enlace para Brave</span>
+        </button>
+        <button id="continueBrowserBtn" type="button"
+          class="w-full min-h-[38px] text-[11px] text-zinc-400 hover:text-zinc-200 transition">
+          Continuar en este navegador
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Rules Modal -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-sm max-h-[88vh] overflow-y-auto custom-scroll rounded-3xl border border-amber-400/35 bg-zinc-950/95 p-5 shadow-2xl shadow-black/80">
+      <button id="closeRulesBtn" type="button" title="Cerrar reglas"
+        class="sticky float-right top-0 w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white inline-flex items-center justify-center transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div class="flex items-center gap-2.5 mb-3">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/35 flex items-center justify-center shrink-0">
+          <i data-lucide="book-open" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div>
+          <h2 class="text-sm font-bold text-white">Cómo se juega (Digital)</h2>
+          <p class="text-[11px] text-amber-300/80">498 canciones · 1960–2026</p>
+        </div>
+      </div>
+      <ol class="space-y-2 text-xs text-zinc-300 leading-relaxed mb-4">
+        <li class="flex gap-2"><span class="font-bold text-amber-400">1.</span><span>Cada jugador abre la página en <strong>su propio celular</strong> e inicia con <strong>1 carta visible</strong>.</span></li>
+        <li class="flex gap-2"><span class="font-bold text-amber-400">2.</span><span>Suena una canción al azar <strong>sin revelar su nombre ni año</strong>.</span></li>
+        <li class="flex gap-2"><span class="font-bold text-amber-400">3.</span><span>Toca el botón de la posición donde crees que va (<em>antes, entre dos años o después</em>).</span></li>
+        <li class="flex gap-2"><span class="font-bold text-amber-400">4.</span><span><strong>Mismo año = acierto.</strong> Si aciertas, se queda en tu línea y <strong>no se repite</strong>. Si fallas, se descarta y sacas otra en tu siguiente turno.</span></li>
+        <li class="flex gap-2"><span class="font-bold text-amber-400">5.</span><span>El primero en llegar a <strong>10 cartas correctas</strong> gana y suena <em>“We Are the Champions”</em>. 🏆</span></li>
+      </ol>
+      <div id="rulesEraLegend" class="grid grid-cols-2 gap-1.5 text-[11px] mb-4"></div>
+      <button id="closeRulesFooterBtn" type="button"
+        class="w-full min-h-[42px] rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold transition">
+        ¡A jugar!
+      </button>
+    </div>
+  </div>
+
+  <!-- Full-Screen Strobe Flash Overlay (non-blocking) -->
+  <div id="alarmStrobeOverlay" class="hidden fixed inset-0 z-[45] pointer-events-none"></div>
+
+    <!-- Anti-Cheat Alarm Banner -->
+  <div id="cheatAlarmBanner" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md rounded-2xl border-2 px-4 py-3 text-center alarm-flash">
+    <p class="text-xs font-black uppercase tracking-wider text-yellow-200">🚨 ¡ALARMA! Cambio de reglas detectado</p>
+    <p id="cheatAlarmReason" class="text-xs font-bold text-white mt-0.5"></p>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[calc(100%-2rem)] max-w-sm pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const ALL_CARDS = [{"id":"rtxRvyIOW5U","t":"La boa","a":"Los Pao","year":1960,"era":"1960s","region":"MÉXICO"},{"id":"Ee-I1R7dKiM","t":"Si te doy mi corazón","a":"Virginia López","year":1960,"era":"1960s","region":"MÉXICO"},{"id":"1dmpC-pdPd8","t":"La plaga","a":"Los Teen Tops","year":1960,"era":"1960s","region":"MÉXICO"},{"id":"zJuX3DYtKV0","t":"Melodía de amor","a":"Los Rebeldes del Rock","year":1960,"era":"1960s","region":"MÉXICO"},{"id":"ZtGqRH_T7uE","t":"Aún te sigo amando","a":"Monna Bell","year":1960,"era":"1960s","region":"MÉXICO"},{"id":"9XVdtX7uSnk","t":"Are You Lonesome Tonight?","a":"Elvis Presley","year":1960,"era":"1960s","region":"MUNDIAL"},{"id":"Uwelrtb8Oho","t":"It's Now Or Never","a":"Elvis Presley","year":1960,"era":"1960s","region":"MUNDIAL"},{"id":"-CCgDvUM4TM","t":"The Twist","a":"Chubby Checker","year":1960,"era":"1960s","region":"MUNDIAL"},{"id":"jY0s2FhrU50","t":"Agujetas de color de rosa","a":"Los Hooligans","year":1961,"era":"1960s","region":"MÉXICO"},{"id":"Nr7muW9mvN0","t":"Popotitos","a":"Los Teen Tops","year":1961,"era":"1960s","region":"MÉXICO"},{"id":"-T9NTcR5AoE","t":"Escándalo","a":"Marco Antonio Muñiz","year":1961,"era":"1960s","region":"MÉXICO"},{"id":"asP9A0D6kd8","t":"Presumida","a":"Los Teen Tops","year":1961,"era":"1960s","region":"MÉXICO"},{"id":"IjH_A5VFMoY","t":"Mi pueblo","a":"César Costa","year":1961,"era":"1960s","region":"MÉXICO"},{"id":"hwZNL7QVJjE","t":"Stand By Me","a":"Ben E. King","year":1961,"era":"1960s","region":"MUNDIAL"},{"id":"md-k3_D08cg","t":"Let's Twist Again","a":"Chubby Checker","year":1961,"era":"1960s","region":"MUNDIAL"},{"id":"O3Bj9fQkvGo","t":"Surrender","a":"Elvis Presley","year":1961,"era":"1960s","region":"MUNDIAL"},{"id":"G3HX4A8VnI0","t":"El loco","a":"Javier Solís","year":1962,"era":"1960s","region":"MÉXICO"},{"id":"Ly8eXO0s8Yo","t":"El gran Tomás","a":"Mayté Gaos","year":1962,"era":"1960s","region":"MÉXICO"},{"id":"rjTCtW_Vr9Y","t":"Ven, que te quiero","a":"Los Impala","year":1962,"era":"1960s","region":"MÉXICO"},{"id":"CmU7FBrfBi0","t":"El nido","a":"Sonora Santanera","year":1962,"era":"1960s","region":"MÉXICO"},{"id":"H61YWtExfS0","t":"I Can't Stop Loving You","a":"Ray Charles","year":1962,"era":"1960s","region":"MUNDIAL"},{"id":"Gd4Vr4Mh4Qw","t":"Speedy Gonzales","a":"Pat Boone","year":1962,"era":"1960s","region":"MUNDIAL"},{"id":"ryrEPzsx1gQ","t":"Telstar","a":"The Tornados","year":1962,"era":"1960s","region":"MUNDIAL"},{"id":"m_X6rPxBMqs","t":"Al di là","a":"Emilio Pericoli","year":1963,"era":"1960s","region":"MÉXICO"},{"id":"wEgrqIMEXlw","t":"Llegó borracho el borracho","a":"José Alfredo Jiménez","year":1963,"era":"1960s","region":"MÉXICO"},{"id":"JidyI0FAC4w","t":"El ladrón","a":"Sonora Santanera","year":1963,"era":"1960s","region":"MÉXICO"},{"id":"OZfJbokZO6k","t":"Enemigos","a":"Sonia López","year":1963,"era":"1960s","region":"MÉXICO"},{"id":"o7S8ME3Kh0c","t":"De mil maneras","a":"Sonora Santanera","year":1963,"era":"1960s","region":"MÉXICO"},{"id":"Kp1z8EzZ5Hs","t":"If I Had a Hammer","a":"Trini Lopez","year":1963,"era":"1960s","region":"MUNDIAL"},{"id":"emjLXdsj6xA","t":"Devil in Disguise","a":"Elvis Presley","year":1963,"era":"1960s","region":"MUNDIAL"},{"id":"8jj3uRhOp0g","t":"Hey Paula","a":"Paul & Paula","year":1963,"era":"1960s","region":"MUNDIAL"},{"id":"X_IDABw9SLQ","t":"Tijuana","a":"The Persuaders","year":1964,"era":"1960s","region":"MÉXICO"},{"id":"-HrpraXeppU","t":"Cómo te extraño, mi amor","a":"Leo Dan","year":1964,"era":"1960s","region":"MÉXICO"},{"id":"N0x4wy5olC4","t":"Dominique","a":"Angélica María","year":1964,"era":"1960s","region":"MÉXICO"},{"id":"YlBnuI1OFwQ","t":"Las cerezas","a":"Los Hermanos Carrión","year":1964,"era":"1960s","region":"MÉXICO"},{"id":"L3kn9Xs4Tek","t":"Entrega total","a":"Javier Solís","year":1964,"era":"1960s","region":"MÉXICO"},{"id":"jenWdylTtzs","t":"I Want to Hold Your Hand","a":"The Beatles","year":1964,"era":"1960s","region":"MUNDIAL"},{"id":"3KFvoDDs0XM","t":"Oh, Pretty Woman","a":"Roy Orbison","year":1964,"era":"1960s","region":"MUNDIAL"},{"id":"nGbWU8S3vzs","t":"She Loves You","a":"The Beatles","year":1964,"era":"1960s","region":"MUNDIAL"},{"id":"x43guk3aRQ4","t":"And I Love Her","a":"Santo & Johnny","year":1965,"era":"1960s","region":"MÉXICO"},{"id":"UasiMOoMz1o","t":"Sombras","a":"Javier Solís","year":1965,"era":"1960s","region":"MÉXICO"},{"id":"PTZYI5NR8wc","t":"Woolly Bully","a":"Sam the Sham & The Pharaohs","year":1965,"era":"1960s","region":"MÉXICO"},{"id":"FA2Wy0n1yHY","t":"La pollera colorá","a":"Carmen Rivero","year":1965,"era":"1960s","region":"MÉXICO"},{"id":"GDzlm0nr3sU","t":"(Se te olvida) La mentira","a":"Javier Solís","year":1965,"era":"1960s","region":"MÉXICO"},{"id":"nrIPxlFzDi0","t":"(I Can't Get No) Satisfaction","a":"The Rolling Stones","year":1965,"era":"1960s","region":"MUNDIAL"},{"id":"te51eVrFWEc","t":"Unchained Melody","a":"The Righteous Brothers","year":1965,"era":"1960s","region":"MUNDIAL"},{"id":"2Q_ZzBGPdqE","t":"Help!","a":"The Beatles","year":1965,"era":"1960s","region":"MUNDIAL"},{"id":"avczcuGhYYg","t":"Es Lupe","a":"Los Johnny Jets","year":1966,"era":"1960s","region":"MÉXICO"},{"id":"Q2qSRhAq8bY","t":"La banda borracha","a":"Mike Laure","year":1966,"era":"1960s","region":"MÉXICO"},{"id":"amK-l6cYkig","t":"Amigo organillero","a":"Javier Solís","year":1966,"era":"1960s","region":"MÉXICO"},{"id":"NvR-Bj4IcmU","t":"El despertar","a":"Marco Antonio Muñiz","year":1966,"era":"1960s","region":"MÉXICO"},{"id":"-KVUiy-qwrc","t":"Mi razón","a":"Sonora Santanera","year":1966,"era":"1960s","region":"MÉXICO"},{"id":"Fd_3EkGr0-4","t":"Strangers in the Night","a":"Frank Sinatra","year":1966,"era":"1960s","region":"MUNDIAL"},{"id":"SbyAZQ45uww","t":"These Boots Are Made For Walking","a":"Nancy Sinatra","year":1966,"era":"1960s","region":"MUNDIAL"},{"id":"apBWI6xrbLY","t":"Good Vibrations","a":"The Beach Boys","year":1966,"era":"1960s","region":"MUNDIAL"},{"id":"O4tR-5_w-Q4","t":"Celoso","a":"Los Panchos","year":1967,"era":"1960s","region":"MÉXICO"},{"id":"PeV1Kl84pl4","t":"El cable","a":"Mario y sus Diamantes","year":1967,"era":"1960s","region":"MÉXICO"},{"id":"5QVyyPazszQ","t":"Musita","a":"Sonora Santanera","year":1967,"era":"1960s","region":"MÉXICO"},{"id":"Xxy93UXisaU","t":"Esta tarde vi llover","a":"Armando Manzanero","year":1967,"era":"1960s","region":"MÉXICO"},{"id":"7JrMzcXROF0","t":"Batijugando","a":"Sonia López","year":1967,"era":"1960s","region":"MÉXICO"},{"id":"z0vCwGUZe1I","t":"A Whiter Shade of Pale","a":"Procol Harum","year":1967,"era":"1960s","region":"MUNDIAL"},{"id":"AZYPlNuljHE","t":"I'm a Believer","a":"The Monkees","year":1967,"era":"1960s","region":"MUNDIAL"},{"id":"_7xMfIp-irg","t":"All You Need is Love","a":"The Beatles","year":1967,"era":"1960s","region":"MUNDIAL"},{"id":"EKE-jK6L_kY","t":"Palabras","a":"Johnny Dynamo y Los Leos","year":1968,"era":"1960s","region":"MÉXICO"},{"id":"iC42OqjRF3M","t":"Mi gran noche","a":"Raphael","year":1968,"era":"1960s","region":"MÉXICO"},{"id":"h6Pw1xIOA78","t":"La balada del vagabundo","a":"José Guardiola","year":1968,"era":"1960s","region":"MÉXICO"},{"id":"FMQBZKWWmBs","t":"Hazme una señal","a":"Roberto Jordán","year":1968,"era":"1960s","region":"MÉXICO"},{"id":"CQWITmHLlvg","t":"Rosas en el mar","a":"Massiel","year":1968,"era":"1960s","region":"MÉXICO"},{"id":"A_MjCqQoLLA","t":"Hey Jude","a":"The Beatles","year":1968,"era":"1960s","region":"MUNDIAL"},{"id":"Ry5GHJifMWY","t":"Those Were the Days","a":"Mary Hopkin","year":1968,"era":"1960s","region":"MUNDIAL"},{"id":"G3dFpQzu54w","t":"Jumpin' Jack Flash","a":"The Rolling Stones","year":1968,"era":"1960s","region":"MUNDIAL"},{"id":"IKJqecxswCA","t":"Get Back","a":"The Beatles","year":1969,"era":"1960s","region":"MÉXICO"},{"id":"gwbmL8UaxAI","t":"Te deseo amor","a":"La Rondalla de Saltillo","year":1969,"era":"1960s","region":"MÉXICO"},{"id":"j3plj_Xplus","t":"Sugar, Sugar","a":"The Archies","year":1969,"era":"1960s","region":"MÉXICO"},{"id":"NCKaxvWSyj8","t":"Volverás por mí","a":"Chelo y su Conjunto","year":1969,"era":"1960s","region":"MÉXICO"},{"id":"n_QN4PE6mZQ","t":"Te vi llorando","a":"Marco Antonio Vázquez","year":1969,"era":"1960s","region":"MÉXICO"},{"id":"WrMGGouem3c","t":"Suspicious Minds","a":"Elvis Presley","year":1969,"era":"1960s","region":"MUNDIAL"},{"id":"xf6cyDfi8t8","t":"La nave del olvido","a":"José José","year":1970,"era":"1970s","region":"MÉXICO"},{"id":"sySlY1XKlhM","t":"Raindrops Keep Fallin' on My Head","a":"B.J. Thomas","year":1970,"era":"1970s","region":"MÉXICO"},{"id":"wvUQcnfwUUM","t":"In the Summertime","a":"Mungo Jerry","year":1970,"era":"1970s","region":"MÉXICO"},{"id":"E20G25SCAEg","t":"El triste","a":"José José","year":1970,"era":"1970s","region":"MÉXICO"},{"id":"CGj85pVzRJs","t":"Let It Be","a":"The Beatles","year":1970,"era":"1970s","region":"MUNDIAL"},{"id":"8LhkyyCvUHk","t":"Venus","a":"Shocking Blue","year":1970,"era":"1970s","region":"MUNDIAL"},{"id":"o5MTxQZ_Zns","t":"Mi corazón es un gitano","a":"Lupita D'Alessio","year":1971,"era":"1970s","region":"MÉXICO"},{"id":"04v-SdKeEpE","t":"My Sweet Lord","a":"George Harrison","year":1971,"era":"1970s","region":"MÉXICO"},{"id":"9NhaC0-ecWw","t":"Mary es mi amor","a":"Leo Dan","year":1971,"era":"1970s","region":"MÉXICO"},{"id":"1wI9kXXH804","t":"Porque yo te amo","a":"Sandro","year":1971,"era":"1970s","region":"MÉXICO"},{"id":"trA9VrW81u0","t":"Nasty Sex","a":"La Revolución de Emiliano Zapata","year":1971,"era":"1970s","region":"MÉXICO"},{"id":"YkgkThdzX-8","t":"Imagine","a":"John Lennon","year":1971,"era":"1970s","region":"MUNDIAL"},{"id":"EOl7dh7a-6g","t":"Maggie May","a":"Rod Stewart","year":1971,"era":"1970s","region":"MUNDIAL"},{"id":"DBSrqYtCR4U","t":"Desiderata","a":"Arturo Benavides","year":1972,"era":"1970s","region":"MÉXICO"},{"id":"tr7dCdKuYLg","t":"¿Por qué?","a":"Los Baby's","year":1972,"era":"1970s","region":"MÉXICO"},{"id":"Ze9oY6zaGYQ","t":"Puppy Love","a":"Donny Osmond","year":1972,"era":"1970s","region":"MÉXICO"},{"id":"5TCaJ_Y_6U0","t":"Verónica","a":"Víctor Yturbe El Pirulí","year":1972,"era":"1970s","region":"MÉXICO"},{"id":"SSNSRcpuchw","t":"No tengo dinero","a":"Juan Gabriel","year":1972,"era":"1970s","region":"MÉXICO"},{"id":"iX_TFkut1PM","t":"American Pie","a":"Don McLean","year":1972,"era":"1970s","region":"MUNDIAL"},{"id":"8dnUv3DUP4E","t":"Without You","a":"Harry Nilsson","year":1972,"era":"1970s","region":"MUNDIAL"},{"id":"YK3ZP6frAMc","t":"Popcorn","a":"Hot Butter","year":1972,"era":"1970s","region":"MUNDIAL"},{"id":"nm1Ncc16abI","t":"Río rebelde","a":"Julio Iglesias","year":1973,"era":"1970s","region":"MÉXICO"},{"id":"ugNQ5uIN09Q","t":"Volver, volver","a":"Vicente Fernández","year":1973,"era":"1970s","region":"MÉXICO"},{"id":"BfdkQGQ5xpA","t":"Forever and Ever","a":"Demis Roussos","year":1973,"era":"1970s","region":"MÉXICO"},{"id":"m1LI_fL7Nwo","t":"Él","a":"Grupo Yndio","year":1973,"era":"1970s","region":"MÉXICO"},{"id":"zynqYu_IHEU","t":"Te voy a enseñar a querer","a":"Manoella Torres","year":1973,"era":"1970s","region":"MÉXICO"},{"id":"RcZn2-bGXqQ","t":"Angie","a":"The Rolling Stones","year":1973,"era":"1970s","region":"MUNDIAL"},{"id":"PxG9XFqHSFw","t":"Tie a Yellow Ribbon","a":"Tony Orlando & Dawn","year":1973,"era":"1970s","region":"MUNDIAL"},{"id":"mrudT410TAI","t":"Killing Me Softly","a":"Roberta Flack","year":1973,"era":"1970s","region":"MUNDIAL"},{"id":"VU279l9oO3w","t":"Let Me Get to Know You","a":"Paul Anka","year":1974,"era":"1970s","region":"MÉXICO"},{"id":"LDohfVeapLc","t":"Déjenme si estoy llorando","a":"Los Ángeles Negros","year":1974,"era":"1970s","region":"MÉXICO"},{"id":"GgbcDsIN4YI","t":"Espejismo","a":"Juanello","year":1974,"era":"1970s","region":"MÉXICO"},{"id":"splY5M896js","t":"Cómo sufro","a":"Los Baby's","year":1974,"era":"1970s","region":"MÉXICO"},{"id":"OYYbot_Y36A","t":"Me gusta estar contigo","a":"Angélica María","year":1974,"era":"1970s","region":"MÉXICO"},{"id":"Bt4D8oA3mxU","t":"Kung Fu Fighting","a":"Carl Douglas","year":1974,"era":"1970s","region":"MUNDIAL"},{"id":"-tPcc1ftj8E","t":"Seasons in the Sun","a":"Terry Jacks","year":1974,"era":"1970s","region":"MUNDIAL"},{"id":"ptWkfzE8BbA","t":"Rock Your Baby","a":"George McCrae","year":1974,"era":"1970s","region":"MUNDIAL"},{"id":"CEdETwln7g8","t":"Te juro que te amo","a":"Los Terrícolas","year":1975,"era":"1970s","region":"MÉXICO"},{"id":"ojfAAqxfmaI","t":"Se me olvidó otra vez","a":"Juan Gabriel","year":1975,"era":"1970s","region":"MÉXICO"},{"id":"BHhooyFpyRc","t":"¿Quieres ser mi amante?","a":"Camilo Sesto","year":1975,"era":"1970s","region":"MÉXICO"},{"id":"1reHSzGkDjA","t":"Llueve sobre mojado","a":"Camilo Sesto","year":1975,"era":"1970s","region":"MÉXICO"},{"id":"dMAM6GZmkYc","t":"¿Por qué nos dijimos adiós?","a":"Grupo Yndio","year":1975,"era":"1970s","region":"MÉXICO"},{"id":"tBBw1MEOMWI","t":"I Can Help","a":"Billy Swan","year":1975,"era":"1970s","region":"MUNDIAL"},{"id":"cvChjHcABPA","t":"SOS","a":"ABBA","year":1975,"era":"1970s","region":"MUNDIAL"},{"id":"STugQ0X1NoI","t":"I'm Not in Love","a":"10cc","year":1975,"era":"1970s","region":"MUNDIAL"},{"id":"tP19rQwwc8g","t":"Esclavo y amo","a":"Los Pasteles Verdes","year":1976,"era":"1970s","region":"MÉXICO"},{"id":"JuilVXt6Uvg","t":"Dolannes Melodie","a":"Jean-Claude Borelly","year":1976,"era":"1970s","region":"MÉXICO"},{"id":"zpPcd3MN16k","t":"Nomás contigo","a":"Mario Quintero","year":1976,"era":"1970s","region":"MÉXICO"},{"id":"Pn11l_h2Ufw","t":"Luto en el alma","a":"Los Terrícolas","year":1976,"era":"1970s","region":"MÉXICO"},{"id":"Jh_y54QFfOU","t":"Hoy tengo ganas de ti","a":"Miguel Gallardo","year":1976,"era":"1970s","region":"MÉXICO"},{"id":"xFrGuyw1V8s","t":"Dancing Queen","a":"ABBA","year":1976,"era":"1970s","region":"MUNDIAL"},{"id":"fJ9rUzIMcZQ","t":"Bohemian Rhapsody","a":"Queen","year":1976,"era":"1970s","region":"MUNDIAL"},{"id":"-9_d-sFhmRM","t":"If You Leave Me Now","a":"Chicago","year":1976,"era":"1970s","region":"MUNDIAL"},{"id":"9jQJfdQlYUk","t":"Gavilán o paloma","a":"José José","year":1977,"era":"1970s","region":"MÉXICO"},{"id":"YzYmF059VkU","t":"Siempre en mi mente","a":"Juan Gabriel","year":1977,"era":"1970s","region":"MÉXICO"},{"id":"ydXkEeqAQ3k","t":"Llamarada","a":"Manolo Muñoz","year":1977,"era":"1970s","region":"MÉXICO"},{"id":"2VQFgxWXr00","t":"Hombre","a":"Napoleón","year":1977,"era":"1970s","region":"MÉXICO"},{"id":"9c5yPIQ3LQI","t":"Ma Baker","a":"Boney M.","year":1977,"era":"1970s","region":"MÉXICO"},{"id":"09839DpTctU","t":"Hotel California","a":"Eagles","year":1977,"era":"1970s","region":"MUNDIAL"},{"id":"XpqqjU7u5Yc","t":"How Deep Is Your Love","a":"Bee Gees","year":1977,"era":"1970s","region":"MUNDIAL"},{"id":"I_izvAbhExY","t":"Stayin' Alive","a":"Bee Gees","year":1978,"era":"1970s","region":"MÉXICO"},{"id":"FaS-y0wbPhc","t":"Si tú te vas","a":"Camilo Sesto","year":1978,"era":"1970s","region":"MÉXICO"},{"id":"Kp9G0zkorio","t":"Blue Bayou","a":"Linda Ronstadt","year":1978,"era":"1970s","region":"MÉXICO"},{"id":"2ZACWIPuTDE","t":"Amigo","a":"Roberto Carlos","year":1978,"era":"1970s","region":"MÉXICO"},{"id":"e__Pp4FxsjU","t":"You're the One That I Want","a":"John Travolta & Olivia Newton-John","year":1978,"era":"1970s","region":"MUNDIAL"},{"id":"CS9OO0S5w2k","t":"YMCA","a":"Village People","year":1978,"era":"1970s","region":"MUNDIAL"},{"id":"p4QqMKe3rwY","t":"Chiquitita","a":"ABBA","year":1979,"era":"1970s","region":"MÉXICO"},{"id":"9UaJAnnipkY","t":"Born to Be Alive","a":"Patrick Hernandez","year":1979,"era":"1970s","region":"MÉXICO"},{"id":"vM6r0Z8ie1g","t":"El amor de mi vida","a":"Camilo Sesto","year":1979,"era":"1970s","region":"MÉXICO"},{"id":"LAyTUVJhW1Y","t":"Si me dejas ahora","a":"José José","year":1979,"era":"1970s","region":"MÉXICO"},{"id":"WGU_4-5RaxU","t":"Heart of Glass","a":"Blondie","year":1979,"era":"1970s","region":"MUNDIAL"},{"id":"aXgSHL7efKg","t":"Le Freak","a":"Chic","year":1979,"era":"1970s","region":"MUNDIAL"},{"id":"6dYWe1c3OyU","t":"I Will Survive","a":"Gloria Gaynor","year":1979,"era":"1970s","region":"MUNDIAL"},{"id":"iZTI0UMzgR0","t":"He venido a pedirte perdón","a":"Juan Gabriel","year":1980,"era":"1980s","region":"MÉXICO"},{"id":"7oKZeo779Xg","t":"Todo se derrumbó dentro de mí","a":"Emmanuel","year":1980,"era":"1980s","region":"MÉXICO"},{"id":"JJYzQ7LEaiw","t":"Quererte a ti","a":"Ángela Carrasco","year":1980,"era":"1980s","region":"MÉXICO"},{"id":"ZX64tUIj2wA","t":"No pongas ese disco","a":"Javier Santos","year":1980,"era":"1980s","region":"MÉXICO"},{"id":"HrxX9TBj2zY","t":"Another Brick in the Wall","a":"Pink Floyd","year":1980,"era":"1980s","region":"MUNDIAL"},{"id":"aHKtYFApKXE","t":"Woman in Love","a":"Barbra Streisand","year":1980,"era":"1980s","region":"MUNDIAL"},{"id":"pZCxyOcvp5A","t":"Starting Over","a":"John Lennon","year":1980,"era":"1980s","region":"MUNDIAL"},{"id":"Jq96wICnEdc","t":"Ella se llamaba","a":"Napoleón","year":1981,"era":"1980s","region":"MÉXICO"},{"id":"603sSTCvBmg","t":"Perdóname","a":"Camilo Sesto","year":1981,"era":"1980s","region":"MÉXICO"},{"id":"RjyUR3T0_X4","t":"La ladrona","a":"Diego Verdaguer","year":1981,"era":"1980s","region":"MÉXICO"},{"id":"Su3M-rnvb6Q","t":"Quiero dormir cansado","a":"Emmanuel","year":1981,"era":"1980s","region":"MÉXICO"},{"id":"5CL2xcD0Wk8","t":"Él me mintió","a":"Amanda Miguel","year":1981,"era":"1980s","region":"MÉXICO"},{"id":"EPOIS5taqA8","t":"Bette Davis Eyes","a":"Kim Carnes","year":1981,"era":"1980s","region":"MUNDIAL"},{"id":"5bGQ1-Gmoso","t":"Stars on 45","a":"Starsound","year":1981,"era":"1980s","region":"MUNDIAL"},{"id":"vWz9VN40nCA","t":"Physical","a":"Olivia Newton-John","year":1981,"era":"1980s","region":"MUNDIAL"},{"id":"sbC_bc_-LGw","t":"1+1=2 enamorados","a":"Luis Miguel","year":1982,"era":"1980s","region":"MÉXICO"},{"id":"-Jxpybi-N78","t":"La maldita primavera","a":"Yuri","year":1982,"era":"1980s","region":"MÉXICO"},{"id":"JbUitlSV5lo","t":"Mi buen corazón","a":"Amanda Miguel","year":1982,"era":"1980s","region":"MÉXICO"},{"id":"ZXh4bTSn60I","t":"Directo al corazón","a":"Luis Miguel","year":1982,"era":"1980s","region":"MÉXICO"},{"id":"btPJPFnesV4","t":"Eye of the Tiger","a":"Survivor","year":1982,"era":"1980s","region":"MUNDIAL"},{"id":"wMsazR6Tnf8","t":"I Love Rock 'n' Roll","a":"Joan Jett","year":1982,"era":"1980s","region":"MUNDIAL"},{"id":"2nXGPZaTKik","t":"Do You Really Want to Hurt Me","a":"Culture Club","year":1982,"era":"1980s","region":"MUNDIAL"},{"id":"8XpLN-wAyvc","t":"Yo te amo, te amo","a":"Yuri","year":1983,"era":"1980s","region":"MÉXICO"},{"id":"OUEJ0GeyfeU","t":"Mentiras","a":"Daniela Romo","year":1983,"era":"1980s","region":"MÉXICO"},{"id":"Axi_H1FZS2A","t":"Celos","a":"Daniela Romo","year":1983,"era":"1980s","region":"MÉXICO"},{"id":"6SH1kzlfrvo","t":"Claridad","a":"Menudo","year":1983,"era":"1980s","region":"MÉXICO"},{"id":"ILWSp0m9G2U","t":"Flashdance What a Feeling","a":"Irene Cara","year":1983,"era":"1980s","region":"MUNDIAL"},{"id":"OMOGaugKpzs","t":"Every Breath You Take","a":"The Police","year":1983,"era":"1980s","region":"MUNDIAL"},{"id":"Zi_XLOBDo_Y","t":"Billie Jean","a":"Michael Jackson","year":1983,"era":"1980s","region":"MUNDIAL"},{"id":"FocsK46kS18","t":"Corazón de piedra","a":"Lucía Méndez","year":1984,"era":"1980s","region":"MÉXICO"},{"id":"Ms0sGTD8x5g","t":"Querida","a":"Juan Gabriel","year":1984,"era":"1980s","region":"MÉXICO"},{"id":"bWn2DJxrBrw","t":"Mi amor, amor","a":"Lucía Méndez","year":1984,"era":"1980s","region":"MÉXICO"},{"id":"l8f-qZa52xk","t":"Corazón encadenado","a":"Camilo Sesto & Lani Hall","year":1984,"era":"1980s","region":"MÉXICO"},{"id":"izGwDsrQ1eQ","t":"Careless Whisper","a":"George Michael","year":1984,"era":"1980s","region":"MUNDIAL"},{"id":"VtPLdL5GWDg","t":"I Just Called to Say I Love You","a":"Stevie Wonder","year":1984,"era":"1980s","region":"MUNDIAL"},{"id":"UG3VcCAlUgE","t":"When Doves Cry","a":"Prince","year":1984,"era":"1980s","region":"MUNDIAL"},{"id":"TqqGDOTEfHk","t":"Déjame vivir","a":"Juan Gabriel & Rocío Dúrcal","year":1985,"era":"1980s","region":"MÉXICO"},{"id":"r7VwQmF6zVM","t":"Palabra de honor","a":"Luis Miguel","year":1985,"era":"1980s","region":"MÉXICO"},{"id":"j7eKvY9wYng","t":"Esta cobardía","a":"Chiquetete","year":1985,"era":"1980s","region":"MÉXICO"},{"id":"p34sK9AYQN4","t":"We Are the World","a":"USA for Africa","year":1985,"era":"1980s","region":"MUNDIAL"},{"id":"djV11Xbc914","t":"Take On Me","a":"a-ha","year":1985,"era":"1980s","region":"MUNDIAL"},{"id":"r3Pr1_v7hsw","t":"I Want to Know What Love Is","a":"Foreigner","year":1985,"era":"1980s","region":"MUNDIAL"},{"id":"moAgq4QfOHM","t":"No controles","a":"Flans","year":1986,"era":"1980s","region":"MÉXICO"},{"id":"HaC4JUi9w2c","t":"Toda la vida","a":"Emmanuel","year":1986,"era":"1980s","region":"MÉXICO"},{"id":"wdg7PstzPYs","t":"Bazar","a":"Flans","year":1986,"era":"1980s","region":"MÉXICO"},{"id":"i0itcSdwujM","t":"Cuando estemos juntos","a":"Tatiana & Johnny","year":1986,"era":"1980s","region":"MÉXICO"},{"id":"Bx51eegLTY8","t":"Take My Breath Away","a":"Berlin","year":1986,"era":"1980s","region":"MUNDIAL"},{"id":"cVikZ8Oe_XA","t":"Rock Me Amadeus","a":"Falco","year":1986,"era":"1980s","region":"MUNDIAL"},{"id":"HyTpu6BmE88","t":"That's What Friends Are For","a":"Dionne Warwick","year":1986,"era":"1980s","region":"MUNDIAL"},{"id":"yG7MPEQm1-w","t":"Ahora te puedes marchar","a":"Luis Miguel","year":1987,"era":"1980s","region":"MÉXICO"},{"id":"DV8tLf4mQZk","t":"Doce rosas","a":"Lorenzo Antonio","year":1987,"era":"1980s","region":"MÉXICO"},{"id":"s-of2GeLDiU","t":"Tímido","a":"Flans","year":1987,"era":"1980s","region":"MÉXICO"},{"id":"vrS5fdnyxt0","t":"Besos de ceniza","a":"Timbiriche","year":1987,"era":"1980s","region":"MÉXICO"},{"id":"2-HWcpiA8t0","t":"Cruz de navajas","a":"Mecano","year":1987,"era":"1980s","region":"MÉXICO"},{"id":"eH3giaIzONA","t":"I Wanna Dance With Somebody","a":"Whitney Houston","year":1987,"era":"1980s","region":"MUNDIAL"},{"id":"dQw4w9WgXcQ","t":"Never Gonna Give You Up","a":"Rick Astley","year":1987,"era":"1980s","region":"MUNDIAL"},{"id":"YicJPLT1dWU","t":"La Bamba","a":"Los Lobos","year":1987,"era":"1980s","region":"MUNDIAL"},{"id":"_1ty6u2OiUo","t":"Tú y yo somos uno mismo","a":"Timbiriche","year":1988,"era":"1980s","region":"MÉXICO"},{"id":"26jj4pNhxO0","t":"Devuélveme a mi chica","a":"Hombres G","year":1988,"era":"1980s","region":"MÉXICO"},{"id":"cKaZCCFM6NA","t":"Ay amor","a":"Ana Gabriel","year":1988,"era":"1980s","region":"MÉXICO"},{"id":"mba5tV_AdrU","t":"Acelerar","a":"Timbiriche","year":1988,"era":"1980s","region":"MÉXICO"},{"id":"HsC_SARyPzk","t":"A Groovy Kind of Love","a":"Phil Collins","year":1988,"era":"1980s","region":"MUNDIAL"},{"id":"d-diB65scQU","t":"Don't Worry, Be Happy","a":"Bobby McFerrin","year":1988,"era":"1980s","region":"MUNDIAL"},{"id":"z8rQ575DWD8","t":"Desire","a":"U2","year":1988,"era":"1980s","region":"MUNDIAL"},{"id":"wOjzo02Tmck","t":"La incondicional","a":"Luis Miguel","year":1989,"era":"1980s","region":"MÉXICO"},{"id":"dbU1lmU-Ixo","t":"Orgullosa nena","a":"Pablo Ruiz","year":1989,"era":"1980s","region":"MÉXICO"},{"id":"GNVwK9Amlzk","t":"Cachetada","a":"Pablo Ruiz","year":1989,"era":"1980s","region":"MÉXICO"},{"id":"GxZOEtFdZXc","t":"Louis","a":"Franco De Vita","year":1989,"era":"1980s","region":"MÉXICO"},{"id":"79fzeNUqQbQ","t":"Like a Prayer","a":"Madonna","year":1989,"era":"1980s","region":"MUNDIAL"},{"id":"Qt2mbGP6vFI","t":"Another Day in Paradise","a":"Phil Collins","year":1989,"era":"1980s","region":"MUNDIAL"},{"id":"UtvmTu4zAMg","t":"She Drives Me Crazy","a":"Fine Young Cannibals","year":1989,"era":"1980s","region":"MUNDIAL"},{"id":"OThKTAVrUMQ","t":"Tengo todo excepto a ti","a":"Luis Miguel","year":1990,"era":"1990s","region":"MÉXICO"},{"id":"rN0ZJeg_HPg","t":"La chica de humo","a":"Emmanuel","year":1990,"era":"1990s","region":"MÉXICO"},{"id":"14KsaHuYNhE","t":"Cuando llega el amor","a":"Lucero","year":1990,"era":"1990s","region":"MÉXICO"},{"id":"bAqEEQJ7P8o","t":"Cuidado con el corazón","a":"Alejandra Guzmán","year":1990,"era":"1990s","region":"MÉXICO"},{"id":"0-EF60neguk","t":"Nothing Compares 2 U","a":"Sinéad O'Connor","year":1990,"era":"1990s","region":"MUNDIAL"},{"id":"GuJQSAiODqI","t":"Vogue","a":"Madonna","year":1990,"era":"1990s","region":"MUNDIAL"},{"id":"dGw3w_njQ4g","t":"I've Been Thinking About You","a":"Londonbeat","year":1990,"era":"1990s","region":"MUNDIAL"},{"id":"G6fJreMyIks","t":"Burbujas de amor","a":"Juan Luis Guerra & 440","year":1991,"era":"1990s","region":"MÉXICO"},{"id":"LMLuPEta-5k","t":"Electricidad","a":"Lucero","year":1991,"era":"1990s","region":"MÉXICO"},{"id":"KFRT-Rrig_M","t":"Ya no","a":"Lucero","year":1991,"era":"1990s","region":"MÉXICO"},{"id":"v_e1Yr7f6B0","t":"Bella señora","a":"Emmanuel","year":1991,"era":"1990s","region":"MÉXICO"},{"id":"EJ43aPZ06Vk","t":"Vuela, vuela","a":"Magneto","year":1991,"era":"1990s","region":"MÉXICO"},{"id":"Y0pdQU87dc8","t":"Everything I Do I Do It For You","a":"Bryan Adams","year":1991,"era":"1990s","region":"MUNDIAL"},{"id":"F2AitTPI5U0","t":"Black or White","a":"Michael Jackson","year":1991,"era":"1990s","region":"MUNDIAL"},{"id":"xwtdhWltSIg","t":"Losing My Religion","a":"R.E.M.","year":1991,"era":"1990s","region":"MUNDIAL"},{"id":"iBTymek-wZU","t":"Inolvidable","a":"Luis Miguel","year":1992,"era":"1990s","region":"MÉXICO"},{"id":"T_oE3qkbo5s","t":"No sé tú","a":"Luis Miguel","year":1992,"era":"1990s","region":"MÉXICO"},{"id":"yZ8mJgcsbw8","t":"No podrás","a":"Cristian Castro","year":1992,"era":"1990s","region":"MÉXICO"},{"id":"JBSm9srYw5M","t":"Veleta","a":"Lucero","year":1992,"era":"1990s","region":"MÉXICO"},{"id":"3JWTaaS7LdU","t":"I Will Always Love You","a":"Whitney Houston","year":1992,"era":"1990s","region":"MUNDIAL"},{"id":"zDKO6XYXioc","t":"End of the Road","a":"Boyz II Men","year":1992,"era":"1990s","region":"MUNDIAL"},{"id":"hTWKbfoikeg","t":"Smells Like Teen Spirit","a":"Nirvana","year":1992,"era":"1990s","region":"MUNDIAL"},{"id":"39cPzwoNibA","t":"Nunca voy a olvidarte","a":"Cristian Castro","year":1993,"era":"1990s","region":"MÉXICO"},{"id":"Tsh1zTv_zAs","t":"Hasta que me olvides","a":"Luis Miguel","year":1993,"era":"1990s","region":"MÉXICO"},{"id":"jwvFZAeDNtk","t":"Ayer","a":"Luis Miguel","year":1993,"era":"1990s","region":"MÉXICO"},{"id":"SL3u7qU_09w","t":"América, América","a":"Luis Miguel","year":1993,"era":"1990s","region":"MÉXICO"},{"id":"vUdloUqZa7w","t":"Can't Help Falling in Love","a":"UB40","year":1993,"era":"1990s","region":"MUNDIAL"},{"id":"9X_ViIPA-Gc","t":"I'd Do Anything for Love","a":"Meat Loaf","year":1993,"era":"1990s","region":"MUNDIAL"},{"id":"TSffz_bl6zo","t":"Informer","a":"Snow","year":1993,"era":"1990s","region":"MUNDIAL"},{"id":"vQW-zB_JHbs","t":"Pero, ¿qué necesidad?","a":"Juan Gabriel","year":1994,"era":"1990s","region":"MÉXICO"},{"id":"xk0O35bcIFc","t":"El día que me quieras","a":"Luis Miguel","year":1994,"era":"1990s","region":"MÉXICO"},{"id":"qlKTC0725yk","t":"Te acordarás de mí","a":"Lucero","year":1994,"era":"1990s","region":"MÉXICO"},{"id":"ksoI-1X9sr4","t":"Suave","a":"Luis Miguel","year":1994,"era":"1990s","region":"MÉXICO"},{"id":"mIszekfGw3Q","t":"Detrás de mi ventana","a":"Yuri","year":1994,"era":"1990s","region":"MÉXICO"},{"id":"iqu132vTl5Y","t":"The Sign","a":"Ace of Base","year":1994,"era":"1990s","region":"MUNDIAL"},{"id":"cVpvlaKfLQc","t":"I Swear","a":"All-4-One","year":1994,"era":"1990s","region":"MUNDIAL"},{"id":"4z2DtNW79sQ","t":"Streets of Philadelphia","a":"Bruce Springsteen","year":1994,"era":"1990s","region":"MUNDIAL"},{"id":"rV99-gKpeAU","t":"Mi forma de sentir","a":"Pedro Fernández","year":1995,"era":"1990s","region":"MÉXICO"},{"id":"AVy21XudwvI","t":"Formas de amor","a":"Caló","year":1995,"era":"1990s","region":"MÉXICO"},{"id":"9MxtfnAEM6k","t":"Palabras","a":"Lucero","year":1995,"era":"1990s","region":"MÉXICO"},{"id":"44jaAG3LwO0","t":"Lentamente","a":"Juan Gabriel","year":1995,"era":"1990s","region":"MÉXICO"},{"id":"JZNqyK5JM8U","t":"Malherido","a":"Magneto","year":1995,"era":"1990s","region":"MÉXICO"},{"id":"fPO76Jlnz6c","t":"Gangsta's Paradise","a":"Coolio","year":1995,"era":"1990s","region":"MUNDIAL"},{"id":"N2ICtCO8TCw","t":"Back for Good","a":"Take That","year":1995,"era":"1990s","region":"MUNDIAL"},{"id":"diKIYv8tMC8","t":"Have You Ever Really Loved a Woman","a":"Bryan Adams","year":1995,"era":"1990s","region":"MUNDIAL"},{"id":"YfzSi12D4Hc","t":"La mujer que amas","a":"Pedro Fernández","year":1996,"era":"1990s","region":"MÉXICO"},{"id":"I67cgXr6L6o","t":"¿Dónde estás corazón?","a":"Shakira","year":1996,"era":"1990s","region":"MÉXICO"},{"id":"vCEvCXuglqo","t":"María","a":"Ricky Martin","year":1996,"era":"1990s","region":"MÉXICO"},{"id":"fXxgpJbZIVw","t":"Siempre contigo","a":"Lucero","year":1996,"era":"1990s","region":"MÉXICO"},{"id":"6TFzgsJ4-vY","t":"Se fue","a":"Laura Pausini","year":1996,"era":"1990s","region":"MÉXICO"},{"id":"gJLIiF15wjQ","t":"Wannabe","a":"Spice Girls","year":1996,"era":"1990s","region":"MUNDIAL"},{"id":"zWaymcVmJ-A","t":"Macarena","a":"Los del Río","year":1996,"era":"1990s","region":"MUNDIAL"},{"id":"oKOtzIo-uYw","t":"Killing Me Softly","a":"Fugees","year":1996,"era":"1990s","region":"MUNDIAL"},{"id":"nYWcy7z0QmU","t":"Enamorado por primera vez","a":"Enrique Iglesias","year":1997,"era":"1990s","region":"MÉXICO"},{"id":"AyxpXVUy81o","t":"Azúcar amargo","a":"Fey","year":1997,"era":"1990s","region":"MÉXICO"},{"id":"pWgVRK_Ggww","t":"Antología","a":"Shakira","year":1997,"era":"1990s","region":"MÉXICO"},{"id":"QitCGoj7rWQ","t":"Dame","a":"Luis Miguel","year":1997,"era":"1990s","region":"MÉXICO"},{"id":"3UarBblr1r4","t":"Arena y sol","a":"Marta Sánchez","year":1997,"era":"1990s","region":"MÉXICO"},{"id":"iwEd8p7jHxY","t":"Candle in the Wind 97","a":"Elton John","year":1997,"era":"1990s","region":"MUNDIAL"},{"id":"NKMtZm2YuBE","t":"I'll Be Missing You","a":"Puff Daddy & Faith Evans","year":1997,"era":"1990s","region":"MUNDIAL"},{"id":"NHozn0YXAeE","t":"MMMBop","a":"Hanson","year":1997,"era":"1990s","region":"MUNDIAL"},{"id":"7IPVe1oywh0","t":"Te extraño, te olvido, te amo","a":"Ricky Martin","year":1998,"era":"1990s","region":"MÉXICO"},{"id":"AxjoBMw8CdQ","t":"Mentira para dos","a":"Magneto","year":1998,"era":"1990s","region":"MÉXICO"},{"id":"giAE7Yz7gHI","t":"Por debajo de la mesa","a":"Luis Miguel","year":1998,"era":"1990s","region":"MÉXICO"},{"id":"w4yjZEVQnr0","t":"El destino","a":"Juan Gabriel & Rocío Dúrcal","year":1998,"era":"1990s","region":"MÉXICO"},{"id":"9bFHsd3o1w0","t":"My Heart Will Go On","a":"Céline Dion","year":1998,"era":"1990s","region":"MUNDIAL"},{"id":"nZXRV4MezEw","t":"Believe","a":"Cher","year":1998,"era":"1990s","region":"MUNDIAL"},{"id":"JkK8g6FMEXE","t":"I Don't Want to Miss a Thing","a":"Aerosmith","year":1998,"era":"1990s","region":"MUNDIAL"},{"id":"p47fEXGabaY","t":"Livin' La Vida Loca","a":"Ricky Martin","year":1999,"era":"1990s","region":"MÉXICO"},{"id":"NTUsLTMS0V0","t":"Sexo, Pudor y Lágrimas","a":"Aleks Syntek","year":1999,"era":"1990s","region":"MÉXICO"},{"id":"nYbcVK2jjXc","t":"Inevitable","a":"Shakira","year":1999,"era":"1990s","region":"MÉXICO"},{"id":"5sye_VxmNZA","t":"Bailamos","a":"Enrique Iglesias","year":1999,"era":"1990s","region":"MÉXICO"},{"id":"fcCBgfvkpJw","t":"Manto Estelar","a":"Moenia","year":1999,"era":"1990s","region":"MÉXICO"},{"id":"C-u5WLJ9Yk4","t":"Baby One More Time","a":"Britney Spears","year":1999,"era":"1990s","region":"MUNDIAL"},{"id":"EK_LN3XEcnw","t":"Mambo No. 5","a":"Lou Bega","year":1999,"era":"1990s","region":"MUNDIAL"},{"id":"kAKVT1HWNsg","t":"A Puro Dolor","a":"Son by Four","year":2000,"era":"2000s","region":"MÉXICO"},{"id":"0ZfwT6lHahk","t":"Que Alguien Me Diga","a":"Gilberto Santa Rosa","year":2000,"era":"2000s","region":"MÉXICO"},{"id":"in8rFQZsagQ","t":"Fruta fresca","a":"Carlos Vives","year":2000,"era":"2000s","region":"MÉXICO"},{"id":"_D6p0A5QTMU","t":"Desnuda","a":"Ricardo Arjona","year":2000,"era":"2000s","region":"MÉXICO"},{"id":"5721MLtOt9E","t":"Imagíname sin ti","a":"Luis Fonsi","year":2000,"era":"2000s","region":"MÉXICO"},{"id":"Sdz2oW0NMFk","t":"Music","a":"Madonna","year":2000,"era":"2000s","region":"MUNDIAL"},{"id":"nPLV7lGbmT4","t":"Maria Maria","a":"Santana","year":2000,"era":"2000s","region":"MUNDIAL"},{"id":"CduA0TULnow","t":"Oops! I Did It Again","a":"Britney Spears","year":2000,"era":"2000s","region":"MUNDIAL"},{"id":"h5N8wDy25F0","t":"Abrázame Muy Fuerte","a":"Juan Gabriel","year":2001,"era":"2000s","region":"MÉXICO"},{"id":"29NM6ySmwfQ","t":"Azul","a":"Cristian Castro","year":2001,"era":"2000s","region":"MÉXICO"},{"id":"a8Rwz6zBJSE","t":"Suerte","a":"Shakira","year":2001,"era":"2000s","region":"MÉXICO"},{"id":"_8lK9Wy4Qr4","t":"Sólo quiero amarte","a":"Ricky Martin","year":2001,"era":"2000s","region":"MÉXICO"},{"id":"6N2LEajhs30","t":"O me voy o te vas","a":"Marco Antonio Solís","year":2001,"era":"2000s","region":"MÉXICO"},{"id":"2g5Hz17C4is","t":"It Wasn't Me","a":"Shaggy","year":2001,"era":"2000s","region":"MUNDIAL"},{"id":"c18441Eh_WE","t":"Can't Get You Out of My Head","a":"Kylie Minogue","year":2001,"era":"2000s","region":"MUNDIAL"},{"id":"RQa7SvVCdZk","t":"Lady Marmalade","a":"Christina Aguilera","year":2001,"era":"2000s","region":"MUNDIAL"},{"id":"t7PWR0E0MJ8","t":"Kilómetros","a":"Sin Bandera","year":2002,"era":"2000s","region":"MÉXICO"},{"id":"kMIaYXxLnUA","t":"A Dios Le Pido","a":"Juanes","year":2002,"era":"2000s","region":"MÉXICO"},{"id":"32-qk2e6xmw","t":"Si Tú Te Vas","a":"Paulina Rubio","year":2002,"era":"2000s","region":"MÉXICO"},{"id":"g9o-L58BUJ0","t":"La Vida Que Va","a":"Kabah","year":2002,"era":"2000s","region":"MÉXICO"},{"id":"-H6ARccbQGw","t":"Sirena","a":"Sin Bandera","year":2002,"era":"2000s","region":"MÉXICO"},{"id":"_Yhyp-_hX2s","t":"Lose Yourself","a":"Eminem","year":2002,"era":"2000s","region":"MUNDIAL"},{"id":"YVkUvmDQ3HY","t":"Without Me","a":"Eminem","year":2002,"era":"2000s","region":"MUNDIAL"},{"id":"weRHyjj34ZE","t":"Whenever, Wherever","a":"Shakira","year":2002,"era":"2000s","region":"MUNDIAL"},{"id":"QSb703_joWE","t":"Tal Vez","a":"Ricky Martin","year":2003,"era":"2000s","region":"MÉXICO"},{"id":"flr8vDQ9Wuc","t":"Fotografía","a":"Juanes Nelly Furtado","year":2003,"era":"2000s","region":"MÉXICO"},{"id":"av3wkasS-WQ","t":"Mariposa traicionera","a":"Maná","year":2003,"era":"2000s","region":"MÉXICO"},{"id":"h98e0rJnWGk","t":"El problema","a":"Ricardo Arjona","year":2003,"era":"2000s","region":"MÉXICO"},{"id":"KYZlT2iYRh8","t":"Un siglo sin ti","a":"Chayanne","year":2003,"era":"2000s","region":"MÉXICO"},{"id":"3YxaaGgTQYM","t":"Bring Me to Life","a":"Evanescence","year":2003,"era":"2000s","region":"MUNDIAL"},{"id":"WpYeekQkAdc","t":"Where Is the Love?","a":"Black Eyed Peas","year":2003,"era":"2000s","region":"MUNDIAL"},{"id":"ViwtNLUqkMY","t":"Crazy in Love","a":"Beyoncé","year":2003,"era":"2000s","region":"MUNDIAL"},{"id":"rMFH76ZtlBs","t":"Más que tu amigo","a":"Marco Antonio Solís","year":2004,"era":"2000s","region":"MÉXICO"},{"id":"oHN02XrX-oI","t":"Te quise tanto","a":"Paulina Rubio","year":2004,"era":"2000s","region":"MÉXICO"},{"id":"FEkVpL_6yKo","t":"Cuidarte el alma","a":"Chayanne","year":2004,"era":"2000s","region":"MÉXICO"},{"id":"zWjXipKSjdg","t":"Nada valgo sin tu amor","a":"Juanes","year":2004,"era":"2000s","region":"MÉXICO"},{"id":"05dcxPp62BQ","t":"Me dediqué a perderte","a":"Alejandro Fernández","year":2004,"era":"2000s","region":"MÉXICO"},{"id":"GxBSyx85Kp8","t":"Yeah!","a":"Usher","year":2004,"era":"2000s","region":"MUNDIAL"},{"id":"LOZuxwVk7TU","t":"Toxic","a":"Britney Spears","year":2004,"era":"2000s","region":"MUNDIAL"},{"id":"e2og4eKkJFg","t":"Fuck It","a":"Eamon","year":2004,"era":"2000s","region":"MUNDIAL"},{"id":"Dsp_8Lm1eSk","t":"La Tortura","a":"Shakira Alejandro Sanz","year":2005,"era":"2000s","region":"MÉXICO"},{"id":"kRt2sRyup6A","t":"La Camisa Negra","a":"Juanes","year":2005,"era":"2000s","region":"MÉXICO"},{"id":"ihE74nG8ioc","t":"Volverte a ver","a":"Juanes","year":2005,"era":"2000s","region":"MÉXICO"},{"id":"ijmZkTMjkTQ","t":"Nada es para siempre","a":"Luis Fonsi","year":2005,"era":"2000s","region":"MÉXICO"},{"id":"eN96GCSjftw","t":"Solo quédate en silencio","a":"RBD","year":2005,"era":"2000s","region":"MÉXICO"},{"id":"EDwb9jOVRtU","t":"Hung Up","a":"Madonna","year":2005,"era":"2000s","region":"MUNDIAL"},{"id":"YNSxNsr4wmA","t":"Don't Cha","a":"The Pussycat Dolls","year":2005,"era":"2000s","region":"MUNDIAL"},{"id":"oofSnsGkops","t":"You're Beautiful","a":"James Blunt","year":2005,"era":"2000s","region":"MUNDIAL"},{"id":"DUT5rEU6pqM","t":"Hips Don't Lie","a":"Shakira","year":2006,"era":"2000s","region":"MÉXICO"},{"id":"5KlN9ujUw0s","t":"Labios compartidos","a":"Maná","year":2006,"era":"2000s","region":"MÉXICO"},{"id":"KuL9h67ZsZg","t":"Volverte a amar","a":"Alejandra Guzmán","year":2006,"era":"2000s","region":"MÉXICO"},{"id":"JUrkNvQ2THI","t":"Rompe","a":"Daddy Yankee","year":2006,"era":"2000s","region":"MÉXICO"},{"id":"E_5DGFzF9-E","t":"La botella","a":"Mach and Daddy","year":2006,"era":"2000s","region":"MÉXICO"},{"id":"gH476CxJxfg","t":"Bad Day","a":"Daniel Powter","year":2006,"era":"2000s","region":"MUNDIAL"},{"id":"dW2MmuA1nI4","t":"Temperature","a":"Sean Paul","year":2006,"era":"2000s","region":"MUNDIAL"},{"id":"0J3vgcE5i2o","t":"Promiscuous","a":"Nelly Furtado","year":2006,"era":"2000s","region":"MUNDIAL"},{"id":"tn5b4-VbULs","t":"Tu recuerdo","a":"Ricky Martin La Mari","year":2007,"era":"2000s","region":"MÉXICO"},{"id":"L0QtC11fI3o","t":"Dímelo","a":"Enrique Iglesias","year":2007,"era":"2000s","region":"MÉXICO"},{"id":"k5k2XVKxznc","t":"Me muero","a":"La Quinta Estación","year":2007,"era":"2000s","region":"MÉXICO"},{"id":"voxgN3Dhjuo","t":"Me enamora","a":"Juanes","year":2007,"era":"2000s","region":"MÉXICO"},{"id":"ABRL8-tPXPc","t":"Te lo agradezco pero no","a":"Alejandro Sanz Shakira","year":2007,"era":"2000s","region":"MÉXICO"},{"id":"Bg59q4puhmg","t":"Girlfriend","a":"Avril Lavigne","year":2007,"era":"2000s","region":"MUNDIAL"},{"id":"tpk0PxK-c5E","t":"Flavor of Life","a":"Utada Hikaru","year":2007,"era":"2000s","region":"MUNDIAL"},{"id":"CvBfHwUxHIk","t":"Umbrella","a":"Rihanna","year":2007,"era":"2000s","region":"MUNDIAL"},{"id":"HrHUyFKQJ2Y","t":"Cada que","a":"Belanova","year":2008,"era":"2000s","region":"MÉXICO"},{"id":"tXzg2ZA-9Us","t":"Perdóname","a":"Eddy Lover La Factoría","year":2008,"era":"2000s","region":"MÉXICO"},{"id":"ayCXeExyJxg","t":"Gotas de agua dulce","a":"Juanes","year":2008,"era":"2000s","region":"MÉXICO"},{"id":"NPNmKnPeKrc","t":"Cinco minutos","a":"Gloria Trevi","year":2008,"era":"2000s","region":"MÉXICO"},{"id":"-3Q17EsvN5M","t":"Te quiero","a":"Nigga","year":2008,"era":"2000s","region":"MÉXICO"},{"id":"2IH8tNQAzSs","t":"Lollipop","a":"Lil Wayne","year":2008,"era":"2000s","region":"MUNDIAL"},{"id":"M80XXxMKFWw","t":"Soba ni Iru ne","a":"Thelma Aoyama","year":2008,"era":"2000s","region":"MUNDIAL"},{"id":"U2waT9TxPU0","t":"Low","a":"Flo Rida","year":2008,"era":"2000s","region":"MUNDIAL"},{"id":"mQWOAjSffHI","t":"Te presumo","a":"Banda El Recodo","year":2009,"era":"2000s","region":"MÉXICO"},{"id":"JPdm1AskDfc","t":"Que te quería","a":"La Quinta Estación","year":2009,"era":"2000s","region":"MÉXICO"},{"id":"EsfSuL-VFBw","t":"Aquí estoy yo","a":"Luis Fonsi","year":2009,"era":"2000s","region":"MÉXICO"},{"id":"ObaY-OlG_Bw","t":"Ya es muy tarde","a":"La Arrolladora Banda El Limón","year":2009,"era":"2000s","region":"MÉXICO"},{"id":"R9g-mZNuA4s","t":"Causa y efecto","a":"Paulina Rubio","year":2009,"era":"2000s","region":"MÉXICO"},{"id":"bESGLojNYSo","t":"Poker Face","a":"Lady Gaga","year":2009,"era":"2000s","region":"MUNDIAL"},{"id":"4m48GqaOz90","t":"Boom Boom Pow","a":"Black Eyed Peas","year":2009,"era":"2000s","region":"MUNDIAL"},{"id":"EkHTsc9PU2A","t":"I'm Yours","a":"Jason Mraz","year":2009,"era":"2000s","region":"MUNDIAL"},{"id":"4DO8GsIYfhQ","t":"Cuando me enamoro","a":"Enrique Iglesias Juan Luis Guerra","year":2010,"era":"2010s","region":"MÉXICO"},{"id":"KstbkZwnTv0","t":"Aléjate de mí","a":"Camila","year":2010,"era":"2010s","region":"MÉXICO"},{"id":"xftFxCYQTdk","t":"Mientes","a":"Camila","year":2010,"era":"2010s","region":"MÉXICO"},{"id":"qExd-3oCTl4","t":"Colgando en tus manos","a":"Carlos Baute Marta Sánchez","year":2010,"era":"2010s","region":"MÉXICO"},{"id":"MtXaAqGzeyo","t":"Tu voz","a":"Erik Rubín","year":2010,"era":"2010s","region":"MÉXICO"},{"id":"iP6XpLQM2Cs","t":"Tik Tok","a":"Kesha","year":2010,"era":"2010s","region":"MUNDIAL"},{"id":"qrO4YZeyl0I","t":"Bad Romance","a":"Lady Gaga","year":2010,"era":"2010s","region":"MUNDIAL"},{"id":"uelHwf8o7_U","t":"Love the Way You Lie","a":"Eminem Rihanna","year":2010,"era":"2010s","region":"MUNDIAL"},{"id":"9hlW2FtCQhg","t":"Golpes en el corazón","a":"Los Tigres del Norte Paulina Rubio","year":2011,"era":"2010s","region":"MÉXICO"},{"id":"rJzKZjMFOQ8","t":"Nada iguales","a":"La Adictiva","year":2011,"era":"2010s","region":"MÉXICO"},{"id":"XPBERIbz-jk","t":"El tierno se fue","a":"Calibre 50","year":2011,"era":"2010s","region":"MÉXICO"},{"id":"EHSxYKSgxiw","t":"Entre tus alas","a":"Camila","year":2011,"era":"2010s","region":"MÉXICO"},{"id":"zzRly8GXvZc","t":"Día de suerte","a":"Alejandra Guzmán","year":2011,"era":"2010s","region":"MÉXICO"},{"id":"LjhCEhWiKXk","t":"Just the Way You Are","a":"Bruno Mars","year":2011,"era":"2010s","region":"MUNDIAL"},{"id":"SR6iYWJxHqs","t":"Grenade","a":"Bruno Mars","year":2011,"era":"2010s","region":"MUNDIAL"},{"id":"KQ6zr6kCPj8","t":"Party Rock Anthem","a":"LMFAO","year":2011,"era":"2010s","region":"MUNDIAL"},{"id":"snFhcHHdzT0","t":"Creo en ti","a":"Reik","year":2012,"era":"2010s","region":"MÉXICO"},{"id":"r0eIhlsks4s","t":"La de la mala suerte","a":"Jesse & Joy","year":2012,"era":"2010s","region":"MÉXICO"},{"id":"wF2xK3DAmL0","t":"Gente batallosa","a":"Calibre 50 Banda Carnaval","year":2012,"era":"2010s","region":"MÉXICO"},{"id":"3YhoejhnW8w","t":"¿De qué me sirve la vida?","a":"Camila","year":2012,"era":"2010s","region":"MÉXICO"},{"id":"Yx8m91tgjpw","t":"Llamada de mi ex","a":"La Arrolladora Banda El Limón","year":2012,"era":"2010s","region":"MÉXICO"},{"id":"fWNaR-rxAic","t":"Call Me Maybe","a":"Carly Rae Jepsen","year":2012,"era":"2010s","region":"MUNDIAL"},{"id":"8UVNT4wvIGY","t":"Somebody That I Used to Know","a":"Gotye","year":2012,"era":"2010s","region":"MUNDIAL"},{"id":"9bZkp7q19f0","t":"Gangnam Style","a":"PSY","year":2012,"era":"2010s","region":"MUNDIAL"},{"id":"FTKmo2jMOv0","t":"Ni que estuvieras tan buena","a":"Calibre 50","year":2013,"era":"2010s","region":"MÉXICO"},{"id":"Z81hsLIY1sQ","t":"Hoy tengo ganas de ti","a":"Alejandro Fernández Christina Aguilera","year":2013,"era":"2010s","region":"MÉXICO"},{"id":"fTUWgUlF1zo","t":"La doble cara","a":"Banda Carnaval","year":2013,"era":"2010s","region":"MÉXICO"},{"id":"aR5f59K8R5w","t":"El ruido de tus zapatos","a":"La Arrolladora Banda El Limón","year":2013,"era":"2010s","region":"MÉXICO"},{"id":"BzJca2WB_jM","t":"Verde más allá","a":"Jenny and the Mexicats","year":2013,"era":"2010s","region":"MÉXICO"},{"id":"yyDUC1LUXSU","t":"Blurred Lines","a":"Robin Thicke","year":2013,"era":"2010s","region":"MUNDIAL"},{"id":"QK8mJJJvaes","t":"Thrift Shop","a":"Macklemore","year":2013,"era":"2010s","region":"MUNDIAL"},{"id":"IcrbM1l_BoI","t":"Wake Me Up","a":"Avicii","year":2013,"era":"2010s","region":"MUNDIAL"},{"id":"ZbZSe6N_BXs","t":"Happy","a":"Pharrell Williams","year":2014,"era":"2010s","region":"MÉXICO"},{"id":"NUsoVlDFqZg","t":"Bailando","a":"Enrique Iglesias","year":2014,"era":"2010s","region":"MÉXICO"},{"id":"ebXbLfLACGM","t":"Summer","a":"Calvin Harris","year":2014,"era":"2010s","region":"MÉXICO"},{"id":"0KSOMA3QBU0","t":"Dark Horse","a":"Katy Perry","year":2014,"era":"2010s","region":"MÉXICO"},{"id":"hT_nvWreIhg","t":"Counting Stars","a":"OneRepublic","year":2014,"era":"2010s","region":"MÉXICO"},{"id":"m-M1AtrxztU","t":"Rather Be","a":"Clean Bandit","year":2014,"era":"2010s","region":"MUNDIAL"},{"id":"YqeW9_5kURI","t":"Lean On","a":"Major Lazer","year":2015,"era":"2010s","region":"MÉXICO"},{"id":"hXI8RQYC36Q","t":"El Perdón","a":"Nicky Jam Enrique Iglesias","year":2015,"era":"2010s","region":"MÉXICO"},{"id":"OPf0YbXqDm0","t":"Uptown Funk","a":"Mark Ronson","year":2015,"era":"2010s","region":"MÉXICO"},{"id":"09R8_2nJtjg","t":"Sugar","a":"Maroon 5","year":2015,"era":"2010s","region":"MÉXICO"},{"id":"jGflUbPQfW8","t":"Cheerleader","a":"OMI","year":2015,"era":"2010s","region":"MÉXICO"},{"id":"FOqKN-ouAUE","t":"One Dance","a":"Drake","year":2016,"era":"2010s","region":"MÉXICO"},{"id":"Xk0wdDTTPA0","t":"Borro Cassette","a":"Maluma","year":2016,"era":"2010s","region":"MÉXICO"},{"id":"foE1mO2yM04","t":"I Took a Pill in Ibiza","a":"Mike Posner","year":2016,"era":"2010s","region":"MÉXICO"},{"id":"IvPT2QuCIOA","t":"Middle","a":"DJ Snake","year":2016,"era":"2010s","region":"MÉXICO"},{"id":"xFutjZEBTXs","t":"Duele el corazón","a":"Enrique Iglesias","year":2016,"era":"2010s","region":"MÉXICO"},{"id":"Io0fBr1XBUA","t":"Don't Let Me Down","a":"The Chainsmokers","year":2016,"era":"2010s","region":"MUNDIAL"},{"id":"aDCcLQto5BM","t":"Me Rehúso","a":"Danny Ocean","year":2017,"era":"2010s","region":"MÉXICO"},{"id":"kJQP7kiw5Fk","t":"Despacito","a":"Luis Fonsi Daddy Yankee","year":2017,"era":"2010s","region":"MÉXICO"},{"id":"t_jHrUE5IOk","t":"Felices los 4","a":"Maluma","year":2017,"era":"2010s","region":"MÉXICO"},{"id":"JGwWNGJdvx8","t":"Shape of You","a":"Ed Sheeran","year":2017,"era":"2010s","region":"MÉXICO"},{"id":"3X9wEwulYhk","t":"Escápate conmigo","a":"Wisin","year":2017,"era":"2010s","region":"MÉXICO"},{"id":"72UO0v5ESUo","t":"Despacito Remix","a":"Luis Fonsi Justin Bieber","year":2017,"era":"2010s","region":"MUNDIAL"},{"id":"y7d9VLRO3vc","t":"Déjala que Vuelva","a":"Piso 21","year":2018,"era":"2010s","region":"MÉXICO"},{"id":"jjuSfhYiup8","t":"Bella","a":"Wolfine","year":2018,"era":"2010s","region":"MÉXICO"},{"id":"JyqD_zfXfi8","t":"Me Niego","a":"Reik Ozuna Wisin","year":2018,"era":"2010s","region":"MÉXICO"},{"id":"27RcivR1LZg","t":"Te Boté Remix","a":"Bad Bunny","year":2018,"era":"2010s","region":"MÉXICO"},{"id":"_I_D_8Z4sJE","t":"X","a":"J Balvin","year":2018,"era":"2010s","region":"MÉXICO"},{"id":"xpVfcZ0ZcFM","t":"God's Plan","a":"Drake","year":2018,"era":"2010s","region":"MUNDIAL"},{"id":"iAeYPfrXwk4","t":"SAD!","a":"XXXTENTACION","year":2018,"era":"2010s","region":"MUNDIAL"},{"id":"UceaB4D0jpo","t":"rockstar","a":"Post Malone","year":2018,"era":"2010s","region":"MUNDIAL"},{"id":"DiItGE3eAyQ","t":"Con Calma","a":"Daddy Yankee","year":2019,"era":"2010s","region":"MÉXICO"},{"id":"t_qn-f7XfJo","t":"Otro Trago","a":"Sech","year":2019,"era":"2010s","region":"MÉXICO"},{"id":"acEOASYioGY","t":"Callaíta","a":"Bad Bunny Tainy","year":2019,"era":"2010s","region":"MÉXICO"},{"id":"LxOTsiV4tkQ","t":"LA CANCIÓN","a":"J Balvin Bad Bunny","year":2019,"era":"2010s","region":"MÉXICO"},{"id":"gFZfwWZV074","t":"Secreto","a":"Anuel AA KAROL G","year":2019,"era":"2010s","region":"MÉXICO"},{"id":"Pkh8UtuejGw","t":"Señorita","a":"Camila Cabello Shawn Mendes","year":2019,"era":"2010s","region":"MUNDIAL"},{"id":"DyDfgMOUjCI","t":"bad guy","a":"Billie Eilish","year":2019,"era":"2010s","region":"MUNDIAL"},{"id":"ApXoWvfEYVU","t":"Sunflower","a":"Post Malone","year":2019,"era":"2010s","region":"MUNDIAL"},{"id":"tbneQDc2H3I","t":"Tusa","a":"KAROL G Nicki Minaj","year":2020,"era":"2020–2026","region":"MÉXICO"},{"id":"4NRXx6U8ABQ","t":"Blinding Lights","a":"The Weeknd","year":2020,"era":"2020–2026","region":"MÉXICO"},{"id":"pK060iUFWXg","t":"Hawái","a":"Maluma","year":2020,"era":"2020–2026","region":"MÉXICO"},{"id":"jCQ_6XbATPc","t":"Safaera","a":"Bad Bunny","year":2020,"era":"2020–2026","region":"MÉXICO"},{"id":"q0hyYWKXF0Q","t":"Dance Monkey","a":"Tones And I","year":2020,"era":"2020–2026","region":"MÉXICO"},{"id":"UNZqm3dxd2w","t":"The Box","a":"Roddy Ricch","year":2020,"era":"2020–2026","region":"MUNDIAL"},{"id":"TmKh7lAwnBI","t":"Dákiti","a":"Bad Bunny Jhay Cortez","year":2021,"era":"2020–2026","region":"MÉXICO"},{"id":"CFPLIaMpGrY","t":"Todo de ti","a":"Rauw Alejandro","year":2021,"era":"2020–2026","region":"MÉXICO"},{"id":"XegHMc35Bo8","t":"Botella tras botella","a":"Gera MX Christian Nodal","year":2021,"era":"2020–2026","region":"MÉXICO"},{"id":"doLMt10ytHY","t":"Yonaguni","a":"Bad Bunny","year":2021,"era":"2020–2026","region":"MÉXICO"},{"id":"QaXhVryxVBk","t":"Bichota","a":"Karol G","year":2021,"era":"2020–2026","region":"MÉXICO"},{"id":"ZmDBbnmKpqQ","t":"drivers license","a":"Olivia Rodrigo","year":2021,"era":"2020–2026","region":"MUNDIAL"},{"id":"6swmTBVI83k","t":"MONTERO","a":"Lil Nas X","year":2021,"era":"2020–2026","region":"MUNDIAL"},{"id":"kTJczUoc26U","t":"STAY","a":"The Kid LAROI Justin Bieber","year":2021,"era":"2020–2026","region":"MUNDIAL"},{"id":"saGYMhApaH8","t":"Me Porto Bonito","a":"Bad Bunny & Chencho Corleone","year":2022,"era":"2020–2026","region":"MÉXICO"},{"id":"Cr8K88UcO0s","t":"Tití Me Preguntó","a":"Bad Bunny","year":2022,"era":"2020–2026","region":"MÉXICO"},{"id":"wAjHQXrIj9o","t":"Ojitos Lindos","a":"Bad Bunny Bomba Estéreo","year":2022,"era":"2020–2026","region":"MÉXICO"},{"id":"Nk8C9FdCdJQ","t":"Efecto","a":"Bad Bunny","year":2022,"era":"2020–2026","region":"MÉXICO"},{"id":"A_g3lMcWVy0","t":"Quevedo Bzrp Music Sessions 52","a":"Bizarrap","year":2022,"era":"2020–2026","region":"MÉXICO"},{"id":"H5v3kku4y6Q","t":"As It Was","a":"Harry Styles","year":2022,"era":"2020–2026","region":"MUNDIAL"},{"id":"mRD0-GxqHVo","t":"Heat Waves","a":"Glass Animals","year":2022,"era":"2020–2026","region":"MUNDIAL"},{"id":"lZiaYpD9ZrI","t":"Ella Baila Sola","a":"Eslabon Armado & Peso Pluma","year":2023,"era":"2020–2026","region":"MÉXICO"},{"id":"1fa_npv6y9I","t":"El Azul","a":"Junior H Peso Pluma","year":2023,"era":"2020–2026","region":"MÉXICO"},{"id":"DWRj2BB8YHs","t":"AMG","a":"Natanael Cano Peso Pluma","year":2023,"era":"2020–2026","region":"MÉXICO"},{"id":"6iwX2Jl1XDM","t":"PRC","a":"Peso Pluma Natanael Cano","year":2023,"era":"2020–2026","region":"MÉXICO"},{"id":"3mchJ-EW9rM","t":"La Bebe Remix","a":"Yng Lvcas Peso Pluma","year":2023,"era":"2020–2026","region":"MÉXICO"},{"id":"G7KNmW9a75Y","t":"Flowers","a":"Miley Cyrus","year":2023,"era":"2020–2026","region":"MUNDIAL"},{"id":"SQnc1QibapQ","t":"Kill Bill","a":"SZA","year":2023,"era":"2020–2026","region":"MUNDIAL"},{"id":"fPyAklAUknM","t":"Madonna","a":"Natanael Cano & Óscar Maydon","year":2024,"era":"2020–2026","region":"MÉXICO"},{"id":"HfzbN5ky5Co","t":"La Diabla","a":"Xavi","year":2024,"era":"2020–2026","region":"MÉXICO"},{"id":"-V-sywKOCwQ","t":"Si No Quieres No","a":"Luis R Conriquez Neton Vega","year":2024,"era":"2020–2026","region":"MÉXICO"},{"id":"KQMp0JYwTrw","t":"Que Onda","a":"Calle 24 Chino Pacas Fuerza Regida","year":2024,"era":"2020–2026","region":"MÉXICO"},{"id":"a8M1Es4cI_4","t":"Y LLORO","a":"Junior H","year":2024,"era":"2020–2026","region":"MÉXICO"},{"id":"eVli-tstM5E","t":"Espresso","a":"Sabrina Carpenter","year":2024,"era":"2020–2026","region":"MUNDIAL"},{"id":"Oa_RSwwpPaA","t":"Beautiful Things","a":"Benson Boone","year":2024,"era":"2020–2026","region":"MUNDIAL"},{"id":"V9PVRfjEBTI","t":"BIRDS OF A FEATHER","a":"Billie Eilish","year":2024,"era":"2020–2026","region":"MUNDIAL"},{"id":"O0DgxEW0vGQ","t":"Morena","a":"Neton Vega & Peso Pluma","year":2025,"era":"2020–2026","region":"MÉXICO"},{"id":"Fu3u83byc5A","t":"Te Quería Ver","a":"Alemán Neton Vega","year":2025,"era":"2020–2026","region":"MÉXICO"},{"id":"HDl0r2xJ7uE","t":"Loco","a":"Neton Vega","year":2025,"era":"2020–2026","region":"MÉXICO"},{"id":"PXSmPTX-SgM","t":"TU SANCHO","a":"Fuerza Regida","year":2025,"era":"2020–2026","region":"MÉXICO"},{"id":"ddkbVYutRXA","t":"Marlboro Rojo","a":"Fuerza Regida","year":2025,"era":"2020–2026","region":"MÉXICO"},{"id":"kPa7bsKwL-c","t":"Die With A Smile","a":"Lady Gaga & Bruno Mars","year":2025,"era":"2020–2026","region":"MUNDIAL"},{"id":"ekr2nIex040","t":"APT.","a":"ROSÉ Bruno Mars","year":2025,"era":"2020–2026","region":"MUNDIAL"},{"id":"0e_i6p_9WkU","t":"daño","a":"Peso Pluma y Tito Double P","year":2026,"era":"2020–2026","region":"MÉXICO"},{"id":"jbmEJxPMnR4","t":"Pvta Luna","a":"Neton Vega","year":2026,"era":"2020–2026","region":"MÉXICO"},{"id":"kwwdY1bp-Ck","t":"Todo Lo Fue","a":"Lenin Ramírez","year":2026,"era":"2020–2026","region":"MÉXICO"},{"id":"guFFBwipASU","t":"dopamina","a":"Peso Pluma Tito Double P","year":2026,"era":"2020–2026","region":"MÉXICO"},{"id":"JWOWieTbUxQ","t":"Nalguita y Teta","a":"Neton Vega","year":2026,"era":"2020–2026","region":"MÉXICO"},{"id":"xy3AcmW0lrQ","t":"End of Beginning","a":"Djo","year":2026,"era":"2020–2026","region":"MUNDIAL"},{"id":"KqMOKCRgvD8","t":"Babydoll","a":"Dominic Fike","year":2026,"era":"2020–2026","region":"MUNDIAL"},{"id":"c8zq4kAn_O0","t":"back to friends","a":"sombr","year":2026,"era":"2020–2026","region":"MUNDIAL"}];
+      const CHAMPIONS_YT_ID = '04854XqcfCY'; // Queen - We Are The Champions (Official Video Remastered)
+      const DEFAULT_ROOM_CODE = 'ESCUCHA_ERA_2026';
+      const ALL_ERAS = ['1960s', '1970s', '1980s', '1990s', '2000s', '2010s', '2020–2026'];
+      const ERA_COLORS = {
+        '1960s': { bg: '#0f5c5c', border: '#f59e0b', label: 'Petróleo' },
+        '1970s': { bg: '#9a3412', border: '#fbbf24', label: 'Terracota' },
+        '1980s': { bg: '#6d28d9', border: '#e879f9', label: 'Púrpura' },
+        '1990s': { bg: '#1e3a8a', border: '#38bdf8', label: 'Azul' },
+        '2000s': { bg: '#047857', border: '#6ee7b7', label: 'Esmeralda' },
+        '2010s': { bg: '#881337', border: '#fda4af', label: 'Borgoña' },
+        '2020–2026': { bg: '#111113', border: '#fbbf24', label: 'Negro/Oro' }
+      };
+
+      // --- State ---
+      let soloName = 'Jugador';
+      let totalAttempts = 0;
+      let totalMisses = 0;
+      let targetCards = 10;
+      let selectedRegion = 'ALL';
+      let selectedEras = new Set(ALL_ERAS);
+
+      let players = [];
+      let deck = [];
+      let sessionSeenIds = new Set();
+      let currentFilteredPool = [];
+      let currentPlayerIdx = 0;
+      let activeCard = null;
+      let turnResolved = false;
+
+      let ytPlayer = null;
+      let ytApiReady = false;
+      let pendingVideoId = null;
+      let volumeGuardTimer = null;
+
+      // --- DOM ---
+      const setupView = document.getElementById('setupView');
+      const gameView = document.getElementById('gameView');
+      const winnerView = document.getElementById('winnerView');
+
+      const soloPlayerNameInput = document.getElementById('soloPlayerNameInput');
+      const numPlayersSelect = document.getElementById('numPlayersSelect');
+      const seatSelect = document.getElementById('seatSelect');
+      const nextTurnCallout = document.getElementById('nextTurnCallout');
+      const soloStatsLabel = document.getElementById('soloStatsLabel');
+      const soloGoalLabel = document.getElementById('soloGoalLabel');
+      const soloProgressFill = document.getElementById('soloProgressFill');
+      const eraFiltersWrap = document.getElementById('eraFiltersWrap');
+      const filteredCountLabel = document.getElementById('filteredCountLabel');
+      const startGameBtn = document.getElementById('startGameBtn');
+
+      const deckRemainingBadge = document.getElementById('deckRemainingBadge');
+      const deckRemainingText = document.getElementById('deckRemainingText');
+      const restartTopBtn = document.getElementById('restartTopBtn');
+
+
+      const turnPlayerName = document.getElementById('turnPlayerName');
+      const turnProgressBadge = document.getElementById('turnProgressBadge');
+      const mysteryOverlay = document.getElementById('mysteryOverlay');
+      const vinylDisc = document.getElementById('vinylDisc');
+      const mysteryStatusTitle = document.getElementById('mysteryStatusTitle');
+      const mysteryEqualizer = document.getElementById('mysteryEqualizer');
+      const forcePlayBtn = document.getElementById('forcePlayBtn');
+      const revealedShield = document.getElementById('revealedShield');
+      const ytPlayerMount = document.getElementById('ytPlayerMount');
+
+      const revealBox = document.getElementById('revealBox');
+      const revealVerdictBadge = document.getElementById('revealVerdictBadge');
+      const revealRegionBadge = document.getElementById('revealRegionBadge');
+      const revealYearText = document.getElementById('revealYearText');
+      const revealSongTitle = document.getElementById('revealSongTitle');
+      const revealAuthorText = document.getElementById('revealAuthorText');
+      const revealYoutubeTitle = document.getElementById('revealYoutubeTitle');
+      const nextTurnBtn = document.getElementById('nextTurnBtn');
+      const turnHintText = document.getElementById('turnHintText');
+      const turnQuickControls = document.getElementById('turnQuickControls');
+      const reloadSongBtn = document.getElementById('reloadSongBtn');
+      const skip10Btn = document.getElementById('skip10Btn');
+      const timelineContainer = document.getElementById('timelineContainer');
+
+      const winnerNameText = document.getElementById('winnerNameText');
+      const winnerSubtitleText = document.getElementById('winnerSubtitleText');
+      const winnerTimelineWrap = document.getElementById('winnerTimelineWrap');
+      const finalStatsBox = document.getElementById('finalStatsBox');
+      const rematchBtn = document.getElementById('rematchBtn');
+      const newSetupBtn = document.getElementById('newSetupBtn');
+
+      const rulesBtn = document.getElementById('rulesBtn');
+      const rulesModal = document.getElementById('rulesModal');
+      const closeRulesBtn = document.getElementById('closeRulesBtn');
+      const closeRulesFooterBtn = document.getElementById('closeRulesFooterBtn');
+      const rulesEraLegend = document.getElementById('rulesEraLegend');
+
+      const braveBanner = document.getElementById('braveBanner');
+      const dismissBraveBtn = document.getElementById('dismissBraveBtn');
+      const continueBrowserBtn = document.getElementById('continueBrowserBtn');
+      const openInBraveAndroid = document.getElementById('openInBraveAndroid');
+      const copyAppUrlBtn = document.getElementById('copyAppUrlBtn');
+      const toastContainer = document.getElementById('toastContainer');
+      const cheatAlarmBanner = document.getElementById('cheatAlarmBanner');
+      const cheatAlarmReason = document.getElementById('cheatAlarmReason');
+      const gameSettingsWarning = document.getElementById('gameSettingsWarning');
+      const winnerSettingsWarning = document.getElementById('winnerSettingsWarning');
+      let cheatAlarmTimeout = null;
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function showToast(msg, type) {
+        const el = document.createElement('div');
+        const map = {
+          success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-100',
+          error: 'bg-red-950/95 border-red-500/40 text-red-100',
+          info: 'bg-zinc-900/95 border-white/15 text-zinc-100'
+        };
+        el.className = 'pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium text-center shadow-xl backdrop-blur-md transition-all duration-300 opacity-0 translate-y-2 ' + (map[type] || map.info);
+        el.textContent = msg;
+        toastContainer.appendChild(el);
+        requestAnimationFrame(function () { el.classList.remove('opacity-0', 'translate-y-2'); });
+        setTimeout(function () {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+        }, 2800);
+      }
+
+      // --- Anti-Cheat Siren Alarm ---
+      function playCheatSiren() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          for (let i = 0; i < 3; i++) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sawtooth';
+            const t = now + i * 0.42;
+            osc.frequency.setValueAtTime(680, t);
+            osc.frequency.linearRampToValueAtTime(1180, t + 0.18);
+            osc.frequency.linearRampToValueAtTime(620, t + 0.38);
+            gain.gain.setValueAtTime(0.16, t);
+            gain.gain.exponentialRampToValueAtTime(0.01, t + 0.4);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.41);
+          }
+        } catch (e) {}
+      }
+
+      function getCustomSettingsSummary() {
+        const notes = [];
+        if (targetCards !== 10) notes.push('Meta: ' + targetCards + ' cartas');
+        if (selectedRegion !== 'ALL') notes.push('Solo ' + selectedRegion);
+        if (selectedEras.size !== ALL_ERAS.length) notes.push(selectedEras.size + '/' + ALL_ERAS.length + ' eras');
+        return notes.length ? ('⚠️ Con cambios: ' + notes.join(' · ')) : '';
+      }
+
+      function updateSettingsWarningBadges() {
+        const msg = getCustomSettingsSummary();
+        [gameSettingsWarning, winnerSettingsWarning].forEach(function (el) {
+          if (!el) return;
+          if (msg) {
+            el.textContent = msg;
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+      }
+
+      function speakCheatWarning(reason) {
+        if (!('speechSynthesis' in window) || typeof window.SpeechSynthesisUtterance !== 'function') return;
+        try {
+          window.speechSynthesis.cancel();
+          const who = (soloPlayerNameInput && soloPlayerNameInput.value.trim()) || '';
+          const subject = who ? (who + ' ') : 'Alguien ';
+          const text = '¡Alerta! ' + subject + reason.toLowerCase() + '.';
+          const utter = new window.SpeechSynthesisUtterance(text);
+          utter.lang = 'es-MX';
+          utter.rate = 1.02;
+          utter.pitch = 1.05;
+          utter.volume = 1;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const esVoice = voices.find(function (v) { return /^es-MX/i.test(v.lang); }) ||
+                          voices.find(function (v) { return /^es/i.test(v.lang); });
+          if (esVoice) utter.voice = esVoice;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+
+      function triggerScreenStrobe() {
+        const el = document.getElementById('alarmStrobeOverlay');
+        if (!el) return;
+        el.classList.remove('hidden', 'screen-strobe-active');
+        void el.offsetWidth; // restart animation
+        el.classList.add('screen-strobe-active');
+        setTimeout(function () {
+          el.classList.remove('screen-strobe-active');
+          el.classList.add('hidden');
+        }, 2300);
+      }
+
+      async function blinkCameraTorch() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
+        let flashStream = null;
+        try {
+          flashStream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          const track = flashStream.getVideoTracks()[0];
+          const caps = track && typeof track.getCapabilities === 'function' ? track.getCapabilities() : null;
+          if (!caps || !caps.torch || typeof track.applyConstraints !== 'function') {
+            flashStream.getTracks().forEach(function (t) { t.stop(); });
+            return;
+          }
+          for (let i = 0; i < 6; i++) {
+            await track.applyConstraints({ advanced: [{ torch: i % 2 === 0 }] });
+            await new Promise(function (r) { setTimeout(r, 180); });
+          }
+          await track.applyConstraints({ advanced: [{ torch: false }] });
+        } catch (e) {
+          // Silently fallback to screen strobe if camera permission denied or unsupported (e.g. iOS)
+        } finally {
+          if (flashStream) {
+            flashStream.getTracks().forEach(function (t) { t.stop(); });
+          }
+        }
+      }
+
+      function triggerCheatAlarm(reason) {
+        playCheatSiren();
+        triggerScreenStrobe();
+        blinkCameraTorch();
+        setTimeout(function () { speakCheatWarning(reason); }, 380);
+        if (navigator.vibrate) {
+          try { navigator.vibrate([220, 70, 220, 70, 220, 70, 350, 90, 220, 70, 220]); } catch (e) {}
+        }
+        if (cheatAlarmBanner && cheatAlarmReason) {
+          cheatAlarmReason.textContent = reason;
+          cheatAlarmBanner.classList.remove('hidden');
+          if (cheatAlarmTimeout) clearTimeout(cheatAlarmTimeout);
+          cheatAlarmTimeout = setTimeout(function () {
+            cheatAlarmBanner.classList.add('hidden');
+          }, 3600);
+        }
+        updateSettingsWarningBadges();
+      }
+
+            // --- Web Audio tones ---
+      function playTone(isCorrect) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          if (ctx.state === 'suspended') { ctx.resume().catch(function () {}); }
+          const now = ctx.currentTime;
+
+          if (isCorrect) {
+            // Bright ascending major arpeggio chime for correct answer (C5 -> E5 -> G5 -> C6)
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach(function (freq, idx) {
+              const t = now + idx * 0.085;
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'triangle';
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.22, t + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.36);
+            });
+          } else {
+            // Classic descending wrong-answer buzzer for discarded card (two punchy low tones)
+            const tones = [
+              { fStart: 220, fEnd: 185, delay: 0, dur: 0.20 },
+              { fStart: 165, fEnd: 115, delay: 0.21, dur: 0.34 }
+            ];
+            tones.forEach(function (item) {
+              const t = now + item.delay;
+              const osc = ctx.createOscillator();
+              const filter = ctx.createBiquadFilter();
+              const gain = ctx.createGain();
+              osc.type = 'sawtooth';
+              osc.frequency.setValueAtTime(item.fStart, t);
+              osc.frequency.linearRampToValueAtTime(item.fEnd, t + item.dur);
+              filter.type = 'lowpass';
+              filter.frequency.setValueAtTime(900, t);
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.20, t + 0.02);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + item.dur);
+              osc.connect(filter);
+              filter.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + item.dur + 0.02);
+            });
+          }
+        } catch (e) {}
+      }
+
+      // --- YouTube API ---
+      (function loadYouTubeAPI() {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        const first = document.getElementsByTagName('script')[0];
+        if (first && first.parentNode) first.parentNode.insertBefore(tag, first);
+        else document.head.appendChild(tag);
+      })();
+
+      window.onYouTubeIframeAPIReady = function () {
+        ytApiReady = true;
+        if (pendingVideoId) {
+          const id = pendingVideoId;
+          pendingVideoId = null;
+          startYouTubeVideo(id);
+        }
+      };
+
+      function startVolumeGuard() {
+        stopVolumeGuard();
+        volumeGuardTimer = setInterval(function () {
+          if (ytPlayer && typeof ytPlayer.unMute === 'function') {
+            try {
+              if (typeof ytPlayer.isMuted === 'function' && ytPlayer.isMuted()) ytPlayer.unMute();
+              if (typeof ytPlayer.getVolume === 'function' && ytPlayer.getVolume() < 100) ytPlayer.setVolume(100);
+            } catch (e) {}
+          }
+        }, 800);
+      }
+
+      function stopVolumeGuard() {
+        if (volumeGuardTimer) {
+          clearInterval(volumeGuardTimer);
+          volumeGuardTimer = null;
+        }
+      }
+
+      function stopYouTubeVideo() {
+        stopVolumeGuard();
+        pendingVideoId = null;
+        vinylDisc.classList.add('vinyl-paused');
+        mysteryEqualizer.classList.add('eq-paused');
+        if (ytPlayer && typeof ytPlayer.stopVideo === 'function') {
+          try { ytPlayer.stopVideo(); } catch (e) {}
+        }
+      }
+
+      function startYouTubeVideo(videoId) {
+        mysteryStatusTitle.textContent = 'Escucha la canción…';
+        if (!ytApiReady || !window.YT || typeof window.YT.Player !== 'function') {
+          pendingVideoId = videoId;
+          return;
+        }
+        if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+          try {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(100);
+            ytPlayer.loadVideoById(videoId);
+            ytPlayer.playVideo();
+            startVolumeGuard();
+            return;
+          } catch (e) {}
+        }
+        ytPlayerMount.innerHTML = '<div id="ytInnerTarget"></div>';
+        try {
+          ytPlayer = new window.YT.Player('ytInnerTarget', {
+            videoId: videoId,
+            playerVars: {
+              autoplay: 1,
+              controls: 0,
+              disablekb: 1,
+              fs: 0,
+              iv_load_policy: 3,
+              rel: 0,
+              playsinline: 1,
+              mute: 0
+            },
+            events: {
+              onReady: function (ev) {
+                ev.target.unMute();
+                ev.target.setVolume(100);
+                ev.target.playVideo();
+                startVolumeGuard();
+              },
+              onStateChange: function (ev) {
+                if (ev.data === window.YT.PlayerState.PLAYING) {
+                  ev.target.unMute();
+                  ev.target.setVolume(100);
+                  vinylDisc.classList.remove('vinyl-paused');
+                  mysteryEqualizer.classList.remove('eq-paused');
+                  mysteryStatusTitle.textContent = '¡Sonando ahora!';
+                  forcePlayBtn.classList.add('hidden');
+                }
+              },
+              onError: function () {
+                mysteryStatusTitle.textContent = 'No se pudo reproducir este video';
+                forcePlayBtn.classList.remove('hidden');
+              }
+            }
+          });
+        } catch (err) {
+          mysteryStatusTitle.textContent = 'Toca “Reproducir sonido”';
+        }
+      }
+
+      // --- Song Title / Author Resolver (called on reveal only!) ---
+      function cleanYouTubeNoise(raw) {
+        return String(raw || '')
+          .replace(/\s*[\(\[]\s*(official|oficial|video|audio|lyric|lyrics|letra|hd|4k|hq|remaster|remastered|mv|music video|visualizer|en vivo|live|clip oficial|video oficial|audio oficial).*?[\)\]]/gi, '')
+          .replace(/\s*\|\s*(official|oficial|video|audio|lyrics|hd|4k).*$/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      }
+
+      function parseSongAndAuthor(rawTitle, channelAuthor) {
+        const cleanChannel = (channelAuthor || '').replace(/\s*-\s*Topic$/i, '').replace(/VEVO$/i, '').trim();
+        const cleaned = cleanYouTubeNoise(rawTitle);
+        const m = cleaned.match(/^(.+?)\s+(?:-|–|—)\s+(.+)$/);
+        if (m && m[1].length >= 2 && m[2].length >= 2) {
+          return { song: m[2].trim(), author: m[1].trim(), yt: (rawTitle || '').trim() };
+        }
+        return { song: cleaned || (rawTitle || '').trim() || 'Canción de YouTube', author: cleanChannel || 'YouTube', yt: (rawTitle || '').trim() };
+      }
+
+      async function resolveRevealedMetadata(card) {
+        if (card.t && card.a) {
+          revealSongTitle.textContent = card.t;
+          revealAuthorText.textContent = card.a;
+          revealYoutubeTitle.classList.add('hidden');
+          return;
+        }
+        revealSongTitle.textContent = card.t || 'Cargando título…';
+        revealAuthorText.textContent = card.a || 'YouTube';
+        revealYoutubeTitle.classList.add('hidden');
+        try {
+          const url = 'https://noembed.com/embed?url=' + encodeURIComponent('https://www.youtube.com/watch?v=' + card.id);
+          const res = await fetch(url);
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          if (!activeCard || activeCard.id !== card.id) return;
+          if (data && (data.title || data.author_name)) {
+            const meta = parseSongAndAuthor(data.title || '', data.author_name || '');
+            revealSongTitle.textContent = meta.song;
+            revealAuthorText.textContent = meta.author;
+            if (meta.yt && meta.yt.toLowerCase() !== meta.song.toLowerCase()) {
+              revealYoutubeTitle.textContent = 'YouTube: ' + meta.yt;
+              revealYoutubeTitle.classList.remove('hidden');
+            }
+            return;
+          }
+        } catch (err) {}
+        try {
+          if (ytPlayer && typeof ytPlayer.getVideoData === 'function') {
+            const vd = ytPlayer.getVideoData();
+            if (vd && vd.title && activeCard && activeCard.id === card.id) {
+              const meta = parseSongAndAuthor(vd.title, vd.author || '');
+              revealSongTitle.textContent = meta.song;
+              revealAuthorText.textContent = meta.author;
+              return;
+            }
+          }
+        } catch (e) {}
+        revealSongTitle.textContent = 'Video ID: ' + card.id;
+        revealAuthorText.textContent = 'YouTube';
+      }
+
+      // --- Setup Rendering ---
+      function getFilteredPool() {
+        return ALL_CARDS.filter(function (c) {
+          const okRegion = selectedRegion === 'ALL' || c.region === selectedRegion;
+          const okEra = selectedEras.has(c.era);
+          return okRegion && okEra;
+        });
+      }
+
+      function updateFilteredCount() {
+        const count = getFilteredPool().length;
+        const rc = DEFAULT_ROOM_CODE;
+        const np = numPlayersSelect ? parseInt(numPlayersSelect.value, 10) : 4;
+        const st = seatSelect ? parseInt(seatSelect.value, 10) : 0;
+        if (rc && st >= 1 && st <= np) {
+          const share = Math.floor(count / np) + (st <= (count % np) ? 1 : 0);
+          filteredCountLabel.textContent = share + ' exclusivas (Turno ' + st + ' de ' + np + ')';
+        } else {
+          filteredCountLabel.textContent = count + ' canciones';
+        }
+        startGameBtn.disabled = count < 2;
+      }
+
+      function renderPlayersInputs() {
+        // Solo mode uses single name input
+      }
+
+      function renderEraFilters() {
+        eraFiltersWrap.innerHTML = '';
+        ALL_ERAS.forEach(function (era) {
+          const active = selectedEras.has(era);
+          const col = ERA_COLORS[era];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'min-h-[34px] px-2.5 rounded-xl text-[11px] font-bold border inline-flex items-center gap-1.5 transition ' + (
+            active ? 'bg-zinc-900 text-white border-amber-400/60' : 'bg-zinc-950 text-zinc-500 border-white/5 opacity-55'
+          );
+          btn.innerHTML = '<span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:' + col.bg + ';border:1px solid ' + col.border + ';"></span><span>' + era + '</span>';
+          btn.addEventListener('click', function () {
+            if (selectedEras.has(era)) {
+              if (selectedEras.size === 1) {
+                showToast('Deja al menos una era seleccionada.', 'info');
+                return;
+              }
+              selectedEras.delete(era);
+              triggerCheatAlarm('Quitó la era ' + era);
+            } else {
+              selectedEras.add(era);
+              triggerCheatAlarm('Agregó la era ' + era);
+            }
+            renderEraFilters();
+            updateFilteredCount();
+          });
+          eraFiltersWrap.appendChild(btn);
+        });
+      }
+
+      function renderRulesLegend() {
+        rulesEraLegend.innerHTML = '';
+        ALL_ERAS.forEach(function (era) {
+          const col = ERA_COLORS[era];
+          const item = document.createElement('div');
+          item.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/5';
+          item.innerHTML = '<span class="w-3 h-3 rounded-full shrink-0" style="background:' + col.bg + ';border:1.5px solid ' + col.border + ';"></span><span class="text-zinc-200 font-medium">' + era + '</span>';
+          rulesEraLegend.appendChild(item);
+        });
+      }
+
+      // --- True Random Shuffle (crypto.getRandomValues) + Cross-Game Non-Repeat ---
+      const RECENT_STORAGE_KEY = 'escucha_era_played_ids_v1';
+
+      function secureRandomInt(maxExclusive) {
+        if (maxExclusive <= 1) return 0;
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+          const buf = new Uint32Array(1);
+          const limit = Math.floor(0x100000000 / maxExclusive) * maxExclusive;
+          let r;
+          do {
+            window.crypto.getRandomValues(buf);
+            r = buf[0];
+          } while (r >= limit);
+          return r % maxExclusive;
+        }
+        return Math.floor(Math.random() * maxExclusive);
+      }
+
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = secureRandomInt(i + 1);
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+      function loadPlayedIds() {
+        try {
+          const raw = localStorage.getItem(RECENT_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return new Set(Array.isArray(parsed) ? parsed : []);
+        } catch (e) {
+          return new Set();
+        }
+      }
+
+      function markPlayedId(id) {
+        try {
+          const s = loadPlayedIds();
+          s.add(id);
+          localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(Array.from(s)));
+        } catch (e) {}
+      }
+
+      function hashStringSeed(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619) >>> 0;
+        }
+        return h >>> 0;
+      }
+
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function seededShuffle(arr, seedStr) {
+        const rng = mulberry32(hashStringSeed(seedStr));
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = a[i];
+          a[i] = a[j];
+          a[j] = tmp;
+        }
+        return a;
+      }
+
+            function getDailyRoomSeed() {
+        const d = new Date();
+        // Changes every day so Turn 1 today is completely different from Turn 1 tomorrow (zero playlist feel!)
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+
+      function buildFreshRandomDeck(filteredPool) {
+        const roomCode = DEFAULT_ROOM_CODE;
+        const numPlayers = numPlayersSelect ? parseInt(numPlayersSelect.value, 10) : 4;
+        const seat = seatSelect ? parseInt(seatSelect.value, 10) : 0;
+        const played = loadPlayedIds();
+
+        if (roomCode && seat >= 1 && seat <= numPlayers) {
+          // Canonical order + daily seed keeps 0% overlap across simultaneous phones while changing daily
+          const canonical = filteredPool.slice().sort(function (x, y) { return x.id.localeCompare(y.id); });
+          const sharedDeck = seededShuffle(canonical, 'ESCUCHA_ERA|' + roomCode + '|' + getDailyRoomSeed() + '|N' + numPlayers);
+          const mySlice = sharedDeck.filter(function (_, idx) { return (idx % numPlayers) === (seat - 1); });
+          const unseenSlice = mySlice.filter(function (c) { return !played.has(c.id); });
+          if (unseenSlice.length >= 2) {
+            return shuffle(unseenSlice); // crypto.getRandomValues shuffle!
+          }
+          if (mySlice.length >= 2) {
+            return shuffle(mySlice);
+          }
+        }
+        const unseen = filteredPool.filter(function (c) { return !played.has(c.id); });
+        if (unseen.length >= Math.min(filteredPool.length, targetCards + 1)) {
+          return shuffle(unseen);
+        }
+        // Reset played history for this pool once all 498 (or filtered songs) have been cycled
+        try {
+          const poolIds = new Set(filteredPool.map(function (c) { return c.id; }));
+          const kept = Array.from(played).filter(function (id) { return !poolIds.has(id); });
+          localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify(kept));
+        } catch (e) {}
+        return shuffle(filteredPool);
+      }
+
+      function drawRandomCard() {
+        if (deck.length === 0) return null;
+        const idx = secureRandomInt(deck.length);
+        const card = deck.splice(idx, 1)[0];
+        sessionSeenIds.add(card.id);
+        markPlayedId(card.id);
+        return card;
+      }
+
+      // --- Persistent Game State (survives app close / page refresh) ---
+      const GAME_STATE_KEY = 'escucha_era_active_game_v1';
+
+      function saveActiveGameState() {
+        if (!players || players.length === 0 || gameView.classList.contains('hidden')) return;
+        try {
+          const payload = {
+            soloName: soloName,
+            targetCards: targetCards,
+            selectedRegion: selectedRegion,
+            selectedEras: Array.from(selectedEras),
+            numPlayers: numPlayersSelect ? parseInt(numPlayersSelect.value, 10) : 4,
+            myTurn: seatSelect ? parseInt(seatSelect.value, 10) : 0,
+            players: players,
+            deck: deck,
+            sessionSeenIds: Array.from(sessionSeenIds),
+            currentFilteredPool: currentFilteredPool,
+            currentPlayerIdx: currentPlayerIdx,
+            activeCard: activeCard,
+            turnResolved: turnResolved,
+            totalAttempts: totalAttempts,
+            totalMisses: totalMisses,
+            savedAt: Date.now()
+          };
+          localStorage.setItem(GAME_STATE_KEY, JSON.stringify(payload));
+        } catch (e) {}
+      }
+
+      function clearActiveGameState() {
+        try { localStorage.removeItem(GAME_STATE_KEY); } catch (e) {}
+      }
+
+      function tryRestoreActiveGame() {
+        try {
+          const raw = localStorage.getItem(GAME_STATE_KEY);
+          if (!raw) return false;
+          const s = JSON.parse(raw);
+          if (!s || !Array.isArray(s.players) || s.players.length === 0) return false;
+
+          soloName = s.soloName || 'Jugador';
+          if (soloPlayerNameInput) soloPlayerNameInput.value = soloName;
+          targetCards = s.targetCards || 10;
+          selectedRegion = s.selectedRegion || 'ALL';
+          if (Array.isArray(s.selectedEras) && s.selectedEras.length > 0) {
+            selectedEras = new Set(s.selectedEras);
+          }
+          if (numPlayersSelect && s.numPlayers) {
+            numPlayersSelect.value = String(s.numPlayers);
+            syncTurnDropdown();
+          }
+          if (seatSelect && typeof s.myTurn === 'number') {
+            seatSelect.value = String(s.myTurn);
+          }
+
+          players = s.players;
+          deck = Array.isArray(s.deck) ? s.deck : [];
+          sessionSeenIds = new Set(Array.isArray(s.sessionSeenIds) ? s.sessionSeenIds : []);
+          currentFilteredPool = Array.isArray(s.currentFilteredPool) && s.currentFilteredPool.length
+            ? s.currentFilteredPool
+            : getFilteredPool();
+          currentPlayerIdx = s.currentPlayerIdx || 0;
+          activeCard = s.activeCard || null;
+          turnResolved = !!s.turnResolved;
+          totalAttempts = s.totalAttempts || 0;
+          totalMisses = s.totalMisses || 0;
+
+          // Sync setup button active states visually
+          document.querySelectorAll('.target-btn').forEach(function (b) {
+            const on = parseInt(b.dataset.target, 10) === targetCards;
+            b.className = 'target-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (
+              on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300'
+            );
+          });
+          document.querySelectorAll('.region-btn').forEach(function (b) {
+            const on = b.dataset.region === selectedRegion;
+            b.className = 'region-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (
+              on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300'
+            );
+          });
+          renderEraFilters();
+          updateFilteredCount();
+
+          setupView.classList.add('hidden');
+          winnerView.classList.add('hidden');
+          gameView.classList.remove('hidden');
+          deckRemainingBadge.classList.remove('hidden');
+          restartTopBtn.classList.remove('hidden');
+
+          const player = players[currentPlayerIdx];
+          turnPlayerName.textContent = player.name;
+          turnProgressBadge.textContent = player.timeline.length + ' / ' + targetCards;
+          deckRemainingText.textContent = String(getTotalUnseenInPool());
+          updateSettingsWarningBadges();
+          renderScoreboard();
+
+          if (activeCard && !turnResolved) {
+            revealBox.classList.add('hidden');
+            if (nextTurnCallout) nextTurnCallout.classList.add('hidden');
+            revealedShield.classList.add('hidden');
+            mysteryOverlay.classList.remove('hidden');
+            forcePlayBtn.classList.remove('hidden');
+            turnHintText.classList.remove('hidden');
+            if (turnQuickControls) turnQuickControls.classList.remove('hidden');
+            vinylDisc.classList.add('vinyl-paused');
+            mysteryEqualizer.classList.add('eq-paused');
+            mysteryStatusTitle.textContent = 'Partida recuperada · Pulsa “Reproducir sonido”';
+            renderTimeline(player, false);
+          } else {
+            beginTurn(false);
+          }
+
+          refreshIcons();
+          showToast('Partida anterior recuperada.', 'success');
+          return true;
+        } catch (e) {
+          clearActiveGameState();
+          return false;
+        }
+      }
+
+            // --- Start Game ---
+      function startGame() {
+        const rawPool = getFilteredPool();
+        soloName = (soloPlayerNameInput && soloPlayerNameInput.value.trim()) || 'Jugador';
+        if (rawPool.length < 2) {
+          showToast('No hay suficientes canciones para los filtros elegidos.', 'error');
+          return;
+        }
+
+        currentFilteredPool = rawPool.slice();
+        sessionSeenIds = new Set();
+        deck = buildFreshRandomDeck(rawPool);
+        totalAttempts = 0;
+        totalMisses = 0;
+        const starter = drawRandomCard();
+        players = [{ name: soloName, timeline: [starter] }];
+        currentPlayerIdx = 0;
+
+        setupView.classList.add('hidden');
+        winnerView.classList.add('hidden');
+        gameView.classList.remove('hidden');
+        deckRemainingBadge.classList.remove('hidden');
+        restartTopBtn.classList.remove('hidden');
+
+        beginTurn(false);
+      }
+
+      function renderScoreboard() {
+        const p = players[0];
+        if (!p) return;
+        const pct = Math.min(100, Math.round((p.timeline.length / targetCards) * 100));
+        if (soloProgressFill) soloProgressFill.style.width = pct + '%';
+        if (soloStatsLabel) soloStatsLabel.textContent = 'Intentos: ' + totalAttempts + ' · Fallos: ' + totalMisses;
+        if (soloGoalLabel) soloGoalLabel.textContent = 'Meta: ' + targetCards + ' cartas';
+      }
+
+      function getTotalUnseenInPool() {
+        return currentFilteredPool.filter(function (c) { return !sessionSeenIds.has(c.id); }).length;
+      }
+
+      function beginTurn(autoPlay) {
+        if (deck.length === 0) {
+          const rest = currentFilteredPool.filter(function (c) { return !sessionSeenIds.has(c.id); });
+          if (rest.length > 0) {
+            deck = shuffle(rest);
+            showToast('Se agotó tu lote inicial. Continuando con el resto de las 498 canciones.', 'info');
+          } else {
+            showWinner(getLeaderPlayer());
+            return;
+          }
+        }
+        turnResolved = false;
+        activeCard = drawRandomCard();
+        deckRemainingText.textContent = String(getTotalUnseenInPool());
+
+        const player = players[currentPlayerIdx];
+        turnPlayerName.textContent = player.name;
+        turnProgressBadge.textContent = player.timeline.length + ' / ' + targetCards;
+
+        revealBox.classList.add('hidden');
+        if (nextTurnCallout) nextTurnCallout.classList.add('hidden');
+        revealedShield.classList.add('hidden');
+        mysteryOverlay.classList.remove('hidden');
+        forcePlayBtn.classList.remove('hidden');
+        turnHintText.classList.remove('hidden');
+        if (turnQuickControls) turnQuickControls.classList.remove('hidden');
+        vinylDisc.classList.add('vinyl-paused');
+        mysteryEqualizer.classList.add('eq-paused');
+
+        updateSettingsWarningBadges();
+        renderScoreboard();
+        renderTimeline(player, false);
+        if (autoPlay) {
+          startYouTubeVideo(activeCard.id);
+        } else {
+          stopYouTubeVideo();
+          const _np = numPlayersSelect ? parseInt(numPlayersSelect.value, 10) : 2;
+          const _mt = seatSelect ? parseInt(seatSelect.value, 10) : 0;
+          mysteryStatusTitle.textContent = (_mt >= 1 && _mt <= _np)
+            ? ('Turno de Jugador ' + _mt + ' · Pulsa “Reproducir sonido”')
+            : 'Pulsa “Reproducir sonido” cuando sea tu turno';
+        }
+        refreshIcons();
+        saveActiveGameState();
+      }
+
+      function createSlotButton(label, slotIndex) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full min-h-[42px] px-3 rounded-xl border border-dashed border-amber-400/50 bg-amber-500/10 hover:bg-amber-500/20 active:scale-[0.99] text-amber-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 transition';
+        btn.innerHTML = '<i data-lucide="plus-circle" class="w-3.5 h-3.5"></i><span>' + escapeHtml(label) + '</span>';
+        btn.addEventListener('click', function () {
+          handleSlotGuess(slotIndex);
+        });
+        return btn;
+      }
+
+      function createCardElement(card, highlight) {
+        const col = ERA_COLORS[card.era] || ERA_COLORS['2020–2026'];
+        const el = document.createElement('div');
+        el.className = 'w-full px-4 py-2.5 rounded-xl border flex items-center justify-between gap-3 ' + (highlight ? 'ring-2 ring-emerald-400' : '');
+        el.style.background = col.bg;
+        el.style.borderColor = col.border;
+        el.innerHTML =
+          '<div class="flex items-baseline gap-2.5">' +
+            '<span class="text-xl font-black text-white tabular-nums">' + card.year + '</span>' +
+            '<span class="text-[11px] font-semibold text-white/80">' + escapeHtml(card.era) + '</span>' +
+          '</div>' +
+          '<div class="text-right min-w-0 max-w-[55%]">' +
+            '<p class="text-[11px] font-bold text-white truncate">' + escapeHtml(card.t || '') + '</p>' +
+            '<p class="text-[10px] text-white/75 truncate">' + escapeHtml(card.a || card.region) + '</p>' +
+          '</div>';
+        return el;
+      }
+
+      function renderTimeline(player, isLocked, highlightCardId) {
+        timelineContainer.innerHTML = '';
+        const list = player.timeline;
+        if (!isLocked) {
+          timelineContainer.appendChild(createSlotButton('Antes de ' + list[0].year, 0));
+        }
+        for (let i = 0; i < list.length; i++) {
+          timelineContainer.appendChild(createCardElement(list[i], highlightCardId && list[i].id === highlightCardId));
+          if (!isLocked) {
+            if (i < list.length - 1) {
+              timelineContainer.appendChild(createSlotButton('Entre ' + list[i].year + ' y ' + list[i + 1].year, i + 1));
+            } else {
+              timelineContainer.appendChild(createSlotButton('Después de ' + list[i].year, list.length));
+            }
+          }
+        }
+        refreshIcons();
+      }
+
+      function handleSlotGuess(slotIndex) {
+        if (turnResolved || !activeCard) return;
+        turnResolved = true;
+
+        const player = players[currentPlayerIdx];
+        const list = player.timeline;
+        const minYear = slotIndex > 0 ? list[slotIndex - 1].year : -Infinity;
+        const maxYear = slotIndex < list.length ? list[slotIndex].year : Infinity;
+        totalAttempts += 1;
+        const isCorrect = activeCard.year >= minYear && activeCard.year <= maxYear;
+        if (!isCorrect) totalMisses += 1;
+
+        const eraCol = ERA_COLORS[activeCard.era] || ERA_COLORS['2020–2026'];
+        revealBox.style.background = eraCol.bg;
+        revealBox.style.borderColor = eraCol.border;
+        revealYearText.textContent = String(activeCard.year);
+        revealRegionBadge.textContent = activeCard.region;
+
+        if (isCorrect) {
+          list.splice(slotIndex, 0, activeCard);
+          playTone(true);
+          if (navigator.vibrate) { try { navigator.vibrate(90); } catch (e) {} }
+          const exactTie = (slotIndex > 0 && list[slotIndex].year === list[slotIndex - 1].year) ||
+                           (slotIndex < list.length - 1 && list[slotIndex].year === list[slotIndex + 1].year);
+          revealVerdictBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-zinc-950';
+          revealVerdictBadge.innerHTML = exactTie ? '✓ ¡EMPATE DE AÑO! +1 carta' : '✓ ¡ACIERTO! +1 carta';
+          if (typeof window.confetti === 'function') {
+            window.confetti({ particleCount: 55, spread: 60, origin: { y: 0.65 } });
+          }
+        } else {
+          // Wrong-answer alarm: siren + vibration (NO voice, NO flash)
+          playCheatSiren();
+          if (navigator.vibrate) {
+            try { navigator.vibrate([220, 70, 220, 70, 220, 70, 350, 90, 220, 70, 220]); } catch (e) {}
+          }
+          revealVerdictBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-500 text-white';
+          revealVerdictBadge.innerHTML = '✗ No era ahí (descartada)';
+        }
+
+        mysteryOverlay.classList.add('hidden');
+        revealedShield.classList.remove('hidden');
+        turnHintText.classList.add('hidden');
+        if (turnQuickControls) turnQuickControls.classList.add('hidden');
+        revealBox.classList.remove('hidden');
+        if (nextTurnCallout) {
+          const np = numPlayersSelect ? parseInt(numPlayersSelect.value, 10) : 2;
+          const myTurn = seatSelect ? parseInt(seatSelect.value, 10) : 0;
+          if (myTurn >= 1 && myTurn <= np) {
+            const nextNum = (myTurn % np) + 1;
+            nextTurnCallout.textContent = '👉 Siguiente jugador: Jugador ' + nextNum;
+            nextTurnCallout.classList.remove('hidden');
+          } else {
+            nextTurnCallout.classList.add('hidden');
+          }
+        }
+        turnProgressBadge.textContent = player.timeline.length + ' / ' + targetCards;
+
+        stopYouTubeVideo();
+        resolveRevealedMetadata(activeCard);
+        renderScoreboard();
+        renderTimeline(player, true, isCorrect ? activeCard.id : null);
+        refreshIcons();
+
+        saveActiveGameState();
+        if (isCorrect && player.timeline.length >= targetCards) {
+          showWinner(player);
+        }
+      }
+
+      function getLeaderPlayer() {
+        return players.slice().sort(function (a, b) { return b.timeline.length - a.timeline.length; })[0];
+      }
+
+      let winnerYtPlayer = null;
+      function stopChampionSong() {
+        if (winnerYtPlayer && typeof winnerYtPlayer.stopVideo === 'function') {
+          try { winnerYtPlayer.stopVideo(); } catch (e) {}
+        }
+        const m = document.getElementById('winnerYtMount');
+        if (m) m.innerHTML = '';
+      }
+      function playChampionSong() {
+        const m = document.getElementById('winnerYtMount');
+        if (!m) return;
+        if (ytApiReady && window.YT && typeof window.YT.Player === 'function') {
+          m.innerHTML = '<div id="winnerYtInner"></div>';
+          try {
+            winnerYtPlayer = new window.YT.Player('winnerYtInner', {
+              videoId: CHAMPIONS_YT_ID,
+              playerVars: { autoplay: 1, controls: 0, rel: 0, playsinline: 1, mute: 0, start: 37 },
+              events: {
+                onReady: function (ev) {
+                  ev.target.unMute();
+                  ev.target.setVolume(100);
+                  if (typeof ev.target.seekTo === 'function') ev.target.seekTo(37, true);
+                  ev.target.playVideo();
+                }
+              }
+            });
+            return;
+          } catch (e) {}
+        }
+        m.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + CHAMPIONS_YT_ID + '?autoplay=1&rel=0&playsinline=1&mute=0&start=37" allow="autoplay; encrypted-media" class="w-full h-full border-0"></iframe>';
+      }
+
+      function showWinner(winner) {
+        clearActiveGameState();
+        stopYouTubeVideo();
+        gameView.classList.add('hidden');
+        winnerView.classList.remove('hidden');
+        updateSettingsWarningBadges();
+        const didWin = winner.timeline.length >= targetCards;
+        const winTitleLabel = winnerView.querySelector('p.uppercase');
+        const champCard = document.getElementById('winnerMusicCard');
+        const champBox = document.getElementById('winnerYtBox');
+        if (didWin) {
+          if (winTitleLabel) winTitleLabel.textContent = '¡Tenemos ganador!';
+          if (champCard) champCard.classList.remove('hidden');
+          if (champBox) champBox.classList.remove('hidden');
+          playChampionSong();
+          winnerSubtitleText.textContent = 'Completó ' + winner.timeline.length + ' cartas correctas en su línea de tiempo';
+        } else {
+          if (winTitleLabel) winTitleLabel.textContent = 'Fin de tu mazo';
+          if (champCard) champCard.classList.add('hidden');
+          if (champBox) champBox.classList.add('hidden');
+          stopChampionSong();
+          winnerSubtitleText.textContent = 'Se agotaron tus cartas disponibles (' + winner.timeline.length + '/' + targetCards + ' correctas)';
+        }
+        winnerNameText.textContent = winner.name;
+
+        winnerTimelineWrap.innerHTML = '';
+        winner.timeline.forEach(function (card) {
+          const col = ERA_COLORS[card.era] || ERA_COLORS['2020–2026'];
+          const pill = document.createElement('span');
+          pill.className = 'px-2.5 py-1 rounded-lg text-xs font-black text-white border tabular-nums';
+          pill.style.background = col.bg;
+          pill.style.borderColor = col.border;
+          pill.textContent = card.year;
+          winnerTimelineWrap.appendChild(pill);
+        });
+
+        if (finalStatsBox) {
+          const hits = Math.max(0, totalAttempts - totalMisses);
+          const acc = totalAttempts > 0 ? Math.round((hits / totalAttempts) * 100) : 100;
+          finalStatsBox.innerHTML =
+            '<div class="rounded-xl bg-zinc-900 border border-white/5 p-2.5"><p class="text-lg font-black text-emerald-400 tabular-nums">' + hits + '</p><p class="text-[10px] text-zinc-400">Aciertos</p></div>' +
+            '<div class="rounded-xl bg-zinc-900 border border-white/5 p-2.5"><p class="text-lg font-black text-red-400 tabular-nums">' + totalMisses + '</p><p class="text-[10px] text-zinc-400">Fallos</p></div>' +
+            '<div class="rounded-xl bg-zinc-900 border border-white/5 p-2.5"><p class="text-lg font-black text-amber-300 tabular-nums">' + acc + '%</p><p class="text-[10px] text-zinc-400">Precisión</p></div>';
+        }
+
+        if (didWin && typeof window.confetti === 'function') {
+          window.confetti({ particleCount: 140, spread: 90, origin: { y: 0.55 } });
+        }
+        refreshIcons();
+      }
+
+      // --- Brave Detection ---
+      async function detectBraveAndSetup() {
+        const ua = navigator.userAgent || '';
+        const isAndroid = /Android/i.test(ua);
+        let isBrave = false;
+        try {
+          if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+            isBrave = await navigator.brave.isBrave();
+          }
+        } catch (e) { isBrave = false; }
+        if (!isBrave) {
+          if (isAndroid && openInBraveAndroid) openInBraveAndroid.classList.remove('hidden');
+          if (braveBanner) braveBanner.classList.remove('hidden');
+          refreshIcons();
+        }
+      }
+
+      function copyAppUrl() {
+        const url = 'https://antonsimal.github.io/Escucha-Era/digital.html';
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(url).then(function () {
+            showToast('Enlace copiado. Pégalo en Brave.', 'success');
+          }).catch(function () { legacyCopy(url); });
+        } else { legacyCopy(url); }
+      }
+
+      function legacyCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try { document.execCommand('copy'); showToast('Enlace copiado. Pégalo en Brave.', 'success'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      // --- Event Listeners ---
+
+
+      document.querySelectorAll('.target-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const nextVal = parseInt(btn.dataset.target, 10);
+          if (nextVal !== targetCards) {
+            targetCards = nextVal;
+            triggerCheatAlarm('Cambió la meta a ' + targetCards + ' cartas');
+          } else {
+            targetCards = nextVal;
+          }
+          document.querySelectorAll('.target-btn').forEach(function (b) {
+            const on = parseInt(b.dataset.target, 10) === targetCards;
+            b.className = 'target-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (
+              on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300'
+            );
+          });
+        });
+      });
+
+      document.querySelectorAll('.region-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const nextReg = btn.dataset.region;
+          if (nextReg !== selectedRegion) {
+            selectedRegion = nextReg;
+            triggerCheatAlarm('Cambió la categoría a: ' + (selectedRegion === 'ALL' ? 'Todas' : selectedRegion));
+          } else {
+            selectedRegion = nextReg;
+          }
+          document.querySelectorAll('.region-btn').forEach(function (b) {
+            const on = b.dataset.region === selectedRegion;
+            b.className = 'region-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (
+              on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300'
+            );
+          });
+          updateFilteredCount();
+        });
+      });
+
+      startGameBtn.addEventListener('click', startGame);
+
+      forcePlayBtn.addEventListener('click', function () {
+        if (!activeCard) return;
+        startYouTubeVideo(activeCard.id);
+      });
+
+      function syncTurnDropdown() {
+        if (!numPlayersSelect || !seatSelect) return;
+        const np = parseInt(numPlayersSelect.value, 10) || 4;
+        const prev = parseInt(seatSelect.value, 10) || 0;
+        seatSelect.innerHTML = '<option value="0">Libre</option>';
+        for (let i = 1; i <= np; i++) {
+          const opt = document.createElement('option');
+          opt.value = String(i);
+          opt.textContent = 'Turno ' + i;
+          seatSelect.appendChild(opt);
+        }
+        seatSelect.value = (prev >= 1 && prev <= np) ? String(prev) : '0';
+        updateFilteredCount();
+      }
+      if (numPlayersSelect) numPlayersSelect.addEventListener('change', syncTurnDropdown);
+      if (seatSelect) seatSelect.addEventListener('change', updateFilteredCount);
+      syncTurnDropdown();
+
+            if (reloadSongBtn) {
+        reloadSongBtn.addEventListener('click', function () {
+          if (!activeCard || turnResolved) return;
+          if (ytPlayer && typeof ytPlayer.seekTo === 'function') {
+            try {
+              ytPlayer.seekTo(0, true);
+              if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+              if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+              if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+              vinylDisc.classList.remove('vinyl-paused');
+              mysteryEqualizer.classList.remove('eq-paused');
+              mysteryStatusTitle.textContent = '¡Sonando desde el inicio!';
+              showToast('Canción recargada desde 0:00', 'info');
+              return;
+            } catch (e) {}
+          }
+          startYouTubeVideo(activeCard.id);
+        });
+      }
+
+            if (skip10Btn) {
+        skip10Btn.addEventListener('click', function () {
+          if (!activeCard || turnResolved) return;
+          if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && typeof ytPlayer.seekTo === 'function') {
+            try {
+              const cur = ytPlayer.getCurrentTime() || 0;
+              const nextTime = cur + 10;
+              ytPlayer.seekTo(nextTime, true);
+              if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+              if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+              if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+              showToast('Adelantado +10 s', 'info');
+              return;
+            } catch (e) {}
+          }
+          startYouTubeVideo(activeCard.id);
+        });
+      }
+
+
+
+      nextTurnBtn.addEventListener('click', function () {
+        stopYouTubeVideo();
+        const current = players[currentPlayerIdx];
+        if (current.timeline.length >= targetCards) {
+          showWinner(current);
+          return;
+        }
+        currentPlayerIdx = (currentPlayerIdx + 1) % players.length;
+        beginTurn(true);
+      });
+
+      restartTopBtn.addEventListener('click', function () {
+        clearActiveGameState();
+        stopYouTubeVideo();
+        stopChampionSong();
+        gameView.classList.add('hidden');
+        winnerView.classList.add('hidden');
+        deckRemainingBadge.classList.add('hidden');
+        restartTopBtn.classList.add('hidden');
+        setupView.classList.remove('hidden');
+      });
+
+      const stopChampionBtn = document.getElementById('stopChampionBtn');
+      if (stopChampionBtn) stopChampionBtn.addEventListener('click', stopChampionSong);
+      rematchBtn.addEventListener('click', function () { stopChampionSong(); startGame(); });
+      newSetupBtn.addEventListener('click', function () {
+        clearActiveGameState();
+        stopChampionSong();
+        winnerView.classList.add('hidden');
+        deckRemainingBadge.classList.add('hidden');
+        restartTopBtn.classList.add('hidden');
+        setupView.classList.remove('hidden');
+      });
+
+      rulesBtn.addEventListener('click', function () { rulesModal.classList.remove('hidden'); refreshIcons(); });
+      closeRulesBtn.addEventListener('click', function () { rulesModal.classList.add('hidden'); });
+      closeRulesFooterBtn.addEventListener('click', function () { rulesModal.classList.add('hidden'); });
+      rulesModal.addEventListener('click', function (e) { if (e.target === rulesModal) rulesModal.classList.add('hidden'); });
+
+      function closeBrave() { braveBanner.classList.add('hidden'); }
+      dismissBraveBtn.addEventListener('click', closeBrave);
+      continueBrowserBtn.addEventListener('click', closeBrave);
+      braveBanner.addEventListener('click', function (e) { if (e.target === braveBanner) closeBrave(); });
+      copyAppUrlBtn.addEventListener('click', copyAppUrl);
+
+      renderPlayersInputs();
+      renderEraFilters();
+      renderRulesLegend();
+      updateFilteredCount();
+      refreshIcons();
+      detectBraveAndSetup();
+      tryRestoreActiveGame();
+
+      // --- Screen Wake Lock: prevent phone from sleeping during the game ---
+      let wakeLockSentinel = null;
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator) || !navigator.wakeLock || typeof navigator.wakeLock.request !== 'function') return;
+        try {
+          if (wakeLockSentinel && !wakeLockSentinel.released) return;
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', function () {
+            wakeLockSentinel = null;
+          });
+        } catch (e) {
+          // Silently ignore if battery saver or browser policy rejects wake lock
+        }
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') {
+          requestWakeLock();
+        }
+      });
+      document.addEventListener('pointerdown', requestWakeLock, { passive: true });
+      window.addEventListener('beforeunload', function () {
+        if (wakeLockSentinel && typeof wakeLockSentinel.release === 'function') {
+          wakeLockSentinel.release().catch(function () {});
+        }
+      });
+      requestWakeLock();
+    })();
+  </script>
+</body>
+</html>
