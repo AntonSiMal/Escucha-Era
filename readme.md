@@ -1,27 +1,26 @@
+
 # 🎵 Escucha Era
+
+![Estado](https://img.shields.io/badge/Estado-Activo-success)
+![Versión](https://img.shields.io/badge/Versión-1.0.0-blue)
+![Canciones](https://img.shields.io/badge/Canciones-498-orange)
+![Eras](https://img.shields.io/badge/Eras-1960--2026-purple)
+![PWA](https://img.shields.io/badge/PWA-Soportada-5A0FC8)
+![Idioma](https://img.shields.io/badge/Idioma-Español-yellow)
+![Licencia](https://img.shields.io/badge/Licencia-Open%20Source-green)
 
 *Escanea la tarjeta. Escucha la canción. Construye tu línea de tiempo.*
 
 **Escucha Era** es un **juego de mesa musical gratis en español (1960 – 2026)** estilo *adivina el año de la canción* (tipo línea de tiempo musical), con **498 canciones únicas** de **música mexicana y mundial**. Funciona directo desde tu celular en dos modos: **Con cartas imprimibles** (escáner QR para YouTube) y **Sin cartas** (modo digital sin imprimir).
 
-[](https://antonsimal.github.io/Escucha-Era/)
-[Modo Digital](https://www.google.com/search?q=https%3A%2F%2Fantonsimal.github.io%2FEscucha-Era%2Fdigital.html)
-[](https://github.com/AntonSiMal/Escucha-Era)
-[](https://github.com/AntonSiMal/Escucha-Era)
-
-
-
-
-
-
-
+[🌐 App Principal](https://antonsimal.github.io/Escucha-Era/) | [🎲 Modo Digital](https://antonsimal.github.io/Escucha-Era/digital.html) | [💻 Repositorio GitHub](https://github.com/AntonSiMal/Escucha-Era)
 
 ---
 
 ## 🔗 Accesos directos
 
 - **📱 App principal (Con cartas / Selector de modo):** [https://antonsimal.github.io/Escucha-Era/](https://antonsimal.github.io/Escucha-Era/)
-- **🎲 Modo digital (Sin cartas):** [https://antonsimal.github.io/Escucha-Era/digital.html](https://www.google.com/search?q=https%3A%2F%2Fantonsimal.github.io%2FEscucha-Era%2Fdigital.html)
+- **🎲 Modo digital (Sin cartas):** [https://antonsimal.github.io/Escucha-Era/digital.html](https://antonsimal.github.io/Escucha-Era/digital.html)
 - **📂 Repositorio en GitHub:** [https://github.com/AntonSiMal/Escucha-Era](https://github.com/AntonSiMal/Escucha-Era)
 - **🤖 Brave para Android:** [Google Play](https://play.google.com/store/apps/details?id=com.brave.browser&hl=es_MX)
 - **🍎 Brave para iOS:** [App Store](https://apps.apple.com/us/app/brave-navegador-web-privado/id1052879175?l=es-MX)
@@ -121,7 +120,6 @@ El catálogo reúne **498 canciones únicas** (`318` de **MÉXICO** y `180` de *
 - `README.md` — Guía del juego e impresión.
 
 *(Nota: verifica en el repositorio los nombres exactos de los 7 PDFs imprimibles por era y el archivo de licencia antes de enlazarlos aquí.)*
-
 
 ---
 
