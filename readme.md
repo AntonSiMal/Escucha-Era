@@ -1,17 +1,22 @@
-
 # 🎵 Escucha Era
-
-![Estado](https://img.shields.io/badge/Estado-Activo-success)
-![Versión](https://img.shields.io/badge/Versión-1.0.0-blue)
-![Canciones](https://img.shields.io/badge/Canciones-498-orange)
-![Eras](https://img.shields.io/badge/Eras-1960--2026-purple)
-![PWA](https://img.shields.io/badge/PWA-Soportada-5A0FC8)
-![Idioma](https://img.shields.io/badge/Idioma-Español-yellow)
-![Licencia](https://img.shields.io/badge/Licencia-Open%20Source-green)
 
 *Escanea la tarjeta. Escucha la canción. Construye tu línea de tiempo.*
 
-**Escucha Era** es un **juego de mesa musical gratis en español (1960 – 2026)** estilo *adivina el año de la canción* (tipo línea de tiempo musical), con **498 canciones únicas** de **música mexicana y mundial**. Funciona directo desde tu celular en dos modos: **Con cartas imprimibles** (escáner QR para YouTube) y **Sin cartas** (modo digital sin imprimir).
+**Escucha Era** es un **juego de mesa musical gratis en español (1960 – 2026)** estilo *adivina el año de la canción*, con **498 éxitos únicos** de **música mexicana y mundial**. Juega directo desde tu celular en dos modos: **Con cartas** (escáner QR imprimible) o **Sin cartas** (modo digital sin imprimir).
+
+[[https://img.shields.io/badge/Abrir_App-Escucha_Era-f59e0b?style=for-the-badge]](https://antonsimal.github.io/Escucha-Era/)
+[[https://img.shields.io/badge/Modo_Digital-Sin_cartas-10b981?style=for-the-badge]](https://antonsimal.github.io/Escucha-Era/digital.html)
+[[https://img.shields.io/badge/Canciones-498_unicas-18181b?style=for-the-badge]](https://github.com/AntonSiMal/Escucha-Era)
+[[https://img.shields.io/badge/Epocas-1960_a_2026-0ea5e9?style=for-the-badge]](https://github.com/AntonSiMal/Escucha-Era)
+
+[https://img.shields.io/badge/Categorias-Mexico_y_Mundial-6366f1?style=flat-square]
+[https://img.shields.io/badge/Jugadores-2_a_8-f59e0b?style=flat-square]
+[https://img.shields.io/badge/PWA-Android_y_iOS-0284c7?style=flat-square]
+[https://img.shields.io/badge/Acceso-GitHub_Pages-16a34a?style=flat-square]
+[https://img.shields.io/badge/Escaner-QR_en_vivo-ea580c?style=flat-square]
+[https://img.shields.io/badge/Cuenta-Sin_registro-52525b?style=flat-square]
+[https://img.shields.io/badge/Estado-Activo-16a34a?style=flat-square]
+[https://img.shields.io/badge/Idioma-Espanol-eab308?style=flat-square]
 
 [🌐 App Principal](https://antonsimal.github.io/Escucha-Era/) | [🎲 Modo Digital](https://antonsimal.github.io/Escucha-Era/digital.html) | [💻 Repositorio GitHub](https://github.com/AntonSiMal/Escucha-Era)
 
@@ -22,20 +27,26 @@
 - **📱 App principal (Con cartas / Selector de modo):** [https://antonsimal.github.io/Escucha-Era/](https://antonsimal.github.io/Escucha-Era/)
 - **🎲 Modo digital (Sin cartas):** [https://antonsimal.github.io/Escucha-Era/digital.html](https://antonsimal.github.io/Escucha-Era/digital.html)
 - **📂 Repositorio en GitHub:** [https://github.com/AntonSiMal/Escucha-Era](https://github.com/AntonSiMal/Escucha-Era)
-- **🤖 Brave para Android:** [Google Play](https://play.google.com/store/apps/details?id=com.brave.browser&hl=es_MX)
-- **🍎 Brave para iOS:** [App Store](https://apps.apple.com/us/app/brave-navegador-web-privado/id1052879175?l=es-MX)
+- **🤖 Brave para Android:** [Descargar en Google Play](https://play.google.com/store/apps/details?id=com.brave.browser&hl=es_MX)
+- **🍎 Brave para iOS:** [Descargar en App Store](https://apps.apple.com/us/app/brave-navegador-web-privado/id1052879175?l=es-MX)
 
-> **Catálogo imprimible:** `catalogo_musica_498_canciones_QR.pdf` (disponible en el repositorio).
+> **Catálogo completo:** `catalogo_musica_498_canciones_QR.pdf` (disponible en el repositorio).
 
 ---
 
-## 🎯 ¿Qué es Escucha Era?
+## 🎯 Dos formas de jugar
 
-**Escucha Era** es un juego de mesa social para reuniones, fiestas y noches en familia. Cada tarjeta física trae un **código QR al frente** y el **año del éxito al reverso** (junto con su categoría: **MÉXICO** o **MUNDIAL**).
+Al abrir la app (`index.html`), primero recomienda usar **Brave** (para evitar comerciales de YouTube) y enseguida te permite elegir tu modo:
 
-Al abrir la app (`index.html`), primero recomienda usar **Brave** (para evitar comerciales de YouTube) y después te deja elegir cómo jugar:
-- **Con cartas** (*Escanea los QR impresos*) → usa el escáner móvil.
-- **Sin cartas** (*Juega solo con el celular*) → abre `digital.html` con las **498 canciones** integradas.
+| Característica | 🃏 Con cartas (`index.html`) | 📱 Sin cartas (`digital.html`) |
+| :--- | :--- | :--- |
+| **¿Necesitas imprimir?** | Sí (tarjetas QR de `5 × 5 cm`) | **No** (1 jugador por celular) |
+| **Canciones disponibles** | Según las cartas impresas | **498 canciones** ya integradas |
+| **Video oculto con vinilo** | Sí, cubierta opaca animada | Sí, cubierta opaca animada |
+| **¿Usa cámara o flash?** | Solo cámara para leer QR | **No** (sin cámara ni flash) |
+| **Filtros por época / región** | Según el mazo físico que saques | Sí (`MÉXICO`, `MUNDIAL`, `1960s–2020–2026`) |
+| **Meta para ganar** | 10 cartas (regla clásica) | Configurable (`5`, `7` o `10` cartas) |
+| **Ideal para** | Juego físico de mesa | Jugar al instante en cualquier lugar |
 
 ---
 
@@ -50,45 +61,46 @@ flowchart LR
     E --> F["6. Meta: 10 cartas (configurable en digital)"]
 ```
 
-1. **Preparación:** Baraja las tarjetas boca arriba (lado QR visible) o abre el modo digital **Sin cartas** (1 jugador por celular).
-2. **Carta inicial:** Cada jugador recibe **1 canción** con su año revelado como punto de partida.
+1. **Preparación:** Baraja el mazo con los códigos QR hacia arriba o inicia el modo **Sin cartas** (1 jugador por celular).
+2. **Carta inicial:** Cada jugador recibe **1 canción** con su año visible para iniciar su línea de tiempo.
 3. **Tu turno:** Escucha la siguiente canción **sin ver el video ni el año**.
-4. **Adivina la época:** Elige si salió **antes**, **después** o **entre** las cartas de tu línea de tiempo.
+4. **Adivina la época:** Elige si salió **antes**, **después** o **entre** las cartas que ya tienes.
 5. **Revela el año:**
-   - ✅ **Acierto o empate de año:** se queda en tu línea de tiempo.
+   - ✅ **Acierto o empate de año:** se suma a tu línea de tiempo.
    - ❌ **Falla:** se descarta y pasa el turno.
-6. **Victoria:** Gana el primero en llegar a la meta (**10 cartas por defecto**, configurable a `5`, `7` o `10` en modo digital). 🏆
+6. **Victoria:** Gana quien alcance primero la meta (**10 cartas por defecto**, configurable a `5`, `7` o `10` en modo digital). 🏆
 
 ---
 
-## 📱 Modo Con cartas (`index.html`)
+## 📱 Características destacadas
 
-- **Selector de modo tras aviso de Brave:** permite elegir entre **Con cartas** y **Sin cartas** al entrar.
-- **Video oculto con vinilo animado:** cubierta opaca con disco giratorio, halo de reproducción, anillo de carga y botón **Reproducir sonido**.
-- **Solo cámara en vivo:** escáner QR fijo arriba (`1280×1280`, enfoque continuo y linterna compatible) con apagado automático al detectar la carta.
-- **Controles de partida:** botón **Detener canción y siguiente turno**, aviso de tarjeta repetida, reglas rápidas (`?`), volumen forzado al 100%, soporte de audio directo (`.mp3`, `.m4a`, `.wav`, `.ogg`), aviso automático sin internet (`offline`), botón de **Instalar en este dispositivo** (se oculta al instalarse) y Wake Lock.
-- **Reproducción limpia:** watchdog de auto-reintento ante bloqueos de autoplay y corte inmediato de audio al minimizar o cambiar de pestaña.
+### Modo Con cartas (`index.html`)
+- **Selector de modo integrado:** después del aviso de Brave (o de inmediato si ya lo usas), eliges **Con cartas** o **Sin cartas**.
+- **Escáner QR solo cámara:** fijo en la parte superior (`1280×1280`, enfoque continuo y linterna en equipos compatibles), con apagado automático al escanear para ahorrar batería.
+- **Control en mesa:** botón **Detener canción y siguiente turno**, aviso de tarjeta repetida, reglas rápidas (`?`), volumen forzado al 100%, soporte de audio directo (`.mp3`, `.m4a`, `.wav`, `.ogg`) y Wake Lock.
+- **Video oculto con vinilo animado:** halo dorado mientras suena, anillo de carga en buffer y botón **Reproducir sonido** para reiniciar o destrabar el audio.
 
----
+### Modo Sin cartas (`digital.html`)
+- **Configuración organizada:** bloques claros de **Mesa y jugadores** (**Tu nombre**, **Sala sin canciones repetidas** con `2–8` jugadores y selección dinámica de turnos `1..N`) y **Música y filtros** (**Cartas para ganar**, **Categoría** y **Eras incluidas**).
+- **No repetición entre celulares:** funciona cuando todos comparten los **mismos filtros**, el **mismo número de jugadores** y eligen **turnos distintos**. Si alguien agota su bloque, se rellena aleatoriamente en silencio con canciones no vistas.
+- **Marcador y seguimiento:** contador de **Intentos / Fallos / Meta** y **micro-barra fija** en scroll largo (`5+` cartas) para no perder tu progreso.
+- **Audio ágil y limpio:** botón **Reproducir sonido** unificado (reinicia en `0:00`), **Adelantar +10 s**, **pausa inmediata** al elegir posición y **cero música de fondo** fuera de turno, al minimizar o al cambiar de pestaña.
+- **Efectos y diseño pulido:** entrada de carta acertada con **barrido horizontal y brillo dorado**, halo de color según la década al revelar el año, fanfarria y confeti en acierto, alarma de falla **sin voz ni flash**, aviso de cambio de configuración con voz (`es-MX`), respuesta táctil uniforme en botones y **Queen — *We Are The Champions*** (`0:37`) al ganar.
+- **Guardado automático:** recupera la partida en curso si se recarga o cierra el navegador.
 
-## 🎲 Modo Sin cartas (`digital.html`)
-
-Pensado para **1 jugador por celular**, sin imprimir ni escanear tarjetas:
-
-- **Configuración clara:**
-  - **Mesa y jugadores:** campo **Tu nombre** y opción **Sala sin canciones repetidas** (*Núm. jugadores* `2–8` y *Mi turno*, con actualización dinámica de turnos `1..N` según el número elegido).
-  - **Música y filtros:** **Cartas para ganar** (`5`, `7` o `10`), **Categoría** (`Todas`, `MÉXICO`, `MUNDIAL`) y **Eras incluidas** (`1960s` a `2020–2026`).
-  - **Nota sobre no repetición:** para evitar coincidencias entre celulares, todos deben usar los **mismos filtros**, el **mismo número de jugadores** y elegir **turnos diferentes**. Si un jugador agota su bloque, se rellena aleatoriamente en silencio con canciones no vistas.
-- **Marcador en vivo:** muestra **Intentos**, **Fallos** y **Meta** junto con una micro-barra fija de progreso al bajar por líneas de tiempo largas.
-- **Audio y respuesta al turno:** video oculto con disco de vinilo, botón **Reproducir sonido** unificado (reinicia en `0:00`), **Adelantar +10 s**, **pausa inmediata** al elegir posición y cero música de fondo fuera de turno o al minimizar la app.
-- **Retroalimentación:** fanfarria y confeti en acierto/empate, entrada de carta con deslizamiento suave y brillo dorado, alarma de falla **sin voz ni flash**, aviso de cambio de configuración con voz (`es-MX`) y **Queen — *We Are The Champions*** (`0:37`) al completar la meta.
-- **Comodidades:** guardado automático de partida en curso, aviso sin conexión (`offline`), botón azul de **Instalar en este dispositivo** (se oculta al instalarse), Service Worker y Wake Lock.
+### Común en ambos modos
+- **Instalable como app (PWA):** botón azul **Instalar en este dispositivo** arriba del contador de visitas; **se oculta automáticamente** una vez instalada.
+  - **Android (Chrome / Brave):** instalación directa mediante diálogo nativo.
+  - **iOS (Safari / Brave):** guía rápida de 3 pasos (*Compartir → Agregar a pantalla de inicio*).
+- **Aviso automático sin conexión (`offline`):** franja discreta cuando se pierde el internet para avisar que las canciones requieren señal.
+- **Reproducción optimizada de YouTube:** watchdog de auto-reintento, `preconnect`, `origin` seguro y recuperación ante errores temporales.
+- **Optimización para buscadores y redes:** metadatos SEO, Open Graph, Twitter Cards y datos estructurados (`JSON-LD`).
 
 ---
 
 ## 🃏 El Mazo (1960 – 2026)
 
-El catálogo reúne **498 canciones únicas** (`318` de **MÉXICO** y `180` de **MUNDIAL**), organizadas en **7 eras** con colores propios en el reverso:
+El catálogo reúne **498 canciones únicas** (`318` de **MÉXICO** y `180` de **MUNDIAL**), organizadas en **7 eras** con reverso a color:
 
 | Era | Cartas | Pasada 1 — Frente (QR) | Pasada 2 — Reverso (Año) | Págs. | Color del reverso |
 | :--- | :---: | :---: | :---: | :---: | :--- |
@@ -109,27 +121,45 @@ El catálogo reúne **498 canciones únicas** (`318` de **MÉXICO** y `180` de *
 
 ---
 
-### Archivos del proyecto
+## 🛠️ Soluciones rápidas
 
-- `index.html` — Escáner QR y selector de modo (`Con cartas` / `Sin cartas`).
-- `digital.html` — Modo digital autónomo sin tarjetas (`498` canciones).
-- `catalogo_musica_498_canciones_QR.pdf` — Catálogo completo de canciones con QR.
-- `manifest.json` — Configuración de app instalable (PWA).
-- `sw.js` — Service Worker para caché local de la app.
-- `icon-192.png` e `icon-512.png` — Íconos de la app.
-- `README.md` — Guía del juego e impresión.
+- **No se escucha la canción:** verifica que el celular no esté en silencio y toca **Reproducir sonido** para destrabar el autoplay del navegador.
+- **Aparece aviso de comerciales:** abre el juego en **Brave** con los enlaces de arriba.
+- **No carga un video:** revisa tu conexión (la franja amarilla superior avisará si estás sin internet). Si el video restringió inserción, continúa con el siguiente turno.
+- **Se repite una carta en grupo:** confirma que todos eligieron el mismo número de jugadores, los mismos filtros y un turno distinto en **Mi turno**.
+- **Los botones físicos de volumen:** la app evita silenciar desde pantalla, pero el volumen físico siempre depende del teléfono.
 
-*(Nota: verifica en el repositorio los nombres exactos de los 7 PDFs imprimibles por era y el archivo de licencia antes de enlazarlos aquí.)*
+---
+
+## 📂 Estructura del proyecto
+
+```text
+Escucha-Era/
+├── index.html                           # Escáner QR y selector de modo
+├── digital.html                         # Modo digital sin cartas (498 canciones)
+├── catalogo_musica_498_canciones_QR.pdf # Catálogo imprimible con QR
+├── manifest.json                        # Manifiesto PWA
+├── sw.js                                # Service Worker para caché local
+├── icon-192.png                         # Ícono PWA 192×192
+├── icon-512.png                         # Ícono PWA 512×512
+└── README.md                            # Documentación del proyecto
+```
+
+*(Antes de enlazarlos, confirma en el repositorio los nombres exactos de los 7 PDFs imprimibles por era y del archivo de licencia.)*
 
 ---
 
 ## ❓ Preguntas frecuentes
 
-- **¿Se necesita instalar algo para jugar?** No. Puedes abrirlo directo en el navegador desde tu celular, o instalarlo como app (PWA) en Android e iOS con el botón **Instalar en este dispositivo**.
-- **¿Se puede jugar gratis sin imprimir las cartas?** Sí. Entra al modo **Sin cartas** (`digital.html`) para jugar con las **498 canciones** listas en el teléfono.
-- **¿Qué décadas incluye?** Éxitos de **1960 a 2026**: `1960s`, `1970s`, `1980s`, `1990s`, `2000s`, `2010s` y `2020–2026`, con filtros por **MÉXICO**, **MUNDIAL** o ambas.
-- **¿Cuántas personas pueden jugar?** Desde **2 hasta 8 jugadores** (ideal para reuniones, fiestas y noches en familia).
+- **¿Necesito instalar algo?** No; funciona directo en el navegador y también puede instalarse como app (PWA).
+- **¿Puedo jugar gratis sin imprimir?** Sí, usando el modo **Sin cartas** (`digital.html`).
+- **¿Cuántas personas pueden jugar?** De **2 a 8 jugadores**.
+- **¿Qué música incluye?** Éxitos de **MÉXICO** y **MUNDIAL** entre **1960 y 2026**.
 
 ---
+
+## 🤝 Sugerir canciones o mejoras
+
+¿Tienes un éxito que falta en el mazo o encontraste un video caído? Abre un *Issue* o *Pull Request* en el [repositorio de GitHub](https://github.com/AntonSiMal/Escucha-Era) indicando año, artista, canción y enlace de YouTube.
 
 *Hecho para disfrutar buena música, buena memoria y grandes revanchas en la mesa.* 🎶
