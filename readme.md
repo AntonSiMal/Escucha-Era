@@ -1,22 +1,15 @@
 # 🎵 Escucha Era
 
+[https://img.shields.io/badge/Estado-Activo-success]
+[https://img.shields.io/badge/Canciones-498-orange]
+[https://img.shields.io/badge/Eras-1960--2026-purple]
+[https://img.shields.io/badge/Jugadores-2--8-blue]
+[https://img.shields.io/badge/PWA-Soportada-5A0FC8]
+[https://img.shields.io/badge/Idioma-Espanol-yellow]
+
 *Escanea la tarjeta. Escucha la canción. Construye tu línea de tiempo.*
 
 **Escucha Era** es un **juego de mesa musical gratis en español (1960 – 2026)** estilo *adivina el año de la canción*, con **498 éxitos únicos** de **música mexicana y mundial**. Juega directo desde tu celular en dos modos: **Con cartas** (escáner QR imprimible) o **Sin cartas** (modo digital sin imprimir).
-
-[[https://img.shields.io/badge/Abrir_App-Escucha_Era-f59e0b?style=for-the-badge]](https://antonsimal.github.io/Escucha-Era/)
-[[https://img.shields.io/badge/Modo_Digital-Sin_cartas-10b981?style=for-the-badge]](https://antonsimal.github.io/Escucha-Era/digital.html)
-[[https://img.shields.io/badge/Canciones-498_unicas-18181b?style=for-the-badge]](https://github.com/AntonSiMal/Escucha-Era)
-[[https://img.shields.io/badge/Epocas-1960_a_2026-0ea5e9?style=for-the-badge]](https://github.com/AntonSiMal/Escucha-Era)
-
-[https://img.shields.io/badge/Categorias-Mexico_y_Mundial-6366f1?style=flat-square]
-[https://img.shields.io/badge/Jugadores-2_a_8-f59e0b?style=flat-square]
-[https://img.shields.io/badge/PWA-Android_y_iOS-0284c7?style=flat-square]
-[https://img.shields.io/badge/Acceso-GitHub_Pages-16a34a?style=flat-square]
-[https://img.shields.io/badge/Escaner-QR_en_vivo-ea580c?style=flat-square]
-[https://img.shields.io/badge/Cuenta-Sin_registro-52525b?style=flat-square]
-[https://img.shields.io/badge/Estado-Activo-16a34a?style=flat-square]
-[https://img.shields.io/badge/Idioma-Espanol-eab308?style=flat-square]
 
 [🌐 App Principal](https://antonsimal.github.io/Escucha-Era/) | [🎲 Modo Digital](https://antonsimal.github.io/Escucha-Era/digital.html) | [💻 Repositorio GitHub](https://github.com/AntonSiMal/Escucha-Era)
 
