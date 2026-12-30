@@ -1,11 +1,14 @@
 # 🎵 Escucha Era
 
-<img src="https://img.shields.io/badge/Estado-Activo-success" alt="Estado: Activo">
-<img src="https://img.shields.io/badge/Canciones-498-orange" alt="Canciones: 498">
-<img src="https://img.shields.io/badge/Eras-1960--2026-purple" alt="Eras: 1960-2026">
-<img src="https://img.shields.io/badge/Jugadores-2--8-blue" alt="Jugadores: 2-8">
-<img src="https://img.shields.io/badge/PWA-Soportada-5A0FC8" alt="PWA: Soportada">
-<img src="https://img.shields.io/badge/Idioma-Espanol-yellow" alt="Idioma: Español">
+<p align="center">
+  <img src="https://img.shields.io/badge/Estado-Activo-10b981?style=for-the-badge" alt="Estado: Activo" />&nbsp;
+  <img src="https://img.shields.io/badge/Canciones-498-f59e0b?style=for-the-badge" alt="Canciones: 498" />&nbsp;
+  <img src="https://img.shields.io/badge/Eras-1960--2026-6366f1?style=for-the-badge" alt="Eras: 1960-2026" />
+  <br />
+  <img src="https://img.shields.io/badge/Jugadores-2--8-0ea5e9?style=for-the-badge" alt="Jugadores: 2-8" />&nbsp;
+  <img src="https://img.shields.io/badge/PWA-Soportada-8b5cf6?style=for-the-badge" alt="PWA: Soportada" />&nbsp;
+  <img src="https://img.shields.io/badge/Idioma-Espanol-eab308?style=for-the-badge" alt="Idioma: Español" />
+</p>
 
 
 *Escanea la tarjeta. Escucha la canción. Construye tu línea de tiempo.*
