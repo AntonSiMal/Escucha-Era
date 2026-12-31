@@ -255,9 +255,40 @@
           </a>
         </div>
 
-        <div>
+        <!-- Room Lobby Switch: Crear sala vs Unirse a sala -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-950/90 border border-white/10" role="tablist" aria-label="Sala Multiplayer">
+          <button id="tabCreateRoomBtn" type="button" role="tab" aria-selected="true"
+            class="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-800 border border-amber-400/50 text-amber-200 text-xs font-extrabold transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>Crear sala</span>
+          </button>
+          <button id="tabJoinRoomBtn" type="button" role="tab" aria-selected="false"
+            class="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg text-zinc-400 hover:text-white text-xs font-bold border border-transparent transition">
+            <i data-lucide="log-in" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Unirse a sala</span>
+          </button>
+        </div>
+
+        <!-- Clean Join-by-Code Panel (shown in "Unirse a sala" mode) -->
+        <div id="joinRoomPanel" class="hidden rounded-xl bg-zinc-900/75 border border-emerald-400/30 p-3.5 space-y-2.5">
+          <div>
+            <h2 class="text-sm font-bold text-white">Únete con el código de 5 caracteres</h2>
+            <p class="text-[11px] text-zinc-400 mt-0.5">El código ya trae los jugadores, meta, regiones y eras configuradas.</p>
+          </div>
+          <div class="flex gap-2">
+            <input id="joinRoomInput" type="text" maxlength="5" autocomplete="off" autocapitalize="characters"
+              placeholder="Ej. K7PA3"
+              class="flex-1 min-w-0 min-h-[44px] px-3.5 rounded-xl bg-zinc-950 border border-white/15 text-sm font-mono uppercase tracking-[0.2em] text-center text-white placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-400/60" />
+            <button id="joinRoomBtn" type="button"
+              class="min-h-[44px] px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-zinc-950 text-xs font-extrabold transition shrink-0">
+              Unirse
+            </button>
+          </div>
+        </div>
+
+        <div id="hostIntroHeader">
           <h2 class="text-base font-bold text-white">Configura tu partida</h2>
-          <p class="text-xs text-zinc-400 mt-0.5">Cada jugador usa su propio celular. Llega a 10 cartas correctas sin imprimir nada.</p>
+          <p class="text-xs text-zinc-400 mt-0.5">Cada jugador usa su propio celular. Comparte tu código de 5 caracteres para jugar sin repetir canciones.</p>
         </div>
 
         <div class="pt-1 border-t border-white/5">
@@ -277,8 +308,8 @@
             <span class="text-xs font-semibold text-zinc-200">Sala sin canciones repetidas</span>
             <span class="text-[10px] font-bold text-emerald-400">Opcional · 0% choques</span>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div id="roomSeatsGrid" class="grid grid-cols-2 gap-2">
+            <div id="numPlayersWrap">
               <label for="numPlayersSelect" class="block text-[10px] text-zinc-400 mb-1">Núm. jugadores</label>
               <select id="numPlayersSelect"
                 class="w-full min-h-[38px] px-2 rounded-lg bg-zinc-950 border border-white/10 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400/60">
@@ -295,7 +326,6 @@
               <label for="seatSelect" class="block text-[10px] text-zinc-400 mb-1">Mi turno</label>
               <select id="seatSelect"
                 class="w-full min-h-[38px] px-2 rounded-lg bg-zinc-950 border border-white/10 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400/60">
-                <option value="0">Libre</option>
                 <option value="1">Turno 1</option>
                 <option value="2">Turno 2</option>
                 <option value="3">Turno 3</option>
@@ -303,11 +333,12 @@
               </select>
             </div>
           </div>
-          <p class="text-[10px] text-zinc-400 leading-snug">
+          <p id="roomSeatsHelpText" class="text-[10px] text-zinc-400 leading-snug">
             Elige cuántos jugadores son y qué <strong>turno</strong> te toca para repartir las <span data-base-songs></span> canciones sin repetir ninguna.
           </p>
         </div>
 
+        <div id="hostOnlySettings" class="space-y-4">
         <!-- Target cards -->
         <div class="space-y-1.5">
           <label class="block text-xs font-semibold text-zinc-200">Cartas para ganar</label>
@@ -322,18 +353,14 @@
           <p class="text-[10px] font-bold uppercase tracking-wider text-amber-400/90">Música y filtros</p>
         </div>
 
-        <!-- Region Filter -->
+        <!-- Region Filter (MÉXICO + MUNDIAL default; USA optional) -->
         <div class="space-y-1.5">
-          <label class="block text-xs font-semibold text-zinc-200">Categoría</label>
+          <label class="block text-xs font-semibold text-zinc-200">Regiones incluidas</label>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-region="ALL" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-amber-500 border-amber-400 text-zinc-950">Todas</button>
-            <button type="button" data-region="MÉXICO" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">MÉXICO</button>
-            <button type="button" data-region="MUNDIAL" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">MUNDIAL</button>
+            <button type="button" data-region="MÉXICO" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-amber-500 border-amber-400 text-zinc-950">MÉXICO</button>
+            <button type="button" data-region="MUNDIAL" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-amber-500 border-amber-400 text-zinc-950">MUNDIAL</button>
+            <button type="button" data-region="USA" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">USA</button>
           </div>
-          <label class="flex items-center justify-between gap-2.5 px-3 py-2 rounded-xl bg-zinc-900/75 border border-white/10 cursor-pointer select-none">
-            <span class="text-xs font-semibold text-zinc-200">Incluir canciones de <strong class="text-sky-300">USA</strong> <span class="text-zinc-400 font-normal">(<span data-usa-songs>+0</span>)</span></span>
-            <input id="includeUsaToggle" type="checkbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
-          </label>
         </div>
 
         <!-- Era Filter -->
@@ -345,10 +372,12 @@
           <div id="eraFiltersWrap" class="flex flex-wrap gap-1.5"></div>
         </div>
 
+        </div>
+
         <div id="incomingRoomBanner" class="hidden rounded-xl bg-emerald-500/12 border border-emerald-400/40 px-3 py-2 text-center">
           <p class="text-xs font-bold text-emerald-200 inline-flex items-center justify-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>Sala <span id="incomingRoomCodeText" class="font-mono text-white"></span> activa</span>
+            <span>Código de sala: <span id="incomingRoomCodeText" class="font-mono text-base tracking-[0.18em] text-white"></span></span>
           </p>
           <p id="incomingRoomSubtext" class="text-[10px] text-zinc-300 mt-0.5">Elige tu <strong class="text-white">número de turno</strong> y tu nombre, luego toca Comenzar.</p>
           <button id="leaveRoomBtn" type="button" class="hidden mt-1.5 text-[10px] font-semibold text-zinc-400 hover:text-white underline decoration-white/25">Salir de sala y editar filtros</button>
@@ -360,23 +389,12 @@
           <span>Comenzar mi partida</span>
         </button>
 
-        <!-- Sala compartida (sin servidor, 0% repeticiones entre celulares) -->
-        <div class="rounded-xl bg-zinc-950/60 border border-white/10 p-2.5 space-y-2">
-          <button id="shareRoomBtn" type="button"
-            class="w-full min-h-[40px] inline-flex items-center justify-center gap-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] border border-sky-400/35 text-sky-200 text-xs font-bold transition">
-            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
-            <span id="shareRoomBtnLabel">Crear y compartir sala</span>
-          </button>
-          <div class="flex gap-2">
-            <input id="joinRoomInput" type="text" maxlength="12" autocomplete="off" autocapitalize="characters"
-              placeholder="Unirse con código (ej. K7P2)"
-              class="flex-1 min-w-0 min-h-[38px] px-3 rounded-xl bg-zinc-900 border border-white/10 text-xs font-mono uppercase tracking-wider text-white placeholder:font-sans placeholder:normal-case placeholder:tracking-normal placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-emerald-400/50" />
-            <button id="joinRoomBtn" type="button"
-              class="min-h-[38px] px-3.5 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 active:scale-[0.98] border border-emerald-400/40 text-emerald-200 text-xs font-bold transition shrink-0">
-              Unirse
-            </button>
-          </div>
-        </div>
+        <!-- Compartir código de sala de 5 caracteres (lleva toda la configuración dentro) -->
+        <button id="shareRoomBtn" type="button"
+          class="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] border border-sky-400/35 text-sky-200 text-xs font-bold transition">
+          <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+          <span id="shareRoomBtnLabel">Crear y compartir sala</span>
+        </button>
       </div>
     </section>
 
@@ -629,7 +647,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311411</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311605</p>
     </footer>
 
   </main>
@@ -785,9 +803,9 @@
       let totalAttempts = 0;
       let totalMisses = 0;
       let targetCards = 10;
-      let selectedRegion = 'ALL';
-      let includeUsa = false;
-      const includeUsaToggle = document.getElementById('includeUsaToggle');
+      const ALL_REGIONS = ['MÉXICO', 'MUNDIAL', 'USA'];
+      let selectedRegions = new Set(['MÉXICO', 'MUNDIAL']);
+      let activeRoomSeed = null; // 5-bit random seed packed into 4-char room code
       let selectedEras = new Set(ALL_ERAS);
 
       let players = [];
@@ -932,7 +950,7 @@
       function getCustomSettingsSummary() {
         const notes = [];
         if (targetCards !== 10) notes.push('Meta: ' + targetCards + ' cartas');
-        if (selectedRegion !== 'ALL') notes.push('Solo ' + selectedRegion);
+        if (selectedRegions.size < ALL_REGIONS.length) notes.push(Array.from(selectedRegions).join(' + '));
         if (selectedEras.size !== ALL_ERAS.length) notes.push(selectedEras.size + '/' + ALL_ERAS.length + ' eras');
         return notes.length ? ('⚠️ Con cambios: ' + notes.join(' · ')) : '';
       }
@@ -1007,22 +1025,25 @@
         }, isHit ? 2250 : 2650);
       }
 
-            function triggerCheatAlarm(reason) {
-        playCheatSiren();
-        triggerScreenStrobe();
-        setTimeout(function () { speakCheatWarning(reason); }, 380);
-        if (navigator.vibrate) {
-          try { navigator.vibrate([220, 70, 220, 70, 220, 70, 350, 90, 220, 70, 220]); } catch (e) {}
-        }
-        if (cheatAlarmBanner && cheatAlarmReason) {
-          cheatAlarmReason.textContent = reason;
-          cheatAlarmBanner.classList.remove('hidden');
-          if (cheatAlarmTimeout) clearTimeout(cheatAlarmTimeout);
-          cheatAlarmTimeout = setTimeout(function () {
-            cheatAlarmBanner.classList.add('hidden');
-          }, 3600);
-        }
-        updateSettingsWarningBadges();
+      function triggerCheatAlarm() {
+        // Alerta de cambio de configuración desactivada por decisión del proyecto
+      }
+
+      function speakPlayerJoined(playerName) {
+        if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== 'function') return;
+        try {
+          const cleanName = String(playerName || 'Jugador').trim() || 'Jugador';
+          const utter = new SpeechSynthesisUtterance(cleanName + ' se ha unido a la sala');
+          utter.lang = 'es-MX';
+          utter.rate = 1.02;
+          utter.pitch = 1.0;
+          const voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          const esVoice = voices.find(function (v) { return /^es[-_]MX/i.test(v.lang); })
+            || voices.find(function (v) { return /^es/i.test(v.lang); });
+          if (esVoice) utter.voice = esVoice;
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
       }
 
             // --- Web Audio tones ---
@@ -1481,11 +1502,7 @@
       // --- Setup Rendering ---
       function getFilteredPool() {
         return ALL_CARDS.filter(function (c) {
-          const okRegion = selectedRegion === 'ALL'
-            ? (includeUsa ? true : c.region !== 'USA')
-            : (c.region === selectedRegion || (includeUsa && c.region === 'USA'));
-          const okEra = selectedEras.has(c.era);
-          return okRegion && okEra;
+          return selectedRegions.has(c.region) && selectedEras.has(c.era);
         });
       }
 
@@ -1691,8 +1708,7 @@
           const payload = {
             soloName: soloName,
             targetCards: targetCards,
-            selectedRegion: selectedRegion,
-            includeUsa: includeUsa,
+            selectedRegions: Array.from(selectedRegions),
             selectedEras: Array.from(selectedEras),
             numPlayers: numPlayersSelect ? parseInt(numPlayersSelect.value, 10) : 4,
             myTurn: seatSelect ? parseInt(seatSelect.value, 10) : 0,
@@ -1725,9 +1741,12 @@
           soloName = s.soloName || 'Jugador';
           if (soloPlayerNameInput) soloPlayerNameInput.value = soloName;
           targetCards = s.targetCards || 10;
-          selectedRegion = s.selectedRegion || 'ALL';
-          includeUsa = !!s.includeUsa;
-          if (includeUsaToggle) includeUsaToggle.checked = includeUsa;
+          if (Array.isArray(s.selectedRegions) && s.selectedRegions.length > 0) {
+            selectedRegions = new Set(s.selectedRegions.filter(function (r) { return ALL_REGIONS.indexOf(r) !== -1; }));
+          } else {
+            selectedRegions = new Set(['MÉXICO', 'MUNDIAL']);
+          }
+          if (selectedRegions.size === 0) selectedRegions = new Set(['MÉXICO', 'MUNDIAL']);
           if (Array.isArray(s.selectedEras) && s.selectedEras.length > 0) {
             selectedEras = new Set(s.selectedEras);
           }
@@ -1759,7 +1778,7 @@
             );
           });
           document.querySelectorAll('.region-btn').forEach(function (b) {
-            const on = b.dataset.region === selectedRegion;
+            const on = selectedRegions.has(b.dataset.region);
             b.className = 'region-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (
               on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300'
             );
@@ -1809,6 +1828,10 @@
       function startGame() {
         const rawPool = getFilteredPool();
         soloName = (soloPlayerNameInput && soloPlayerNameInput.value.trim()) || 'Jugador';
+        if (ALL_CARDS.length === 0) {
+          showToast('No se cargó cards.js. Asegúrate de subir cards.js en la misma carpeta.', 'error');
+          return;
+        }
         if (rawPool.length < 2) {
           showToast('No hay suficientes canciones para los filtros elegidos.', 'error');
           return;
@@ -1829,6 +1852,7 @@
         deckRemainingBadge.classList.remove('hidden');
         restartTopBtn.classList.remove('hidden');
 
+        speakPlayerJoined(soloName);
         beginTurn(false);
       }
 
@@ -2200,55 +2224,176 @@
         });
       });
 
+      function syncRegionButtons() {
+        document.querySelectorAll('.region-btn').forEach(function (b) {
+          const on = selectedRegions.has(b.dataset.region);
+          b.className = 'region-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (
+            on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300'
+          ) + (window.__roomConfigLocked ? ' opacity-60 cursor-not-allowed' : '');
+        });
+      }
       document.querySelectorAll('.region-btn').forEach(function (btn) {
         btn.addEventListener('click', function () {
-          const nextReg = btn.dataset.region;
-          if (nextReg !== selectedRegion) {
-            selectedRegion = nextReg;
-            triggerCheatAlarm('Cambió la categoría a: ' + (selectedRegion === 'ALL' ? 'Todas' : selectedRegion));
+          if (window.__roomConfigLocked) return;
+          const reg = btn.dataset.region;
+          if (selectedRegions.has(reg)) {
+            if (selectedRegions.size === 1) {
+              showToast('Deja al menos una región seleccionada.', 'info');
+              return;
+            }
+            selectedRegions.delete(reg);
+            if (!gameView.classList.contains('hidden')) triggerCheatAlarm('Quitó la región: ' + reg);
           } else {
-            selectedRegion = nextReg;
+            selectedRegions.add(reg);
+            if (!gameView.classList.contains('hidden')) triggerCheatAlarm('Agregó la región: ' + reg);
           }
-          document.querySelectorAll('.region-btn').forEach(function (b) {
-            const on = b.dataset.region === selectedRegion;
-            b.className = 'region-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (
-              on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300'
-            );
-          });
+          syncRegionButtons();
           updateFilteredCount();
         });
       });
 
-      // --- Shared Room Preconfiguration & Join-by-Code (zero-server, 0% overlap across phones) ---
-      function generateShortRoomCode() {
-        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      // --- 5-Char Self-Contained Room Code (20-bit Base32 payload + 5-bit weighted checksum) ---
+      const ROOM_B32 = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      const ROOM_TARGETS = [5, 7, 10];
+      const ROOM_CHECK_WEIGHTS = [1, 3, 7, 11];
+
+      function computeRoomCheckIndex(digits) {
+        let sum = 5;
+        for (let i = 0; i < 4; i++) sum += digits[i] * ROOM_CHECK_WEIGHTS[i];
+        return sum & 31;
+      }
+
+      function encodeRoomCode(opts) {
+        const regMask = (opts.regions.has('MÉXICO') ? 1 : 0) | (opts.regions.has('MUNDIAL') ? 2 : 0) | (opts.regions.has('USA') ? 4 : 0);
+        let eraMask = 0;
+        ALL_ERAS.forEach(function (era, i) { if (opts.eras.has(era)) eraMask |= (1 << i); });
+        const nVal = Math.max(0, Math.min(6, (opts.numPlayers || 4) - 2));
+        let tIdx = ROOM_TARGETS.indexOf(opts.target);
+        if (tIdx === -1) tIdx = 2;
+        const seedVal = (typeof opts.seed === 'number' ? opts.seed : secureRandomInt(32)) & 0x1F;
+        let bits = (regMask & 0x7)
+          | ((eraMask & 0x7F) << 3)
+          | ((nVal & 0x7) << 10)
+          | ((tIdx & 0x3) << 13)
+          | ((seedVal & 0x1F) << 15);
+        const digits = [];
         let code = '';
         for (let i = 0; i < 4; i++) {
-          code += chars[secureRandomInt(chars.length)];
+          const d = bits & 31;
+          digits.push(d);
+          code += ROOM_B32[d];
+          bits = bits >>> 5;
         }
+        code += ROOM_B32[computeRoomCheckIndex(digits)];
         return code;
       }
 
-      function normalizeRoomCode(raw) {
-        return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 12);
+      function decodeRoomCode(raw) {
+        const clean = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (clean.length !== 5) return null;
+        const digits = [];
+        for (let i = 0; i < 5; i++) {
+          const idx = ROOM_B32.indexOf(clean[i]);
+          if (idx === -1) return null;
+          digits.push(idx);
+        }
+        if (digits[4] !== computeRoomCheckIndex(digits)) return null;
+        let bits = 0;
+        for (let i = 3; i >= 0; i--) {
+          bits = (bits << 5) | digits[i];
+        }
+        const regMask = bits & 0x7;
+        const eraMask = (bits >>> 3) & 0x7F;
+        const nVal = (bits >>> 10) & 0x7;
+        const tIdx = (bits >>> 13) & 0x3;
+        const seed = (bits >>> 15) & 0x1F;
+        if (regMask === 0 || eraMask === 0 || nVal > 6 || tIdx >= ROOM_TARGETS.length) return null;
+        const regions = new Set();
+        if (regMask & 1) regions.add('MÉXICO');
+        if (regMask & 2) regions.add('MUNDIAL');
+        if (regMask & 4) regions.add('USA');
+        const eras = new Set();
+        ALL_ERAS.forEach(function (era, i) { if (eraMask & (1 << i)) eras.add(era); });
+        return { code: clean, regions: regions, eras: eras, numPlayers: nVal + 2, target: ROOM_TARGETS[tIdx], seed: seed };
+      }
+
+      const tabCreateRoomBtn = document.getElementById('tabCreateRoomBtn');
+      const tabJoinRoomBtn = document.getElementById('tabJoinRoomBtn');
+      const joinRoomPanel = document.getElementById('joinRoomPanel');
+      const hostIntroHeader = document.getElementById('hostIntroHeader');
+      const hostOnlySettings = document.getElementById('hostOnlySettings');
+      const shareRoomBtn = document.getElementById('shareRoomBtn');
+      const leaveRoomBtn = document.getElementById('leaveRoomBtn');
+      const joinRoomBtn = document.getElementById('joinRoomBtn');
+      const joinRoomInput = document.getElementById('joinRoomInput');
+
+      function setLobbyTab(mode) {
+        const isJoin = mode === 'join';
+        if (tabCreateRoomBtn) {
+          tabCreateRoomBtn.setAttribute('aria-selected', String(!isJoin));
+          tabCreateRoomBtn.className = 'min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg text-xs transition ' +
+            (!isJoin ? 'bg-zinc-800 border border-amber-400/50 text-amber-200 font-extrabold' : 'text-zinc-400 hover:text-white font-bold border border-transparent');
+        }
+        if (tabJoinRoomBtn) {
+          tabJoinRoomBtn.setAttribute('aria-selected', String(isJoin));
+          tabJoinRoomBtn.className = 'min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg text-xs transition ' +
+            (isJoin ? 'bg-zinc-800 border border-emerald-400/50 text-emerald-200 font-extrabold' : 'text-zinc-400 hover:text-white font-bold border border-transparent');
+        }
+        if (joinRoomPanel) joinRoomPanel.classList.toggle('hidden', !isJoin);
+        if (hostIntroHeader) hostIntroHeader.classList.toggle('hidden', isJoin);
+        if (hostOnlySettings) hostOnlySettings.classList.toggle('hidden', isJoin);
+        if (shareRoomBtn) shareRoomBtn.classList.toggle('hidden', isJoin);
+        const _rb = document.getElementById('incomingRoomBanner');
+        if (_rb) _rb.classList.toggle('hidden', isJoin && !window.__roomConfigLocked);
+        const _npWrap = document.getElementById('numPlayersWrap');
+        const _seatsGrid = document.getElementById('roomSeatsGrid');
+        const _help = document.getElementById('roomSeatsHelpText');
+        if (_npWrap) _npWrap.classList.toggle('hidden', isJoin);
+        if (_seatsGrid) {
+          _seatsGrid.classList.toggle('grid-cols-2', !isJoin);
+          _seatsGrid.classList.toggle('grid-cols-1', isJoin);
+        }
+        if (_help) {
+          _help.innerHTML = isJoin
+            ? 'El código ya define el número de jugadores — solo elige tu <strong>turno</strong>.'
+            : 'Elige cuántos jugadores son y qué <strong>turno</strong> te toca para repartir las canciones sin repetir ninguna.';
+        }
+      }
+
+      function ensureHostRoomSeed() {
+        if (activeRoomSeed !== null) return activeRoomSeed;
+        let lastSeed = -1;
+        try {
+          const raw = parseInt(localStorage.getItem('escucha_era_last_seed_v1') || '', 10);
+          if (!Number.isNaN(raw)) lastSeed = raw;
+        } catch (e) {}
+        let nextSeed = secureRandomInt(32);
+        if (nextSeed === lastSeed) nextSeed = (nextSeed + 1 + secureRandomInt(31)) % 32;
+        activeRoomSeed = nextSeed;
+        try { localStorage.setItem('escucha_era_last_seed_v1', String(nextSeed)); } catch (e) {}
+        return activeRoomSeed;
+      }
+
+      function refreshHostRoomCode() {
+        if (window.__roomConfigLocked) return;
+        ensureHostRoomSeed();
+        const np = numPlayersSelect ? parseInt(numPlayersSelect.value, 10) : 4;
+        activeRoomCode = encodeRoomCode({
+          regions: selectedRegions,
+          eras: selectedEras,
+          numPlayers: np,
+          target: targetCards,
+          seed: activeRoomSeed
+        });
+        updateRoomUi();
       }
 
       function updateRoomUi(subtextOverride) {
-        const badge = document.getElementById('activeRoomBadge');
         const label = document.getElementById('shareRoomBtnLabel');
         const banner = document.getElementById('incomingRoomBanner');
         const bannerCode = document.getElementById('incomingRoomCodeText');
         const bannerSub = document.getElementById('incomingRoomSubtext');
-        const joinInput = document.getElementById('joinRoomInput');
         const isCustom = activeRoomCode && activeRoomCode !== DEFAULT_ROOM_CODE;
-        if (badge) {
-          if (isCustom) {
-            badge.textContent = activeRoomCode;
-            badge.classList.remove('hidden');
-          } else {
-            badge.classList.add('hidden');
-          }
-        }
         if (label) {
           label.textContent = isCustom ? ('Compartir sala ' + activeRoomCode) : 'Crear y compartir sala';
         }
@@ -2256,113 +2401,109 @@
           if (isCustom) {
             bannerCode.textContent = activeRoomCode;
             if (bannerSub) {
-              bannerSub.innerHTML = subtextOverride || 'Sincronizado sin servidor · Elige tu <strong class="text-white">número de turno</strong> y tu nombre.';
+              bannerSub.innerHTML = subtextOverride || (
+                Array.from(selectedRegions).join(', ') + ' · ' + targetCards + ' cartas · ' +
+                (numPlayersSelect ? numPlayersSelect.value : '4') + ' jug.'
+              );
             }
             banner.classList.remove('hidden');
           } else {
             banner.classList.add('hidden');
           }
         }
-        if (joinInput && isCustom && !joinInput.value) {
-          joinInput.value = activeRoomCode;
+      }
+
+      function setRoomLocked(locked) {
+        window.__roomConfigLocked = !!locked;
+        if (numPlayersSelect) {
+          numPlayersSelect.disabled = !!locked;
+          numPlayersSelect.classList.toggle('opacity-60', !!locked);
         }
+        document.querySelectorAll('.target-btn').forEach(function (btn) {
+          btn.disabled = !!locked;
+          btn.classList.toggle('opacity-60', !!locked);
+          btn.classList.toggle('cursor-not-allowed', !!locked);
+        });
+        syncRegionButtons();
+        const eraWrap = document.getElementById('eraFiltersWrap');
+        if (eraWrap) {
+          eraWrap.querySelectorAll('button').forEach(function (btn) {
+            btn.disabled = !!locked;
+            btn.classList.toggle('cursor-not-allowed', !!locked);
+          });
+          eraWrap.classList.toggle('opacity-65', !!locked);
+        }
+        if (leaveRoomBtn) leaveRoomBtn.classList.toggle('hidden', !locked);
       }
 
       function buildRoomShareUrl() {
-        if (!activeRoomCode || activeRoomCode === DEFAULT_ROOM_CODE) {
-          activeRoomCode = generateShortRoomCode();
-        }
+        ensureHostRoomSeed();
+        const np = numPlayersSelect ? parseInt(numPlayersSelect.value, 10) : 4;
+        activeRoomCode = encodeRoomCode({
+          regions: selectedRegions,
+          eras: selectedEras,
+          numPlayers: np,
+          target: targetCards,
+          seed: activeRoomSeed
+        });
         const base = window.location.origin && window.location.origin !== 'null'
           ? (window.location.origin + window.location.pathname)
           : 'https://antonsimal.github.io/Escucha-Era/digital.html';
-        const params = new URLSearchParams();
-        params.set('sala', activeRoomCode);
-        const np = numPlayersSelect ? parseInt(numPlayersSelect.value, 10) : 4;
-        params.set('n', String(np));
-        params.set('meta', String(targetCards));
-        params.set('cat', selectedRegion);
-        params.set('usa', includeUsa ? '1' : '0');
-        params.set('eras', Array.from(selectedEras).join(','));
-        return base + '?' + params.toString();
+        return base + '?sala=' + activeRoomCode;
+      }
+
+      function applyDecodedRoom(decoded) {
+        activeRoomCode = decoded.code;
+        activeRoomSeed = decoded.seed;
+        selectedRegions = decoded.regions;
+        selectedEras = decoded.eras;
+        targetCards = decoded.target;
+        if (numPlayersSelect) {
+          numPlayersSelect.value = String(decoded.numPlayers);
+          if (typeof syncTurnDropdown === 'function') syncTurnDropdown();
+        }
+        document.querySelectorAll('.target-btn').forEach(function (b) {
+          const on = parseInt(b.dataset.target, 10) === targetCards;
+          b.className = 'target-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300');
+        });
+        syncRegionButtons();
+        if (typeof renderEraFilters === 'function') renderEraFilters();
+        setRoomLocked(true);
+        setLobbyTab('join');
+        if (joinRoomInput) joinRoomInput.value = decoded.code;
+        updateFilteredCount();
+        updateRoomUi('🔒 ' + decoded.numPlayers + ' jug. · ' + decoded.target + ' cartas · ' + Array.from(decoded.regions).join(', ') + ' · Solo elige tu <strong class="text-white">turno</strong>.');
       }
 
       function joinRoomByCode(rawCode) {
-        const clean = normalizeRoomCode(rawCode);
-        if (!clean || clean.length < 2) {
-          showToast('Escribe un código válido de sala (ej. K7P2).', 'info');
+        const decoded = decodeRoomCode(rawCode);
+        if (!decoded) {
+          showToast('Código incorrecto. Revísalo con tu anfitrión (5 caracteres).', 'info');
           return;
         }
-        activeRoomCode = clean;
-        updateFilteredCount();
-        updateRoomUi('Conectado a la sala · Asegúrate de usar los mismos filtros y elegir tu <strong class="text-white">número de turno</strong>.');
+        applyDecodedRoom(decoded);
         if (navigator.vibrate) { try { navigator.vibrate([40, 30, 60]); } catch (e) {} }
-        showToast('Conectado a la sala ' + clean + '.', 'success');
+        showToast('Conectado a la sala ' + decoded.code + '.', 'success');
       }
 
       function applyIncomingRoomParams() {
         try {
           const qs = new URLSearchParams(window.location.search);
-          const sala = normalizeRoomCode(qs.get('sala'));
+          const sala = (qs.get('sala') || '').trim();
           if (!sala) return;
-          activeRoomCode = sala;
-          const nParam = parseInt(qs.get('n') || '', 10);
-          if (numPlayersSelect && nParam >= 1 && nParam <= 10) {
-            numPlayersSelect.value = String(nParam);
-            if (typeof syncTurnDropdown === 'function') syncTurnDropdown();
-          }
-          const metaParam = parseInt(qs.get('meta') || '', 10);
-          if (metaParam >= 3 && metaParam <= 30) {
-            targetCards = metaParam;
-            document.querySelectorAll('.target-btn').forEach(function (b) {
-              const on = parseInt(b.dataset.target, 10) === targetCards;
-              b.className = 'target-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300');
-            });
-          }
-          const catParam = (qs.get('cat') || '').trim().toUpperCase();
-          if (catParam === 'ALL' || catParam === 'MÉXICO' || catParam === 'MUNDIAL') {
-            selectedRegion = catParam;
-            document.querySelectorAll('.region-btn').forEach(function (b) {
-              const on = b.dataset.region === selectedRegion;
-              b.className = 'region-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300');
-            });
-          }
-          if (qs.has('usa')) {
-            includeUsa = qs.get('usa') === '1';
-            if (includeUsaToggle) includeUsaToggle.checked = includeUsa;
-          }
-          const erasParam = (qs.get('eras') || '').trim();
-          if (erasParam) {
-            const valid = erasParam.split(',').map(function (e) { return e.trim(); }).filter(function (e) { return ALL_ERAS.indexOf(e) !== -1; });
-            if (valid.length > 0) {
-              selectedEras = new Set(valid);
-              if (typeof renderEraFilters === 'function') renderEraFilters();
-            }
-          }
-          setRoomLocked(true);
-          updateFilteredCount();
-          updateRoomUi('🔒 Configuración bloqueada por sala · Solo elige tu <strong class="text-white">número de turno</strong> y tu nombre.');
+          const decoded = decodeRoomCode(sala);
+          if (decoded) applyDecodedRoom(decoded);
         } catch (e) {}
       }
 
-      if (includeUsaToggle && !includeUsaToggle.dataset.bound) {
-        includeUsaToggle.dataset.bound = '1';
-        includeUsaToggle.addEventListener('change', function () {
-          includeUsa = !!includeUsaToggle.checked;
-          updateFilteredCount();
-          saveActiveGameState();
-        });
-      }
+      if (tabCreateRoomBtn) tabCreateRoomBtn.addEventListener('click', function () { setLobbyTab('create'); });
+      if (tabJoinRoomBtn) tabJoinRoomBtn.addEventListener('click', function () { setLobbyTab('join'); });
 
-      const shareRoomBtn = document.getElementById('shareRoomBtn');
-      const leaveRoomBtn = document.getElementById('leaveRoomBtn');
-      const joinRoomBtn = document.getElementById('joinRoomBtn');
-      const joinRoomInput = document.getElementById('joinRoomInput');
       if (shareRoomBtn) {
         shareRoomBtn.addEventListener('click', async function () {
           const url = buildRoomShareUrl();
-          if (joinRoomInput) joinRoomInput.value = activeRoomCode;
-          updateRoomUi('Comparte este código o enlace con tu mesa · <strong class="text-white">0 % repeticiones</strong>.');
-          const msg = '🎧 Únete a mi sala ' + activeRoomCode + ' de Escucha Era (ya viene configurada, solo elige tu número de turno):';
+          updateRoomUi('Comparte el código <strong class="text-white font-mono">' + activeRoomCode + '</strong> o este enlace · <strong class="text-white">0 % repeticiones</strong>.');
+          const msg = '🎧 Únete a mi sala ' + activeRoomCode + ' de Escucha Era (ya viene configurada, solo elige tu turno):';
           if (navigator.share) {
             try {
               await navigator.share({ title: 'Escucha Era — Sala ' + activeRoomCode, text: msg, url: url });
@@ -2375,43 +2516,18 @@
             await navigator.clipboard.writeText(url);
             showToast('Enlace de sala ' + activeRoomCode + ' copiado.', 'success');
           } catch (e) {
-            showToast('Sala ' + activeRoomCode + ' lista para compartir.', 'info');
+            showToast('Código de sala: ' + activeRoomCode, 'info');
           }
         });
       }
-      function setRoomLocked(locked) {
-        window.__roomConfigLocked = !!locked;
-        if (numPlayersSelect) {
-          numPlayersSelect.disabled = !!locked;
-          numPlayersSelect.classList.toggle('opacity-60', !!locked);
-        }
-        document.querySelectorAll('.target-btn, .region-btn').forEach(function (btn) {
-          btn.disabled = !!locked;
-          btn.classList.toggle('opacity-60', !!locked);
-          btn.classList.toggle('cursor-not-allowed', !!locked);
-        });
-        if (includeUsaToggle) {
-          includeUsaToggle.disabled = !!locked;
-          const wrap = includeUsaToggle.closest('label');
-          if (wrap) wrap.classList.toggle('opacity-60', !!locked);
-        }
-        const eraWrap = document.getElementById('eraFiltersWrap');
-        if (eraWrap) {
-          eraWrap.querySelectorAll('button').forEach(function (btn) {
-            btn.disabled = !!locked;
-            btn.classList.toggle('cursor-not-allowed', !!locked);
-          });
-          eraWrap.classList.toggle('opacity-65', !!locked);
-        }
-        if (leaveRoomBtn) leaveRoomBtn.classList.toggle('hidden', !locked);
-      }
-
       if (leaveRoomBtn) {
         leaveRoomBtn.addEventListener('click', function () {
           activeRoomCode = DEFAULT_ROOM_CODE;
+          activeRoomSeed = null;
           setRoomLocked(false);
           if (joinRoomInput) joinRoomInput.value = '';
-          updateRoomUi();
+          setLobbyTab('create');
+          refreshHostRoomCode();
           updateFilteredCount();
           try {
             if (window.history && window.history.replaceState) {
@@ -2432,10 +2548,30 @@
           }
         });
       }
-      applyIncomingRoomParams();
-      updateRoomUi();
 
-      startGameBtn.addEventListener('click', startGame);
+      if (numPlayersSelect) {
+        numPlayersSelect.addEventListener('change', function () {
+          if (!window.__roomConfigLocked) refreshHostRoomCode();
+        });
+      }
+      document.querySelectorAll('.target-btn, .region-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (!window.__roomConfigLocked) setTimeout(refreshHostRoomCode, 0);
+        });
+      });
+      const _eraWrapHook = document.getElementById('eraFiltersWrap');
+      if (_eraWrapHook) {
+        _eraWrapHook.addEventListener('click', function () {
+          if (!window.__roomConfigLocked) setTimeout(refreshHostRoomCode, 0);
+        });
+      }
+
+      syncRegionButtons();
+      setLobbyTab('create');
+      applyIncomingRoomParams();
+      if (!window.__roomConfigLocked) refreshHostRoomCode();
+
+            startGameBtn.addEventListener('click', startGame);
 
       forcePlayBtn.addEventListener('click', function () {
         if (!activeCard || turnResolved) return;
@@ -2460,15 +2596,15 @@
       function syncTurnDropdown() {
         if (!numPlayersSelect || !seatSelect) return;
         const np = parseInt(numPlayersSelect.value, 10) || 4;
-        const prev = parseInt(seatSelect.value, 10) || 0;
-        seatSelect.innerHTML = '<option value="0">Libre</option>';
+        const prev = parseInt(seatSelect.value, 10) || 1;
+        seatSelect.innerHTML = '';
         for (let i = 1; i <= np; i++) {
           const opt = document.createElement('option');
           opt.value = String(i);
           opt.textContent = 'Turno ' + i;
           seatSelect.appendChild(opt);
         }
-        seatSelect.value = (prev >= 1 && prev <= np) ? String(prev) : '0';
+        seatSelect.value = (prev >= 1 && prev <= np) ? String(prev) : '1';
         updateFilteredCount();
       }
       if (numPlayersSelect) numPlayersSelect.addEventListener('change', syncTurnDropdown);
