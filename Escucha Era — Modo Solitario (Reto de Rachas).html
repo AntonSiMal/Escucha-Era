@@ -1,0 +1,2359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Escucha Era Solitario" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>Escucha Era — Modo Solitario (Reto de Rachas)</title>
+  <meta name="description" content="Reto solitario de Escucha Era con 498 canciones (1960–2026): 3 discos de vinilo, rachas con disco extra, títulos desbloqueables hasta los 150 aciertos y récord local." />
+  <meta name="keywords" content="Escucha Era solitario, juego musical solitario, adivina el año de la canción, reto musical, música mexicana y mundial, PWA" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://antonsimal.github.io/Escucha-Era/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_MX" />
+  <meta property="og:site_name" content="Escucha Era" />
+  <meta property="og:title" content="Escucha Era Solitario — ¿Hasta qué título llegas?" />
+  <meta property="og:description" content="3 discos de vinilo, rachas que recuperan discos y 13 títulos desbloqueables (de 3 a 150 aciertos) con 498 canciones de México y el mundo." />
+  <meta property="og:url" content="https://antonsimal.github.io/Escucha-Era/" />
+  <meta property="og:image" content="https://antonsimal.github.io/Escucha-Era/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Escucha Era Solitario — Reto Musical" />
+  <meta name="twitter:description" content="Supera tu récord con 498 canciones (1960–2026), 3 discos de vinilo y 13 títulos desbloqueables." />
+  <meta name="twitter:image" content="https://antonsimal.github.io/Escucha-Era/icon-512.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Escucha Era — Modo Solitario",
+    "url": "https://antonsimal.github.io/Escucha-Era/",
+    "description": "Versión solitario de supervivencia del juego musical Escucha Era con 498 canciones (1960–2026), 3 discos de vinilo, racha con disco extra y títulos a los 3, 7, 12, 20, 30, 42, 60, 70, 85, 100, 112, 130 y 150 aciertos.",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Android, iOS, Web",
+    "inLanguage": "es-MX",
+    "isAccessibleForFree": true,
+    "image": "https://antonsimal.github.io/Escucha-Era/icon-512.png"
+  }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="preconnect" href="https://www.youtube.com" />
+  <link rel="preconnect" href="https://i.ytimg.com" />
+  <link rel="preconnect" href="https://s.ytimg.com" />
+  <link rel="preconnect" href="https://www.youtube-nocookie.com" />
+  <link rel="dns-prefetch" href="https://www.googlevideo.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="preload" as="script" href="https://www.youtube.com/iframe_api" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root { color-scheme: dark; }
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #09090b;
+      color: #f4f4f5;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, a, label, select, input { touch-action: manipulation; }
+    button:not(:disabled), a[href] {
+      transition: transform 120ms ease, background-color 150ms ease, border-color 150ms ease, opacity 150ms ease;
+    }
+    button:not(:disabled):active, a[href]:active { transform: scale(0.98); }
+    .safe-top { padding-top: env(safe-area-inset-top, 0px); }
+    .safe-bottom { padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 1.5rem)); }
+    .glass-panel {
+      background: rgba(24, 24, 27, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .vinyl-spin { animation: spinSlow 6s linear infinite; }
+    .vinyl-paused { animation-play-state: paused; }
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.25); }
+      50% { transform: scaleY(1); }
+    }
+    .eq-bar { transform-origin: bottom; animation: eqBounce 0.85s ease-in-out infinite; }
+    .eq-paused .eq-bar { animation-play-state: paused; transform: scaleY(0.2); }
+    @keyframes vinylGlowPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.25), 0 0 18px 2px rgba(251, 191, 36, 0.3); }
+      50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0), 0 0 28px 6px rgba(251, 191, 36, 0.52); }
+    }
+    @keyframes vinylLoadRing {
+      0%, 100% { border-color: rgba(251, 191, 36, 0.25); box-shadow: 0 0 10px 0 rgba(251, 191, 36, 0.12); }
+      50% { border-color: rgba(251, 191, 36, 0.9); box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.38); }
+    }
+    .vinyl-live-glow { animation: spinSlow 6s linear infinite, vinylGlowPulse 2.2s ease-in-out infinite; }
+    .vinyl-loading-ring { animation: vinylLoadRing 1.2s ease-in-out infinite; }
+    .yt-stage {
+      position: relative;
+      width: 100%;
+      height: 215px;
+      overflow: hidden;
+      border-radius: 1rem;
+      background: #000;
+    }
+    .yt-stage iframe, .yt-stage > div {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+    @keyframes cardEnterGold {
+      0% { opacity: 0.2; clip-path: inset(0 100% 0 0 round 0.75rem); box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+      70% { opacity: 1; clip-path: inset(0 0% 0 0 round 0.75rem); box-shadow: 0 0 18px 2px rgba(251, 191, 36, 0.48); }
+      100% { opacity: 1; clip-path: inset(0 0% 0 0 round 0.75rem); box-shadow: 0 0 10px 1px rgba(251, 191, 36, 0.22); }
+    }
+    @keyframes cardGoldSheen {
+      0% { transform: translateX(-110%); opacity: 0.9; }
+      100% { transform: translateX(120%); opacity: 0; }
+    }
+    .card-enter-gold {
+      position: relative;
+      overflow: hidden;
+      animation: cardEnterGold 0.95s cubic-bezier(0.25, 0.85, 0.35, 1) both;
+    }
+    .card-enter-gold::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, transparent 0%, rgba(251, 191, 36, 0.38) 50%, rgba(254, 240, 138, 0.55) 65%, transparent 100%);
+      animation: cardGoldSheen 1.15s cubic-bezier(0.25, 0.85, 0.35, 1) both;
+    }
+    @keyframes shakeScreen {
+      0%, 100% { transform: translateX(0); }
+      15%, 55% { transform: translateX(-7px); }
+      35%, 75% { transform: translateX(7px); }
+    }
+    .shake-active { animation: shakeScreen 0.42s ease-in-out; }
+    @keyframes milestonePop {
+      0% { opacity: 0; transform: translate(-50%, -18px) scale(0.82); }
+      18% { opacity: 1; transform: translate(-50%, 0) scale(1.04); }
+      82% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -10px) scale(0.95); }
+    }
+    .milestone-pop { animation: milestonePop 3.4s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    @keyframes discPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.28); filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.95)); }
+      100% { transform: scale(1); }
+    }
+    .disc-pop { animation: discPop 0.55s ease-out; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-white/10 bg-zinc-950/92 backdrop-blur-md safe-top">
+    <div class="max-w-xl mx-auto px-3.5 h-[56px] flex items-center justify-between gap-2">
+      <a href="./index.html" title="Ir al inicio" aria-label="Ir al inicio" class="flex items-center gap-2.5 min-w-0 hover:opacity-90">
+        <div class="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center shrink-0">
+          <i data-lucide="disc-3" class="w-5 h-5 text-amber-400"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold tracking-tight text-white truncate">Escucha Era</h1>
+          <p class="text-[10px] font-semibold text-amber-400 leading-none truncate">Modo Solitario · Reto de Rachas</p>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="restartTopBtn" type="button" title="Reiniciar reto" aria-label="Reiniciar reto"
+          class="hidden w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 inline-flex items-center justify-center">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+        <button id="rulesBtn" type="button" title="Reglas rápidas" aria-label="Reglas rápidas"
+          class="w-9 h-9 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-amber-400/35 text-amber-300 inline-flex items-center justify-center">
+          <i data-lucide="help-circle" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Discreet Offline Banner -->
+  <div id="offlineBanner" class="hidden sticky top-[56px] z-20 px-3 py-1.5 bg-amber-950/95 border-b border-amber-400/35 text-amber-200 text-[11px] font-semibold text-center flex items-center justify-center gap-1.5" role="status" aria-live="polite">
+    <i data-lucide="wifi-off" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+    <span>Sin conexión a internet — las canciones requieren señal.</span>
+  </div>
+  <!-- Floating Sticky Solo HUD (always visible: discs + current level/title) -->
+  <div id="floatingHudBar" class="hidden sticky top-[56px] z-20 px-3 py-1.5 bg-zinc-950/94 backdrop-blur-md border-b border-amber-400/25 shadow-lg shadow-black/50">
+    <div class="max-w-xl mx-auto flex items-center justify-between gap-2">
+      <div id="floatingDiscs" class="flex items-center gap-1 text-xs font-extrabold text-amber-300 tabular-nums"></div>
+      <div class="min-w-0 flex items-center gap-2">
+        <span id="floatingRankText" class="text-[11px] font-bold text-white truncate max-w-[165px]">🎵 Principiante</span>
+        <span id="floatingStreakText" class="px-2 py-0.5 rounded-full bg-zinc-900 border border-white/10 text-[10px] font-extrabold text-amber-300 tabular-nums">🔥0</span>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Milestone Unlocked Floating Banner -->
+  <div id="milestoneBanner" class="hidden fixed top-16 left-1/2 z-50 w-[calc(100%-1.5rem)] max-w-md rounded-2xl border-2 border-amber-300 bg-zinc-950/95 px-5 py-4 text-center shadow-2xl shadow-amber-900/40 pointer-events-none">
+    <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">¡Nuevo título desbloqueado!</p>
+    <p id="milestoneTitleText" class="text-xl font-black text-white mt-0.5"></p>
+    <p id="milestoneSubText" class="text-xs font-semibold text-amber-200 mt-0.5"></p>
+  </div>
+
+  <!-- Verdict Toast -->
+  <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm pointer-events-none flex flex-col gap-2" aria-live="polite"></div>
+
+  <main class="flex-1 max-w-xl w-full mx-auto px-3 sm:px-4 pt-4 safe-bottom flex flex-col gap-4">
+
+    <!-- SETUP VIEW -->
+    <section id="setupView" class="flex flex-col gap-4">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- Digital Mode Switch: Multiplayer vs Solitario -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-950/90 border border-white/10" role="navigation" aria-label="Modo digital">
+          <a href="./digital.html" class="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg text-zinc-300 hover:text-white hover:bg-zinc-900 text-xs font-bold">
+            <i data-lucide="users" class="w-3.5 h-3.5 text-amber-400"></i>
+            <span>Multiplayer</span>
+          </a>
+          <span class="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-amber-500 text-zinc-950 text-xs font-extrabold">
+            <i data-lucide="disc-3" class="w-3.5 h-3.5"></i>
+            <span>Solitario</span>
+          </span>
+        </div>
+
+        <div id="challengeBanner" class="hidden rounded-2xl bg-amber-500/15 border border-amber-400/50 px-3.5 py-2.5 text-center">
+          <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">🔥 Reto recibido</p>
+          <p id="challengeBannerText" class="text-xs font-bold text-white mt-0.5"></p>
+        </div>
+
+        <div>
+          <h2 class="text-base font-bold text-white">Reto Solitario · Supervivencia</h2>
+          <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">
+            Arrancas con <strong class="text-amber-300">3 discos de vinilo</strong>. Cada fallo apaga uno. Conforme subes de nivel, desbloqueas <strong class="text-emerald-400">más tope de discos y rachas más cortas</strong> para recuperarlos.
+          </p>
+        </div>
+
+        <div class="space-y-1">
+          <label for="soloNameInput" class="block text-xs font-semibold text-zinc-200">Tu nombre <span class="text-zinc-400 font-normal">(sale en tu imagen)</span></label>
+          <input id="soloNameInput" type="text" maxlength="22" placeholder="Ej. Ana"
+            class="w-full min-h-[42px] px-3.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400/60" />
+        </div>
+
+        <button id="startSoloBtn" type="button"
+          class="w-full min-h-[52px] inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-extrabold shadow-lg shadow-amber-900/30">
+          <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+          <span>Empezar reto solitario</span>
+        </button>
+
+        <!-- Personal Record Summary -->
+        <div id="recordSummaryCard" class="rounded-2xl bg-zinc-900/80 border border-amber-400/25 p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Tu récord en este celular</span>
+            <span id="bestTitleBadge" class="text-[11px] font-bold text-zinc-300 truncate">Sin título aún</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center">
+            <div class="rounded-xl bg-zinc-950/80 border border-white/5 py-2 px-1">
+              <p id="bestHitsStat" class="text-lg font-black text-white tabular-nums">0</p>
+              <p class="text-[10px] text-zinc-400">Máx. aciertos</p>
+            </div>
+            <div class="rounded-xl bg-zinc-950/80 border border-white/5 py-2 px-1">
+              <p id="bestStreakStat" class="text-lg font-black text-amber-400 tabular-nums">0</p>
+              <p class="text-[10px] text-zinc-400">Mejor racha</p>
+            </div>
+            <div class="rounded-xl bg-zinc-950/80 border border-white/5 py-2 px-1">
+              <p id="bestScoreStat" class="text-lg font-black text-emerald-400 tabular-nums">0</p>
+              <p class="text-[10px] text-zinc-400">Mejor puntaje</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Last Run Summary + Share Screenshot -->
+        <div id="lastRunCard" class="hidden rounded-2xl bg-zinc-900/75 border border-white/10 p-3 flex items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Tu última partida</p>
+            <p id="lastRunTitleText" class="text-xs font-extrabold text-white truncate">🎵 Principiante</p>
+            <p id="lastRunStatsText" class="text-[11px] text-amber-300 font-semibold tabular-nums">0 aciertos · Racha máx: 0</p>
+          </div>
+          <button id="shareLastRunBtn" type="button"
+            class="shrink-0 min-h-[38px] inline-flex items-center gap-1.5 px-3 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[11px] font-bold">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>
+            <span>Compartir</span>
+          </button>
+        </div>
+
+        <div class="rounded-xl bg-zinc-900/60 border border-white/5 px-3 py-2 text-[11px] text-zinc-300 text-center">
+          Mazo completo activo: <strong class="text-amber-300">498 canciones</strong> (MÉXICO y MUNDIAL · 1960–2026)
+        </div>
+
+        <!-- Certified Disc Plaque Showcase -->
+        <div class="rounded-xl bg-zinc-900/60 border border-white/5 p-3 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Colección de 10 discos</p>
+            <button id="shareCollectionBtn" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 text-[10px] font-bold">
+              <i data-lucide="share-2" class="w-3 h-3"></i>
+              <span>Compartir colección</span>
+            </button>
+          </div>
+          <div id="plaqueShowcase" class="grid grid-cols-2 gap-1.5 text-left"></div>
+        </div>
+
+        <!-- Title Ladder Preview -->
+        <div class="rounded-xl bg-zinc-900/60 border border-white/5 p-3">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Títulos desbloqueables</p>
+          <div id="titleLadderPreview" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- GAME VIEW -->
+    <section id="gameView" class="hidden flex flex-col gap-3.5">
+
+      <!-- HUD: Vinyl Discs + Streak + Score + Next Title -->
+      <div class="glass-panel rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5" aria-label="Discos restantes">
+            <div id="discsContainer" class="flex items-center gap-1"></div>
+          </div>
+          <div class="flex items-center gap-2 text-right">
+            <span id="streakPill" class="px-2.5 py-1 rounded-full bg-zinc-900 border border-white/10 text-[11px] font-extrabold text-amber-300 tabular-nums">🔥 Racha: 0</span>
+            <span id="scorePill" class="px-2.5 py-1 rounded-full bg-zinc-900 border border-white/10 text-[11px] font-extrabold text-emerald-400 tabular-nums">0 pts</span>
+          </div>
+        </div>
+
+        <!-- Progress toward next title + extra disc -->
+        <div class="space-y-1">
+          <div class="flex items-center justify-between text-[11px]">
+            <span id="currentRankText" class="font-bold text-white truncate">🎵 Principiante</span>
+            <span id="nextGoalText" class="font-semibold text-amber-300 tabular-nums whitespace-nowrap">Meta: 5 aciertos</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+            <div id="milestoneProgressFill" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-500" style="width:0%"></div>
+          </div>
+          <p id="extraDiscHint" class="text-[10px] text-zinc-400">3 aciertos seguidos = +1 disco extra</p>
+        </div>
+      </div>
+
+      <!-- Vinyl Mystery Player -->
+      <div class="glass-panel rounded-2xl p-3.5 space-y-3">
+        <div class="yt-stage border border-white/10">
+          <div id="ytPlayerMount"></div>
+          <div id="mysteryOverlay" class="z-10 flex flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-zinc-900 via-zinc-950 to-black">
+            <div id="vinylDisc" class="vinyl-spin vinyl-paused w-20 h-20 rounded-full bg-zinc-900 border-2 border-amber-400/70 flex items-center justify-center shadow-lg shadow-amber-900/20 mb-2.5">
+              <div class="w-8 h-8 rounded-full bg-amber-500 flex items-center justify-center">
+                <i data-lucide="music" class="w-4 h-4 text-zinc-950"></i>
+              </div>
+            </div>
+            <p id="mysteryStatusTitle" class="text-sm font-bold text-white" aria-live="polite">Escucha la canción…</p>
+            <div id="mysteryEqualizer" class="eq-paused mt-2 flex items-end gap-1 h-4">
+              <span class="eq-bar w-1 h-4 rounded-full bg-amber-400" style="animation-delay:0ms;"></span>
+              <span class="eq-bar w-1 h-4 rounded-full bg-amber-300" style="animation-delay:160ms;"></span>
+              <span class="eq-bar w-1 h-4 rounded-full bg-amber-500" style="animation-delay:320ms;"></span>
+              <span class="eq-bar w-1 h-4 rounded-full bg-amber-300" style="animation-delay:100ms;"></span>
+            </div>
+            <button id="forcePlayBtn" type="button"
+              class="mt-3 min-h-[36px] inline-flex items-center gap-1.5 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold">
+              <i data-lucide="play" class="w-3.5 h-3.5 fill-current"></i>
+              <span>Reproducir sonido</span>
+            </button>
+          </div>
+          <div id="revealedShield" class="hidden z-10 bg-transparent" aria-hidden="true"></div>
+        </div>
+
+        <!-- Result Reveal Box -->
+        <div id="revealBox" class="hidden rounded-2xl p-4 border space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="revealVerdictBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold"></span>
+            <span id="revealRegionBadge" class="px-2 py-0.5 rounded-full bg-black/30 text-[10px] font-bold text-white/90"></span>
+          </div>
+          <div class="flex items-baseline gap-3">
+            <span id="revealYearText" class="text-4xl font-black text-white tabular-nums tracking-tight">1990</span>
+            <div class="min-w-0 flex-1">
+              <p id="revealSongTitle" class="text-sm font-bold text-white truncate">Canción</p>
+              <p id="revealAuthorText" class="text-xs text-amber-200 truncate">Autor</p>
+            </div>
+          </div>
+          <p id="revealPointsNote" class="text-[11px] font-bold text-white/90"></p>
+          <p id="autoNextStatus" class="w-full rounded-xl bg-black/35 border border-white/15 px-3 py-2 text-center text-xs font-bold text-amber-200 tabular-nums">
+            Siguiente canción automática…
+          </p>
+        </div>
+
+        <!-- Quick control -->
+        <div id="turnQuickControls" class="grid grid-cols-1 gap-2">
+          <button id="skip10Btn" type="button"
+            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-100 text-xs font-semibold">
+            <i data-lucide="fast-forward" class="w-4 h-4 text-amber-400"></i>
+            <span>Adelantar +10 s</span>
+          </button>
+        </div>
+
+        <p id="turnHintText" class="text-xs text-zinc-400 text-center">
+          ¿En qué posición de tu línea de tiempo va esta canción?
+        </p>
+      </div>
+
+      <!-- Timeline -->
+      <div class="glass-panel rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Tu línea de tiempo</h3>
+          <span id="hitsCountBadge" class="text-xs font-extrabold text-amber-300 tabular-nums">0 aciertos</span>
+        </div>
+        <div id="timelineContainer" class="flex flex-col gap-2"></div>
+      </div>
+    </section>
+
+    <!-- GAME OVER / RESULTS VIEW -->
+    <section id="gameOverView" class="hidden flex flex-col gap-4">
+      <div class="glass-panel rounded-2xl p-4 sm:p-5 text-center space-y-3 border-amber-400/35">
+        <p id="endBestEraText" class="hidden text-xs font-bold text-amber-300 bg-zinc-900/80 border border-amber-400/25 rounded-xl px-3 py-1.5"></p>
+
+        <!-- Share Results + Plaque PNG (at very top so it frames in 0ms with zero scroll!) -->
+        <div class="space-y-2">
+          <p class="text-[11px] font-bold text-zinc-300">Tu tarjeta de resultado lista para compartir</p>
+          <div class="w-full max-w-[240px] aspect-[4/5] mx-auto rounded-2xl border border-amber-400/35 bg-zinc-950/90 overflow-hidden shadow-xl shadow-black/60 flex items-center justify-center">
+            <img id="endSharePreviewImg" alt="Vista previa del resultado para compartir" class="hidden w-full h-full object-cover" />
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <button id="shareWhatsAppBtn" type="button"
+              class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-2 rounded-xl bg-emerald-600/25 hover:bg-emerald-600/40 border border-emerald-400/40 text-emerald-200 text-xs font-bold">
+              <span>WhatsApp</span>
+            </button>
+            <button id="shareFacebookBtn" type="button"
+              class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-2 rounded-xl bg-blue-600/25 hover:bg-blue-600/40 border border-blue-400/40 text-blue-200 text-xs font-bold">
+              <span>Facebook</span>
+            </button>
+            <button id="shareInstagramBtn" type="button"
+              class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-2 rounded-xl bg-pink-600/25 hover:bg-pink-600/40 border border-pink-400/40 text-pink-200 text-xs font-bold">
+              <span>Instagram</span>
+            </button>
+          </div>
+          <button id="nativeShareBtn" type="button"
+            class="w-full min-h-[42px] inline-flex items-center justify-center gap-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/15 text-zinc-100 text-xs font-bold">
+            <i data-lucide="share-2" class="w-4 h-4 text-amber-400"></i>
+            <span>Compartir imagen + enlace de invitación</span>
+          </button>
+        </div>
+
+        <div class="rounded-2xl bg-amber-500/12 border border-amber-400/45 p-3 text-center space-y-2">
+          <p class="text-xs font-extrabold text-amber-300">☕ ¿Te divertiste? Invítame un café</p>
+          <a href="https://link.mercadopago.com.mx/invitameuncafe" target="_blank" rel="noopener noreferrer"
+            class="w-full min-h-[44px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 text-xs font-black shadow-lg shadow-amber-500/35 ring-1 ring-yellow-200/70">
+            <span>☕ Apoyar en Mercado Pago</span>
+          </a>
+          <p class="text-[11px] text-zinc-300 leading-snug">
+            Mantén el juego <strong class="text-white">gratis y sin anuncios propios</strong> y ayuda a sumar <strong class="text-amber-200">nuevas canciones y ediciones</strong>.
+          </p>
+        </div>
+
+        <div id="newRecordPill" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold">
+          <span>🏆 ¡Nuevo récord personal!</span>
+        </div>
+
+        <div class="pt-1 border-t border-white/10 space-y-2">
+          <div class="flex items-center justify-center gap-2">
+            <span id="endTrophyIcon" class="text-2xl">🎵</span>
+            <h2 id="endTitleText" class="text-lg font-black text-white">Principiante</h2>
+          </div>
+          <p id="endSubtitleText" class="text-xs text-zinc-300"></p>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="rounded-xl bg-zinc-900/90 border border-white/10 p-2.5">
+              <p id="endHitsText" class="text-xl font-black text-white tabular-nums">0</p>
+              <p class="text-[10px] text-zinc-400">Aciertos</p>
+            </div>
+            <div class="rounded-xl bg-zinc-900/90 border border-white/10 p-2.5">
+              <p id="endStreakText" class="text-xl font-black text-amber-400 tabular-nums">0</p>
+              <p class="text-[10px] text-zinc-400">Mejor racha</p>
+            </div>
+            <div class="rounded-xl bg-zinc-900/90 border border-white/10 p-2.5">
+              <p id="endScoreText" class="text-xl font-black text-emerald-400 tabular-nums">0</p>
+              <p class="text-[10px] text-zinc-400">Puntaje</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-2 pt-2">
+          <button id="playAgainBtn" type="button"
+            class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-extrabold">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+            <span>Jugar de nuevo</span>
+          </button>
+          <button id="backToSetupBtn" type="button"
+            class="w-full min-h-[42px] rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 text-xs font-semibold">
+            Pantalla inicial
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Apoyo voluntario Mercado Pago -->
+    <div class="rounded-2xl bg-gradient-to-br from-amber-950/60 via-zinc-900/90 to-zinc-950 border border-amber-400/45 p-3.5 text-center space-y-2.5 shadow-xl shadow-black/50">
+      <p class="text-xs font-extrabold text-amber-300">☕ ¿Te divertiste? Invítame un café</p>
+      <a href="https://link.mercadopago.com.mx/invitameuncafe" target="_blank" rel="noopener noreferrer"
+        class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 text-sm font-black shadow-lg shadow-amber-500/35 ring-1 ring-yellow-200/70">
+        <span>☕ Apoyar en Mercado Pago</span>
+      </a>
+      <p class="text-[11px] text-zinc-300 leading-relaxed">
+        Escucha Era es <strong class="text-white">gratis y sin registro</strong> (498 canciones). Tu apoyo lo mantiene activo <strong class="text-amber-200">sin anuncios propios</strong> y financia <strong class="text-amber-200">nuevas canciones, arreglos de videos caídos y más ediciones</strong> para tus próximas reuniones.
+      </p>
+    </div>
+
+    <!-- Blue Install Button (theme-matched, hidden when already installed) -->
+    <div id="installBtnWrap" class="pt-1">
+      <button id="installAppBtn" type="button"
+        class="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-sky-400/35 text-sky-300 text-sm font-semibold shadow-lg shadow-black/40">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>Instalar en este dispositivo</span>
+      </button>
+    </div>
+
+    <!-- Contador de visitas -->
+    <div style="text-align:center">
+      <a href="https://websmultimedia.com/contador-de-visitas-gratis/" rel="nofollow"><img src="https://websmultimedia.com/widgets/contador/a8e05dd2-5623-41c2-a664-2095e4a5424a/" alt="Contador de visitas" referrerpolicy="no-referrer"></a><br>
+      <a href="https://websmultimedia.com/contador-de-visitas-gratis/" rel="nofollow" class="text-[11px] text-zinc-400 hover:text-zinc-200">Contador de visitas</a>
+    </div>
+
+    <!-- Version -->
+    <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400 mt-0.5">v 26.12.302330</p>
+  </main>
+
+  <!-- Floating Brave Recommendation Modal (auto-shown when NOT in Brave) -->
+  <div id="braveBanner" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="braveModalTitle">
+    <div class="relative w-full max-w-sm rounded-3xl border border-amber-400/40 bg-zinc-950/95 p-5 shadow-2xl shadow-black/80">
+      <button id="dismissBraveBtn" type="button" title="Cerrar aviso" aria-label="Cerrar aviso"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-400 hover:text-white inline-flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="w-12 h-12 rounded-2xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="shield-alert" class="w-6 h-6 text-amber-400"></i>
+      </div>
+
+      <h2 id="braveModalTitle" class="text-base font-bold text-white text-center">Ábrelo con Brave</h2>
+      <p class="text-xs text-zinc-300 text-center mt-1.5 leading-relaxed">
+        Para evitar comerciales en las canciones de YouTube durante el reto, usa el navegador <strong class="text-amber-300">Brave</strong>.
+      </p>
+
+      <div class="mt-4 flex flex-col gap-2">
+        <a id="openInBraveAndroid"
+          href="intent://antonsimal.github.io/Escucha-Era/solitario.html#Intent;scheme=https;package=com.brave.browser;end"
+          class="hidden w-full min-h-[44px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold shadow-lg shadow-amber-900/30">
+          <i data-lucide="external-link" class="w-4 h-4"></i>
+          <span>Abrir en Brave ahora</span>
+        </a>
+
+        <div class="grid grid-cols-2 gap-2">
+          <a href="https://play.google.com/store/apps/details?id=com.brave.browser&amp;hl=es_MX" target="_blank" rel="noopener noreferrer"
+            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-100 text-xs font-semibold">
+            <i data-lucide="smartphone" class="w-4 h-4 text-emerald-400"></i>
+            <span>Android</span>
+          </a>
+          <a href="https://apps.apple.com/us/app/brave-navegador-web-privado/id1052879175?l=es-MX" target="_blank" rel="noopener noreferrer"
+            class="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-100 text-xs font-semibold">
+            <i data-lucide="download" class="w-4 h-4 text-sky-400"></i>
+            <span>iOS</span>
+          </a>
+        </div>
+
+        <button id="copyAppUrlBtn" type="button"
+          class="w-full min-h-[42px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-200 text-xs font-medium">
+          <i data-lucide="copy" class="w-4 h-4"></i>
+          <span>Copiar enlace para Brave</span>
+        </button>
+
+        <button id="continueBrowserBtn" type="button"
+          class="w-full min-h-[38px] text-[11px] text-zinc-400 hover:text-zinc-200 mt-0.5">
+          Continuar en este navegador
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-sm rounded-3xl border border-amber-400/35 bg-zinc-950/95 p-5 shadow-2xl space-y-3">
+      <button id="closeRulesBtn" type="button" aria-label="Cerrar reglas"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 inline-flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <h2 class="text-base font-bold text-white">Cómo funciona Solitario</h2>
+      <ul class="space-y-2 text-xs text-zinc-300 leading-relaxed">
+        <li>💿 Empiezas con <strong>3 discos de vinilo</strong>. Cada error apaga uno.</li>
+        <li>🔥 <strong>Discos acumulables sin tope:</strong> ganas <strong>+1 disco extra</strong> cada <strong>4</strong> aciertos seguidos (0–9), cada <strong>3</strong> (10–34) y cada <strong>2</strong> (35+).</li>
+        <li>🏆 Desbloqueas nuevos títulos y efectos a los <strong>3, 7, 12, 20, 30, 42, 60, 70, 85, 100, 112, 130 y 150 aciertos</strong>.</li>
+        <li>⚡ Tu puntaje suma <strong>100 × racha</strong> en cada acierto (y el empate de año es válido).</li>
+        <li>🛡️ Usa el navegador <strong>Brave</strong> para evitar comerciales de YouTube.</li>
+      </ul>
+      <button id="closeRulesFooterBtn" type="button"
+        class="w-full min-h-[42px] rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <!-- Install Guide Modal -->
+  <div id="installModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-sm rounded-3xl border border-sky-400/35 bg-zinc-950/95 p-5 shadow-2xl">
+      <button id="closeInstallBtn" type="button" aria-label="Cerrar guía"
+        class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-zinc-900 hover:bg-zinc-800 border border-white/10 text-zinc-300 inline-flex items-center justify-center">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+      <div class="w-11 h-11 rounded-2xl bg-sky-500/15 border border-sky-400/35 flex items-center justify-center mb-3">
+        <i data-lucide="download" class="w-5 h-5 text-sky-300"></i>
+      </div>
+      <h2 class="text-sm font-bold text-white">Instalar en este dispositivo</h2>
+      <p class="text-xs text-zinc-400 mt-1">Agrega <strong class="text-white">Escucha Era</strong> a tu pantalla de inicio para abrirlo como app.</p>
+      <ul id="installStepsList" class="mt-3.5 space-y-2.5 text-xs text-zinc-200 leading-relaxed"></ul>
+      <button id="closeInstallFooterBtn" type="button"
+        class="mt-4 w-full min-h-[42px] rounded-xl bg-slate-900 hover:bg-slate-800 border border-sky-400/35 text-sky-300 text-xs font-bold">
+        Entendido
+      </button>
+    </div>
+  </div>
+
+  <script src="./cards.js"></script>
+  <script>
+    (function () {
+      const ALL_CARDS = Array.isArray(window.ESCUCHA_ERA_ALL_CARDS) ? window.ESCUCHA_ERA_ALL_CARDS : [];
+      const SOLO_URL = 'https://antonsimal.github.io/Escucha-Era/';
+      const RECORD_KEY = 'escucha_era_solo_record_v1';
+      const SOLO_ACTIVE_KEY = 'escucha_era_solo_active_v1';
+      const SOLO_PLAYED_KEY = 'escucha_era_solo_played_v1';
+      const SOLO_NAME_KEY = 'escucha_era_solo_name_v1';
+      const PWA_INSTALLED_KEY = 'escucha_era_pwa_installed';
+      function getDynamicTier(h) {
+        if (h < 10) return { streakReq: 4 };
+        if (h < 35) return { streakReq: 3 };
+        return { streakReq: 2 };
+      }
+
+      const MILESTONES = [
+        { hits: 3, icon: '🎵', title: 'Primer Compás', msg: '¡Arrancaste con todo! El siguiente está cerca.' },
+        { hits: 7, icon: '🎧', title: 'Calentando Oído', msg: '¡7 aciertos! Ya entraste en ritmo.' },
+        { hits: 12, icon: '🥉', title: 'Oído de Oro', msg: '¡12 aciertos! Ya dominas la línea de tiempo.' },
+        { hits: 20, icon: '💿', title: 'Cazador de Clásicos', msg: '¡20 aciertos! Primer gran salto superado.' },
+        { hits: 30, icon: '🥈', title: 'Maestro del Vinilo', msg: '¡30 aciertos! Esto ya se puso serio.' },
+        { hits: 42, icon: '🎸', title: 'Alma de Rockola', msg: '¡42 aciertos! Sigues imparable.' },
+        { hits: 60, icon: '🥇', title: 'Enciclopedia Musical', msg: '¡60 aciertos! ¡El siguiente premio está a solo 10!' },
+        { hits: 70, icon: '⚡', title: 'Racha Eléctrica', msg: '¡70 aciertos! Premio rápido de impulso.' },
+        { hits: 85, icon: '💎', title: 'Viajero del Tiempo', msg: '¡85 aciertos! Casi nadie llega hasta aquí.' },
+        { hits: 100, icon: '⭐', title: 'Icono de las Décadas', msg: '¡100 aciertos! ¡Salón de la fama!' },
+        { hits: 112, icon: '🔥', title: 'Oráculo de Éxitos', msg: '¡112 aciertos! Sigue el empujón final.' },
+        { hits: 130, icon: '🏆', title: 'Gran Maestro del Audio', msg: '¡130 aciertos! A solo 20 de la cima.' },
+        { hits: 150, icon: '👑', title: 'Leyenda de Escucha Era', msg: '¡150 aciertos! Eres una leyenda absoluta.' }
+      ];
+
+      const ERA_COLORS = {
+        '1960s': { bg: 'linear-gradient(135deg, #0d3b3e, #155e63)', border: '#2dd4bf' },
+        '1970s': { bg: 'linear-gradient(135deg, #5c2b16, #9a4722)', border: '#fb923c' },
+        '1980s': { bg: 'linear-gradient(135deg, #3b175c, #6b21a8)', border: '#c084fc' },
+        '1990s': { bg: 'linear-gradient(135deg, #102a4e, #1e4b85)', border: '#38bdf8' },
+        '2000s': { bg: 'linear-gradient(135deg, #0a3d2e, #0f766e)', border: '#34d399' },
+        '2010s': { bg: 'linear-gradient(135deg, #4c1125, #881337)', border: '#fb7185' },
+        '2020–2026': { bg: 'linear-gradient(135deg, #18181b, #27272a)', border: '#f59e0b' }
+      };
+      const ALL_ERAS = Object.keys(ERA_COLORS);
+
+      // State
+      let selectedRegion = 'ALL';
+      let selectedEras = new Set(ALL_ERAS);
+      let deck = [];
+      let timeline = [];
+      let activeCard = null;
+      let discs = 3;
+      let hits = 0;
+      let streak = 0;
+      let bestRunStreak = 0;
+      let streakProgress = 0;
+      let score = 0;
+      let turnResolved = false;
+      let lastEarnedTitle = 'Principiante';
+      let lastEarnedIcon = '🎵';
+      let playerName = '';
+      let eraStats = {};
+      let lastBestEraLabel = '';
+      let cachedShareBlob = null;
+      let cachedShareFile = null;
+      let autoNextTimer = null;
+
+      // YT state
+      let ytApiReady = false;
+      let ytPlayer = null;
+      let pendingVideoId = null;
+      let volumeGuardTimer = null;
+      let playbackWatchdogTimers = [];
+      let ytErrorRetryCount = 0;
+      let autoSkipCount = 0;
+      let lastRequestedVideoId = null;
+
+      // DOM
+      const setupView = document.getElementById('setupView');
+      const gameView = document.getElementById('gameView');
+      const gameOverView = document.getElementById('gameOverView');
+      const restartTopBtn = document.getElementById('restartTopBtn');
+      const eraFiltersGrid = document.getElementById('eraFiltersGrid');
+      const filteredCountText = document.getElementById('filteredCountText');
+      const titleLadderPreview = document.getElementById('titleLadderPreview');
+      const startSoloBtn = document.getElementById('startSoloBtn');
+      const soloNameInput = document.getElementById('soloNameInput');
+      const discsContainer = document.getElementById('discsContainer');
+      const streakPill = document.getElementById('streakPill');
+      const scorePill = document.getElementById('scorePill');
+      const currentRankText = document.getElementById('currentRankText');
+      const nextGoalText = document.getElementById('nextGoalText');
+      const milestoneProgressFill = document.getElementById('milestoneProgressFill');
+      const extraDiscHint = document.getElementById('extraDiscHint');
+      const mysteryOverlay = document.getElementById('mysteryOverlay');
+      const vinylDisc = document.getElementById('vinylDisc');
+      const mysteryEqualizer = document.getElementById('mysteryEqualizer');
+      const mysteryStatusTitle = document.getElementById('mysteryStatusTitle');
+      const forcePlayBtn = document.getElementById('forcePlayBtn');
+      const revealedShield = document.getElementById('revealedShield');
+      const revealBox = document.getElementById('revealBox');
+      const revealVerdictBadge = document.getElementById('revealVerdictBadge');
+      const revealRegionBadge = document.getElementById('revealRegionBadge');
+      const revealYearText = document.getElementById('revealYearText');
+      const revealSongTitle = document.getElementById('revealSongTitle');
+      const revealAuthorText = document.getElementById('revealAuthorText');
+      const revealPointsNote = document.getElementById('revealPointsNote');
+      const autoNextStatus = document.getElementById('autoNextStatus');
+      const turnQuickControls = document.getElementById('turnQuickControls');
+      const skip10Btn = document.getElementById('skip10Btn');
+      const turnHintText = document.getElementById('turnHintText');
+      const timelineContainer = document.getElementById('timelineContainer');
+      const hitsCountBadge = document.getElementById('hitsCountBadge');
+      const milestoneBanner = document.getElementById('milestoneBanner');
+      const milestoneTitleText = document.getElementById('milestoneTitleText');
+      const milestoneSubText = document.getElementById('milestoneSubText');
+      const toastContainer = document.getElementById('toastContainer');
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+      }
+      function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+      function showToast(msg, type) {
+        const map = {
+          success: 'bg-emerald-950/95 border-emerald-400/40 text-emerald-200',
+          error: 'bg-red-950/95 border-red-400/40 text-red-200',
+          info: 'bg-zinc-900/95 border-amber-400/35 text-amber-200'
+        };
+        const el = document.createElement('div');
+        el.className = 'px-4 py-2.5 rounded-xl border text-xs font-semibold text-center shadow-xl ' + (map[type] || map.info);
+        el.textContent = msg;
+        toastContainer.appendChild(el);
+        setTimeout(function () { el.remove(); }, 2600);
+      }
+
+      function secureRandomInt(max) {
+        if (window.crypto && typeof window.crypto.getRandomValues === 'function') {
+          const arr = new Uint32Array(1);
+          window.crypto.getRandomValues(arr);
+          return arr[0] % max;
+        }
+        return Math.floor(Math.random() * max);
+      }
+      function shuffle(arr) {
+        const a = arr.slice();
+        for (let i = a.length - 1; i > 0; i--) {
+          const j = secureRandomInt(i + 1);
+          const t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      // --- Record Storage ---
+      function loadRecord() {
+        try {
+          const raw = localStorage.getItem(RECORD_KEY);
+          if (raw) return JSON.parse(raw);
+        } catch (e) {}
+        return { bestHits: 0, bestStreak: 0, bestScore: 0, bestTitle: 'Sin título aún', unlockedHits: [], lastRun: null };
+      }
+      function saveRecord(rec) {
+        try { localStorage.setItem(RECORD_KEY, JSON.stringify(rec)); } catch (e) {}
+      }
+      function renderRecordSummary() {
+        const r = loadRecord();
+        document.getElementById('bestHitsStat').textContent = String(r.bestHits || 0);
+        document.getElementById('bestStreakStat').textContent = String(r.bestStreak || 0);
+        document.getElementById('bestScoreStat').textContent = String(r.bestScore || 0);
+        document.getElementById('bestTitleBadge').textContent = r.bestTitle || 'Sin título aún';
+        const lastCard = document.getElementById('lastRunCard');
+        if (lastCard && r.lastRun) {
+          document.getElementById('lastRunTitleText').textContent = (r.lastRun.icon || '🎵') + ' ' + (r.lastRun.title || 'Principiante');
+          document.getElementById('lastRunStatsText').textContent = (r.lastRun.hits || 0) + ' aciertos · Racha máx: ' + (r.lastRun.bestStreak || 0);
+          lastCard.classList.remove('hidden');
+        } else if (lastCard) {
+          lastCard.classList.add('hidden');
+        }
+      }
+      function loadSoloPlayed() {
+        try {
+          const raw = localStorage.getItem(SOLO_PLAYED_KEY);
+          if (raw) return new Set(JSON.parse(raw));
+        } catch (e) {}
+        return new Set();
+      }
+      function markSoloPlayed(id) {
+        try {
+          const s = loadSoloPlayed();
+          s.add(id);
+          localStorage.setItem(SOLO_PLAYED_KEY, JSON.stringify(Array.from(s)));
+        } catch (e) {}
+      }
+      function saveActiveSolo() {
+        if (!timeline || timeline.length === 0 || gameView.classList.contains('hidden')) return;
+        try {
+          localStorage.setItem(SOLO_ACTIVE_KEY, JSON.stringify({
+            selectedRegion, selectedEras: Array.from(selectedEras),
+            deck, timeline, activeCard, discs, hits, streak,
+            bestRunStreak, streakProgress, score, turnResolved,
+            lastEarnedTitle, lastEarnedIcon
+          }));
+        } catch (e) {}
+      }
+      function clearActiveSolo() {
+        try { localStorage.removeItem(SOLO_ACTIVE_KEY); } catch (e) {}
+      }
+      function tryRestoreActiveSolo() {
+        try {
+          const raw = localStorage.getItem(SOLO_ACTIVE_KEY);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          if (!s || !Array.isArray(s.timeline) || s.timeline.length === 0 || !s.activeCard) return;
+          selectedRegion = s.selectedRegion || 'ALL';
+          selectedEras = new Set(Array.isArray(s.selectedEras) && s.selectedEras.length ? s.selectedEras : ALL_ERAS);
+          deck = Array.isArray(s.deck) ? s.deck : [];
+          timeline = s.timeline;
+          activeCard = s.activeCard;
+          discs = typeof s.discs === 'number' ? s.discs : 3;
+          hits = s.hits || 0;
+          streak = s.streak || 0;
+          bestRunStreak = s.bestRunStreak || 0;
+          streakProgress = s.streakProgress || 0;
+          score = s.score || 0;
+          turnResolved = !!s.turnResolved;
+          lastEarnedTitle = s.lastEarnedTitle || 'Principiante';
+          lastEarnedIcon = s.lastEarnedIcon || '🎵';
+          setupView.classList.add('hidden');
+          gameOverView.classList.add('hidden');
+          gameView.classList.remove('hidden');
+          restartTopBtn.classList.remove('hidden');
+          renderHud(false);
+          renderTimeline(turnResolved, null);
+          if (turnResolved) {
+            mysteryOverlay.classList.add('hidden');
+            revealedShield.classList.remove('hidden');
+            turnQuickControls.classList.add('hidden');
+            turnHintText.classList.add('hidden');
+            revealBox.classList.remove('hidden');
+          } else {
+            revealBox.classList.add('hidden');
+            revealedShield.classList.add('hidden');
+            mysteryOverlay.classList.remove('hidden');
+            turnQuickControls.classList.remove('hidden');
+            turnHintText.classList.remove('hidden');
+            mysteryStatusTitle.textContent = 'Pulsa “Reproducir sonido” para continuar';
+          }
+          showToast('Partida solitaria recuperada.', 'success');
+        } catch (e) {}
+      }
+
+      // --- Sounds ---
+      function createMaster(ctx, gainVal) {
+        const comp = ctx.createDynamicsCompressor();
+        comp.threshold.value = -10;
+        comp.ratio.value = 8;
+        const g = ctx.createGain();
+        g.gain.value = gainVal;
+        comp.connect(g);
+        g.connect(ctx.destination);
+        return comp;
+      }
+      function playHitSound(isMilestone) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const m = createMaster(ctx, 0.9);
+          const notes = isMilestone ? [523, 659, 784, 1046, 1318] : [523, 659, 784, 1046];
+          notes.forEach(function (f, i) {
+            const t = ctx.currentTime + i * (isMilestone ? 0.09 : 0.07);
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.55, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, t + (isMilestone ? 0.42 : 0.25));
+            osc.connect(g); g.connect(m);
+            osc.start(t); osc.stop(t + 0.45);
+          });
+        } catch (e) {}
+      }
+      function playMissSound() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const m = createMaster(ctx, 0.95);
+          [220, 175, 135].forEach(function (f, i) {
+            const t = ctx.currentTime + i * 0.19;
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(f, t);
+            osc.frequency.linearRampToValueAtTime(f * 0.85, t + 0.18);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.5, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+            osc.connect(g); g.connect(m);
+            osc.start(t); osc.stop(t + 0.22);
+          });
+        } catch (e) {}
+      }
+
+      function playDiscGainSound() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const m = createMaster(ctx, 0.92);
+          [587.3, 880, 1174.7, 1568].forEach(function (f, i) {
+            const t = ctx.currentTime + i * 0.065;
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.001, t);
+            g.gain.linearRampToValueAtTime(0.6, t + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+            osc.connect(g); g.connect(m);
+            osc.start(t); osc.stop(t + 0.3);
+          });
+        } catch (e) {}
+      }
+      function playDiscLostSound() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          const ctx = new AC();
+          const m = createMaster(ctx, 0.96);
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(340, ctx.currentTime);
+          osc.frequency.exponentialRampToValueAtTime(72, ctx.currentTime + 0.42);
+          g.gain.setValueAtTime(0.001, ctx.currentTime);
+          g.gain.linearRampToValueAtTime(0.65, ctx.currentTime + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.45);
+          osc.connect(g); g.connect(m);
+          osc.start(ctx.currentTime); osc.stop(ctx.currentTime + 0.48);
+        } catch (e) {}
+      }
+
+      // --- Milestones ---
+      function getCurrentMilestone(h) {
+        let earned = null;
+        for (let i = 0; i < MILESTONES.length; i++) {
+          if (h >= MILESTONES[i].hits) earned = MILESTONES[i];
+        }
+        return earned;
+      }
+      function getNextMilestone(h) {
+        for (let i = 0; i < MILESTONES.length; i++) {
+          if (h < MILESTONES[i].hits) return MILESTONES[i];
+        }
+        return null;
+      }
+      function triggerMilestoneEffect(ms) {
+        milestoneTitleText.textContent = ms.icon + ' ' + ms.title;
+        milestoneSubText.textContent = ms.msg;
+        milestoneBanner.classList.remove('hidden', 'milestone-pop');
+        void milestoneBanner.offsetWidth;
+        milestoneBanner.classList.add('milestone-pop');
+        setTimeout(function () { milestoneBanner.classList.add('hidden'); }, 3500);
+        playHitSound(true);
+        if (navigator.vibrate) { try { navigator.vibrate([80, 40, 120, 40, 180]); } catch (e) {} }
+        if (typeof window.confetti === 'function') {
+          const count = ms.hits >= 50 ? 120 : 80;
+          window.confetti({ particleCount: count, spread: 90, origin: { y: 0.55 }, colors: ['#fbbf24', '#fef08a', '#10b981', '#ffffff'] });
+          window.confetti({ particleCount: 45, angle: 60, spread: 60, origin: { x: 0, y: 0.65 } });
+          window.confetti({ particleCount: 45, angle: 120, spread: 60, origin: { x: 1, y: 0.65 } });
+        }
+      }
+
+      // --- YouTube API (same optimized playback engine) ---
+      (function loadYT() {
+        const tag = document.createElement('script');
+        tag.src = 'https://www.youtube.com/iframe_api';
+        document.head.appendChild(tag);
+      })();
+      window.onYouTubeIframeAPIReady = function () {
+        ytApiReady = true;
+        if (pendingVideoId) {
+          const id = pendingVideoId;
+          pendingVideoId = null;
+          startYouTubeVideo(id);
+        }
+      };
+      function getSafeOrigin() {
+        try {
+          const o = window.location.origin;
+          if (o && (o.startsWith('http://') || o.startsWith('https://'))) return o;
+        } catch (e) {}
+        return '';
+      }
+      function isActivelyPlayingTurn() {
+        return !document.hidden && !gameView.classList.contains('hidden') && !turnResolved && !!activeCard;
+      }
+      function startVolumeGuard() {
+        stopVolumeGuard();
+        volumeGuardTimer = setInterval(function () {
+          if (ytPlayer && typeof ytPlayer.unMute === 'function') {
+            try {
+              if (typeof ytPlayer.isMuted === 'function' && ytPlayer.isMuted()) ytPlayer.unMute();
+              if (typeof ytPlayer.getVolume === 'function' && ytPlayer.getVolume() < 100) ytPlayer.setVolume(100);
+            } catch (e) {}
+          }
+        }, 800);
+      }
+      function stopVolumeGuard() {
+        if (volumeGuardTimer) { clearInterval(volumeGuardTimer); volumeGuardTimer = null; }
+      }
+      function clearPlaybackWatchdog() {
+        while (playbackWatchdogTimers.length > 0) clearTimeout(playbackWatchdogTimers.pop());
+      }
+      function schedulePlaybackWatchdog(videoId) {
+        clearPlaybackWatchdog();
+        [250, 850, 1800].forEach(function (delay) {
+          playbackWatchdogTimers.push(setTimeout(function () {
+            if (!isActivelyPlayingTurn() || activeCard.id !== videoId || !ytPlayer) return;
+            try {
+              const st = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
+              if (st === window.YT.PlayerState.PLAYING) return;
+              if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+              if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+              if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+            } catch (e) {}
+          }, delay));
+        });
+        playbackWatchdogTimers.push(setTimeout(function () {
+          if (!isActivelyPlayingTurn() || activeCard.id !== videoId || !ytPlayer) return;
+          try {
+            const st = typeof ytPlayer.getPlayerState === 'function' ? ytPlayer.getPlayerState() : -1;
+            if (st !== window.YT.PlayerState.PLAYING) {
+              mysteryStatusTitle.textContent = 'Toca “Reproducir sonido”';
+            }
+          } catch (e) {}
+        }, 3500));
+      }
+      function stopYouTubeVideo() {
+        stopVolumeGuard();
+        clearPlaybackWatchdog();
+        pendingVideoId = null;
+        ytErrorRetryCount = 0;
+        vinylDisc.classList.add('vinyl-paused');
+        vinylDisc.classList.remove('vinyl-live-glow', 'vinyl-loading-ring');
+        mysteryEqualizer.classList.add('eq-paused');
+        if (ytPlayer) {
+          if (typeof ytPlayer.pauseVideo === 'function') { try { ytPlayer.pauseVideo(); } catch (e) {} }
+        }
+      }
+      function startYouTubeVideo(videoId, forceRecreate) {
+        if (!isActivelyPlayingTurn()) { stopYouTubeVideo(); return; }
+        mysteryStatusTitle.textContent = 'Cargando canción…';
+        vinylDisc.classList.remove('vinyl-live-glow');
+        vinylDisc.classList.add('vinyl-loading-ring');
+        if (!forceRecreate && lastRequestedVideoId !== videoId) ytErrorRetryCount = 0;
+        lastRequestedVideoId = videoId;
+        if (!ytApiReady || !window.YT || typeof window.YT.Player !== 'function') {
+          pendingVideoId = videoId;
+          return;
+        }
+        if (!forceRecreate && ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+          try {
+            ytPlayer.unMute();
+            ytPlayer.setVolume(100);
+            ytPlayer.loadVideoById({ videoId: videoId, startSeconds: 0 });
+            startVolumeGuard();
+            schedulePlaybackWatchdog(videoId);
+            return;
+          } catch (e) {}
+        }
+        clearPlaybackWatchdog();
+        if (ytPlayer && typeof ytPlayer.destroy === 'function') { try { ytPlayer.destroy(); } catch (e) {} }
+        ytPlayer = null;
+        document.getElementById('ytPlayerMount').innerHTML = '<div id="ytInnerTarget"></div>';
+        const pVars = { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, mute: 0 };
+        const safeOrigin = getSafeOrigin();
+        if (safeOrigin) pVars.origin = safeOrigin;
+        try {
+          ytPlayer = new window.YT.Player('ytInnerTarget', {
+            videoId: videoId,
+            playerVars: pVars,
+            events: {
+              onReady: function (ev) {
+                if (!isActivelyPlayingTurn()) {
+                  try { ev.target.pauseVideo(); ev.target.stopVideo(); } catch (e) {}
+                  return;
+                }
+                ev.target.unMute();
+                ev.target.setVolume(100);
+                ev.target.playVideo();
+                startVolumeGuard();
+                schedulePlaybackWatchdog(videoId);
+              },
+              onStateChange: function (ev) {
+                if (!isActivelyPlayingTurn()) {
+                  if (ev.data === window.YT.PlayerState.PLAYING || ev.data === window.YT.PlayerState.CUED || ev.data === window.YT.PlayerState.BUFFERING) {
+                    try { ev.target.pauseVideo(); ev.target.stopVideo(); } catch (e) {}
+                  }
+                  return;
+                }
+                if (ev.data === window.YT.PlayerState.PLAYING) {
+                  clearPlaybackWatchdog();
+                  ytErrorRetryCount = 0;
+                  autoSkipCount = 0;
+                  ev.target.unMute();
+                  ev.target.setVolume(100);
+                  vinylDisc.classList.remove('vinyl-paused', 'vinyl-loading-ring');
+                  vinylDisc.classList.add('vinyl-live-glow');
+                  mysteryEqualizer.classList.remove('eq-paused');
+                  mysteryStatusTitle.textContent = '¡Sonando ahora!';
+                } else if (ev.data === window.YT.PlayerState.CUED) {
+                  try { ev.target.unMute(); ev.target.setVolume(100); ev.target.playVideo(); } catch (e) {}
+                } else if (ev.data === window.YT.PlayerState.BUFFERING) {
+                  vinylDisc.classList.remove('vinyl-live-glow');
+                  vinylDisc.classList.add('vinyl-loading-ring');
+                  mysteryStatusTitle.textContent = 'Cargando canción…';
+                }
+              },
+              onError: function (ev) {
+                clearPlaybackWatchdog();
+                const code = ev && typeof ev.data === 'number' ? ev.data : 0;
+                if ((code === 5 || code === 2) && ytErrorRetryCount < 1 && activeCard && activeCard.id === videoId) {
+                  ytErrorRetryCount += 1;
+                  setTimeout(function () {
+                    if (isActivelyPlayingTurn() && activeCard.id === videoId) startYouTubeVideo(videoId, true);
+                  }, 350);
+                  return;
+                }
+                if ((code === 100 || code === 101 || code === 150) && isActivelyPlayingTurn() && autoSkipCount < 3 && deck.length > 0) {
+                  autoSkipCount += 1;
+                  showToast('Video no disponible — cargando otra canción…', 'info');
+                  setTimeout(function () { if (isActivelyPlayingTurn()) nextSong(); }, 250);
+                  return;
+                }
+                mysteryStatusTitle.textContent = (code === 100 || code === 101 || code === 150)
+                  ? 'Este video no permite reproducción incrustada'
+                  : 'Toca “Reproducir sonido”';
+              }
+            }
+          });
+        } catch (e) {
+          mysteryStatusTitle.textContent = 'Toca “Reproducir sonido”';
+        }
+      }
+
+      // --- UI Rendering ---
+      function getFilteredPool() {
+        return ALL_CARDS.slice();
+      }
+      function renderEraFilters() {
+        if (!eraFiltersGrid) return;
+        eraFiltersGrid.innerHTML = '';
+        ALL_ERAS.forEach(function (era) {
+          const active = selectedEras.has(era);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'min-h-[36px] px-1 rounded-xl text-[11px] font-bold border ' +
+            (active ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-400');
+          btn.textContent = era === '2020–2026' ? '2020+' : era;
+          btn.addEventListener('click', function () {
+            if (selectedEras.has(era)) {
+              if (selectedEras.size <= 1) { showToast('Deja al menos una era seleccionada.', 'info'); return; }
+              selectedEras.delete(era);
+            } else {
+              selectedEras.add(era);
+            }
+            renderEraFilters();
+            updateFilteredCount();
+          });
+          eraFiltersGrid.appendChild(btn);
+        });
+      }
+      function updateFilteredCount() {
+        if (!filteredCountText) return;
+        filteredCountText.textContent = getFilteredPool().length + ' canciones';
+      }
+      function renderTitleLadder() {
+        const rec = loadRecord();
+        const unlocked = new Set(Array.isArray(rec.unlockedHits) ? rec.unlockedHits : []);
+        titleLadderPreview.innerHTML = '';
+        MILESTONES.forEach(function (m) {
+          const isUnlocked = unlocked.has(m.hits) || (rec.bestHits || 0) >= m.hits;
+          const chip = document.createElement('span');
+          chip.className = isUnlocked
+            ? 'px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-[10px] font-bold text-amber-200'
+            : 'px-2 py-0.5 rounded-full bg-zinc-950 border border-white/10 text-[10px] font-semibold text-zinc-400';
+          chip.textContent = (isUnlocked ? '✓ ' : '') + m.hits + ' · ' + m.icon + ' ' + m.title;
+          titleLadderPreview.appendChild(chip);
+        });
+      }
+      function renderDiscs(animateGain) {
+        discsContainer.innerHTML = '';
+        if (discs <= 5) {
+          const slots = Math.max(3, discs);
+          for (let i = 0; i < slots; i++) {
+            const active = i < discs;
+            const d = document.createElement('span');
+            d.className = 'inline-flex items-center justify-center w-8 h-8 rounded-full border ' +
+              (active ? 'bg-amber-500/20 border-amber-400/70 text-amber-400' : 'bg-zinc-900/60 border-white/10 text-zinc-600 opacity-50') +
+              (animateGain && i === discs - 1 ? ' disc-pop' : '');
+            d.innerHTML = '<i data-lucide="disc-3" class="w-5 h-5"></i>';
+            discsContainer.appendChild(d);
+          }
+        } else {
+          const badge = document.createElement('span');
+          badge.className = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-500/20 border border-amber-400/70 text-amber-300 text-xs font-extrabold tabular-nums' + (animateGain ? ' disc-pop' : '');
+          badge.innerHTML = '<i data-lucide="disc-3" class="w-4 h-4"></i><span>×' + discs + ' discos</span>';
+          discsContainer.appendChild(badge);
+        }
+        refreshIcons();
+      }
+      function renderHud(animateGain) {
+        renderDiscs(animateGain);
+        streakPill.textContent = '🔥 Racha: ' + streak;
+        scorePill.textContent = score + ' pts';
+        hitsCountBadge.textContent = hits + ' aciertos';
+        const cur = getCurrentMilestone(hits);
+        const nxt = getNextMilestone(hits);
+        if (cur) {
+          lastEarnedTitle = cur.title;
+          lastEarnedIcon = cur.icon;
+          currentRankText.textContent = cur.icon + ' ' + cur.title;
+        } else {
+          lastEarnedTitle = 'Principiante';
+          lastEarnedIcon = '🎵';
+          currentRankText.textContent = '🎵 Principiante';
+        }
+        if (nxt) {
+          const prevHits = cur ? cur.hits : 0;
+          const pct = Math.max(0, Math.min(100, Math.round(((hits - prevHits) / (nxt.hits - prevHits)) * 100)));
+          milestoneProgressFill.style.width = pct + '%';
+          nextGoalText.textContent = 'Sig.: ' + nxt.icon + ' ' + nxt.hits + ' aciertos';
+        } else {
+          milestoneProgressFill.style.width = '100%';
+          nextGoalText.textContent = '👑 ¡Máximo título!';
+        }
+        const tier = getDynamicTier(hits);
+        const rem = Math.max(1, tier.streakReq - streakProgress);
+        extraDiscHint.textContent = rem + ' acierto' + (rem === 1 ? '' : 's') + ' seguido' + (rem === 1 ? '' : 's') + ' para +1 disco extra (sin tope · racha actual de ' + tier.streakReq + ')';
+        const fBar = document.getElementById('floatingHudBar');
+        const fDiscs = document.getElementById('floatingDiscs');
+        const fRank = document.getElementById('floatingRankText');
+        const fStreak = document.getElementById('floatingStreakText');
+        if (fBar && fDiscs && fRank && fStreak) {
+          const inGame = gameView && !gameView.classList.contains('hidden');
+          fBar.classList.toggle('hidden', !inGame);
+          fDiscs.textContent = '💿 ×' + discs;
+          fRank.textContent = lastEarnedIcon + ' ' + lastEarnedTitle;
+          fStreak.textContent = '🔥' + streak;
+        }
+      }
+      function createSlotButton(label, slotIndex) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full min-h-[42px] px-3 rounded-xl border border-dashed border-amber-400/50 bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 text-xs font-bold inline-flex items-center justify-center gap-1.5';
+        btn.innerHTML = '<i data-lucide="plus-circle" class="w-3.5 h-3.5"></i><span>' + escapeHtml(label) + '</span>';
+        btn.addEventListener('click', function () { handleSlotGuess(slotIndex); });
+        return btn;
+      }
+      function createCardElement(card, highlight) {
+        const col = ERA_COLORS[card.era] || ERA_COLORS['2020–2026'];
+        const el = document.createElement('div');
+        el.className = 'w-full px-4 py-2.5 rounded-xl border flex items-center justify-between gap-3 ' + (highlight ? 'ring-2 ring-amber-400 card-enter-gold' : '');
+        el.style.background = col.bg;
+        el.style.borderColor = col.border;
+        el.innerHTML =
+          '<div class="flex items-baseline gap-2.5">' +
+            '<span class="text-xl font-black text-white tabular-nums">' + card.year + '</span>' +
+            '<span class="text-[11px] font-semibold text-white/80">' + escapeHtml(card.era) + '</span>' +
+          '</div>' +
+          '<div class="text-right min-w-0 max-w-[55%]">' +
+            '<p class="text-[11px] font-bold text-white truncate">' + escapeHtml(card.t || '') + '</p>' +
+            '<p class="text-[10px] text-white/75 truncate">' + escapeHtml(card.a || card.region) + '</p>' +
+          '</div>';
+        return el;
+      }
+      function renderTimeline(isLocked, highlightId) {
+        timelineContainer.innerHTML = '';
+        if (!isLocked) {
+          timelineContainer.appendChild(createSlotButton('Antes de ' + timeline[0].year, 0));
+        }
+        for (let i = 0; i < timeline.length; i++) {
+          timelineContainer.appendChild(createCardElement(timeline[i], highlightId && timeline[i].id === highlightId));
+          if (!isLocked) {
+            if (i < timeline.length - 1) {
+              timelineContainer.appendChild(createSlotButton('Entre ' + timeline[i].year + ' y ' + timeline[i + 1].year, i + 1));
+            } else {
+              timelineContainer.appendChild(createSlotButton('Después de ' + timeline[i].year, timeline.length));
+            }
+          }
+        }
+        refreshIcons();
+      }
+
+      // --- Game Loop ---
+      function startSoloGame() {
+        if (soloNameInput) { playerName = (soloNameInput.value || '').trim(); try { localStorage.setItem(SOLO_NAME_KEY, playerName); } catch (e) {} }
+        if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+        const pool = getFilteredPool();
+        if (pool.length < 4) { showToast('Selecciona más canciones para jugar.', 'error'); return; }
+        const played = loadSoloPlayed();
+        let unseen = pool.filter(function (c) { return !played.has(c.id); });
+        if (unseen.length < 4) {
+          try {
+            const poolIds = new Set(pool.map(function (c) { return c.id; }));
+            const kept = Array.from(played).filter(function (id) { return !poolIds.has(id); });
+            localStorage.setItem(SOLO_PLAYED_KEY, JSON.stringify(kept));
+          } catch (e) {}
+          unseen = pool;
+        }
+        deck = shuffle(unseen);
+        timeline = [deck.pop()];
+        activeCard = null;
+        discs = 3;
+        hits = 0;
+        streak = 0;
+        bestRunStreak = 0;
+        streakProgress = 0;
+        score = 0;
+        eraStats = {};
+        lastBestEraLabel = '';
+        turnResolved = false;
+
+        setupView.classList.add('hidden');
+        gameOverView.classList.add('hidden');
+        gameView.classList.remove('hidden');
+        restartTopBtn.classList.remove('hidden');
+        renderHud(false);
+        nextSong();
+      }
+
+      function nextSong() {
+        if (discs <= 0 || deck.length === 0) {
+          finishSoloGame();
+          return;
+        }
+        turnResolved = false;
+        activeCard = deck.pop();
+        markSoloPlayed(activeCard.id);
+        revealBox.classList.add('hidden');
+        revealedShield.classList.add('hidden');
+        mysteryOverlay.classList.remove('hidden');
+        turnQuickControls.classList.remove('hidden');
+        turnHintText.classList.remove('hidden');
+        renderTimeline(false, null);
+        saveActiveSolo();
+        startYouTubeVideo(activeCard.id);
+      }
+
+      function handleSlotGuess(slotIndex) {
+        if (turnResolved || !activeCard) return;
+        turnResolved = true;
+        stopYouTubeVideo();
+
+        const minYear = slotIndex > 0 ? timeline[slotIndex - 1].year : -Infinity;
+        const maxYear = slotIndex < timeline.length ? timeline[slotIndex].year : Infinity;
+        const isCorrect = activeCard.year >= minYear && activeCard.year <= maxYear;
+        if (!eraStats[activeCard.era]) eraStats[activeCard.era] = { ok: 0, total: 0 };
+        eraStats[activeCard.era].total += 1;
+        if (isCorrect) eraStats[activeCard.era].ok += 1;
+        const eraCol = ERA_COLORS[activeCard.era] || ERA_COLORS['2020–2026'];
+
+        revealBox.style.background = eraCol.bg;
+        revealBox.style.borderColor = eraCol.border;
+        revealBox.style.boxShadow = '0 0 38px -8px ' + eraCol.border;
+        revealYearText.textContent = String(activeCard.year);
+        revealRegionBadge.textContent = activeCard.region;
+        revealSongTitle.textContent = activeCard.t || 'Canción';
+        revealAuthorText.textContent = activeCard.a || 'YouTube';
+
+        let gainedDisc = false;
+        if (isCorrect) {
+          timeline.splice(slotIndex, 0, activeCard);
+          hits += 1;
+          streak += 1;
+          if (streak > bestRunStreak) bestRunStreak = streak;
+          const ptsEarned = 100 * streak;
+          score += ptsEarned;
+          const newTier = getDynamicTier(hits);
+          streakProgress += 1;
+          if (streakProgress >= newTier.streakReq) {
+            streakProgress = 0;
+            discs += 1;
+            gainedDisc = true;
+            setTimeout(playDiscGainSound, 180);
+          }
+          const ms = MILESTONES.find(function (m) { return m.hits === hits; });
+          if (ms) {
+            triggerMilestoneEffect(ms);
+          } else {
+            playHitSound(false);
+            if (navigator.vibrate) { try { navigator.vibrate([60, 30, 100]); } catch (e) {} }
+            if (typeof window.confetti === 'function') {
+              window.confetti({ particleCount: 55, spread: 70, origin: { y: 0.6 } });
+            }
+          }
+          const tie = (slotIndex > 0 && timeline[slotIndex].year === timeline[slotIndex - 1].year) ||
+                      (slotIndex < timeline.length - 1 && timeline[slotIndex].year === timeline[slotIndex + 1].year);
+          revealVerdictBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-500 text-zinc-950';
+          revealVerdictBadge.textContent = tie ? '✓ ¡EMPATE DE AÑO!' : '✓ ¡ACIERTO!';
+          revealPointsNote.textContent = '+' + ptsEarned + ' pts (racha ×' + streak + ')' + (gainedDisc ? ' · 💿 ¡+1 disco recuperado!' : '');
+          var unlockedMs = !!ms;
+        } else {
+          discs = Math.max(0, discs - 1);
+          streak = 0;
+          streakProgress = 0;
+          playDiscLostSound();
+          if (gameView) {
+            gameView.classList.remove('shake-active');
+            void gameView.offsetWidth;
+            gameView.classList.add('shake-active');
+          }
+          if (navigator.vibrate) { try { navigator.vibrate([200, 70, 220]); } catch (e) {} }
+          revealVerdictBadge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-500 text-white';
+          revealVerdictBadge.textContent = '✗ No era ahí';
+          revealPointsNote.textContent = discs > 0 ? ('Te queda' + (discs === 1 ? '' : 'n') + ' ' + discs + ' disco' + (discs === 1 ? '' : 's')) : 'Sin discos restantes — ver tu resultado';
+          var unlockedMs = false;
+        }
+
+        mysteryOverlay.classList.add('hidden');
+        revealedShield.classList.remove('hidden');
+        turnQuickControls.classList.add('hidden');
+        turnHintText.classList.add('hidden');
+        revealBox.classList.remove('hidden');
+        renderHud(gainedDisc);
+        renderTimeline(true, isCorrect ? activeCard.id : null);
+        saveActiveSolo();
+        if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+        const isOver = discs <= 0 || deck.length === 0;
+        if (isOver) {
+          finishSoloGame();
+          return;
+        }
+        const delayMs = unlockedMs ? 3600 : 2200;
+        if (autoNextStatus) {
+          autoNextStatus.textContent = 'Siguiente canción en ' + (delayMs / 1000).toFixed(1).replace('.0', '') + ' s…';
+        }
+        autoNextTimer = setTimeout(function () {
+          autoNextTimer = null;
+          if (gameView.classList.contains('hidden')) return;
+          nextSong();
+        }, delayMs);
+      }
+
+      function computeBestEra() {
+        let best = null;
+        Object.keys(eraStats).forEach(function (era) {
+          const st = eraStats[era];
+          if (!st || st.ok === 0) return;
+          const pct = st.ok / st.total;
+          if (!best || pct > best.pct || (pct === best.pct && st.ok > best.ok)) {
+            best = { era: era, ok: st.ok, total: st.total, pct: pct };
+          }
+        });
+        return best ? (best.era + ' (' + best.ok + '/' + best.total + ')') : '';
+      }
+
+      function buildInviteUrl() {
+        const params = new URLSearchParams();
+        if (hits > 0) params.set('aciertos', String(hits));
+        if (bestRunStreak > 0) params.set('racha', String(bestRunStreak));
+        if (playerName) params.set('de', playerName.slice(0, 20));
+        const qs = params.toString();
+        return qs ? (SOLO_URL + '?' + qs) : buildInviteUrl();
+      }
+
+      function renderPlaqueShowcase() {
+        const box = document.getElementById('plaqueShowcase');
+        if (!box) return;
+        const rec = loadRecord();
+        const bestH = rec.bestHits || 0;
+        box.innerHTML = '';
+        DISC_COLLECTION.forEach(function (t) {
+          const on = bestH >= t.hits;
+          const el = document.createElement('div');
+          el.className = 'rounded-lg border px-2.5 py-1.5 text-[10px] font-bold truncate ' +
+            (on ? t.cls : 'border-white/10 bg-zinc-950/70 text-zinc-500 opacity-60');
+          el.textContent = (on ? t.icon : '🔒') + ' ' + t.name + ' (' + t.hits + ')';
+          box.appendChild(el);
+        });
+      }
+
+      function checkIncomingChallenge() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const targetHits = parseInt(params.get('aciertos'), 10);
+          if (!targetHits || targetHits <= 0) return;
+          const targetStreak = parseInt(params.get('racha'), 10) || 0;
+          const from = (params.get('de') || '').trim().slice(0, 22);
+          const banner = document.getElementById('challengeBanner');
+          const txt = document.getElementById('challengeBannerText');
+          if (!banner || !txt) return;
+          const who = from ? ('¡' + from + ' te retó a superar ') : '¡Te retaron a superar ';
+          txt.textContent = who + targetHits + ' aciertos' + (targetStreak > 0 ? (' y racha de ' + targetStreak) : '') + '!';
+          banner.classList.remove('hidden');
+        } catch (e) {}
+      }
+
+      function finishSoloGame() {
+        if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+        stopYouTubeVideo();
+        gameView.classList.add('hidden');
+        gameOverView.classList.remove('hidden');
+        const _fb = document.getElementById('floatingHudBar'); if (_fb) _fb.classList.add('hidden');
+        const prev = loadRecord();
+        const isNewRecord = hits > (prev.bestHits || 0) || score > (prev.bestScore || 0) || bestRunStreak > (prev.bestStreak || 0);
+        clearActiveSolo();
+        const unlockedSet = new Set(Array.isArray(prev.unlockedHits) ? prev.unlockedHits : []);
+        MILESTONES.forEach(function (m) { if (hits >= m.hits) unlockedSet.add(m.hits); });
+        saveRecord({
+          bestHits: Math.max(hits, prev.bestHits || 0),
+          bestStreak: Math.max(bestRunStreak, prev.bestStreak || 0),
+          bestScore: Math.max(score, prev.bestScore || 0),
+          bestTitle: hits >= (prev.bestHits || 0) ? (lastEarnedIcon + ' ' + lastEarnedTitle) : prev.bestTitle,
+          unlockedHits: Array.from(unlockedSet),
+          lastRun: {
+            name: playerName,
+            hits: hits,
+            bestStreak: bestRunStreak,
+            score: score,
+            title: lastEarnedTitle,
+            icon: lastEarnedIcon
+          }
+        });
+        document.getElementById('endTrophyIcon').textContent = lastEarnedIcon;
+        document.getElementById('endTitleText').textContent = (playerName ? (playerName + ' · ') : '') + lastEarnedTitle;
+        const nxt = getNextMilestone(hits);
+        let flavorLine = '';
+        if (hits <= 2) {
+          flavorLine = '¡Se apagaron los 3 discos! Casi llegas a 🎵 Primer Compás — una más y lo logras.';
+        } else if (hits <= 19) {
+          flavorLine = '¡Buen oído! Ya demostraste memoria musical, pero el siguiente título está a nada.';
+        } else if (hits <= 49) {
+          flavorLine = '¡Qué nivel! Muy pocos llegan tan lejos sin perder sus 3 discos.';
+        } else {
+          flavorLine = '¡Nivel épico! Dominaste décadas enteras de música.';
+        }
+        document.getElementById('endSubtitleText').textContent = nxt
+          ? (flavorLine + ' Te faltaron ' + (nxt.hits - hits) + ' aciertos para ' + nxt.icon + ' ' + nxt.title + '.')
+          : (flavorLine + ' ¡Completaste todos los títulos de Escucha Era!');
+        document.getElementById('newRecordPill').classList.toggle('hidden', !isNewRecord);
+        document.getElementById('endHitsText').textContent = String(hits);
+        document.getElementById('endStreakText').textContent = String(bestRunStreak);
+        document.getElementById('endScoreText').textContent = String(score);
+        lastBestEraLabel = computeBestEra();
+        const bestEraEl = document.getElementById('endBestEraText');
+        if (bestEraEl) {
+          if (lastBestEraLabel) {
+            bestEraEl.textContent = '🎯 Tu mejor década: ' + lastBestEraLabel;
+            bestEraEl.classList.remove('hidden');
+          } else {
+            bestEraEl.classList.add('hidden');
+          }
+        }
+        renderPlaqueShowcase();
+        renderRecordSummary();
+        refreshIcons();
+        try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); }
+        cachedShareBlob = null;
+        cachedShareFile = null;
+        generateShareCardBlob().then(function (blob) {
+          if (!blob) return;
+          cachedShareBlob = blob;
+          try { cachedShareFile = new File([blob], 'escucha-era-resultado.png', { type: 'image/png' }); } catch (e) {}
+          const prevImg = document.getElementById('endSharePreviewImg');
+          if (!prevImg) return;
+          if (prevImg.dataset.objUrl) {
+            try { URL.revokeObjectURL(prevImg.dataset.objUrl); } catch (e) {}
+          }
+          const url = URL.createObjectURL(blob);
+          prevImg.dataset.objUrl = url;
+          prevImg.src = url;
+          prevImg.classList.remove('hidden');
+        });
+      }
+
+      function buildShareText() {
+        const who = playerName ? ('¡' + playerName + ' logró ') : 'Logré ';
+        return '🎧🔥 *¡Reto musical desbloqueado en Escucha Era!*\n' +
+          who + '*' + hits + ' aciertos*, racha de *' + bestRunStreak + '* y el título *' + lastEarnedIcon + ' ' + lastEarnedTitle + '* con *' + score.toLocaleString('es-MX') + ' pts*.\n' +
+          '¿Crees saber más de música que yo? 😏\n\n' +
+          '👉 Intenta superarme gratis (sin descargar nada):\n' + buildInviteUrl();
+      }
+
+      async function copyShareText(note) {
+        const txt = buildShareText();
+        try {
+          await navigator.clipboard.writeText(txt);
+          showToast(note || 'Resultado copiado para compartir.', 'success');
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = txt;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand('copy'); showToast(note || 'Resultado copiado.', 'success'); } catch (err) {}
+          ta.remove();
+        }
+      }
+
+      // --- Events ---
+      document.querySelectorAll('.region-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          selectedRegion = btn.getAttribute('data-region') || 'ALL';
+          document.querySelectorAll('.region-btn').forEach(function (b) {
+            const on = b === btn;
+            b.className = 'region-btn min-h-[40px] rounded-xl text-xs font-bold border ' +
+              (on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300');
+          });
+          updateFilteredCount();
+        });
+      });
+      startSoloBtn.addEventListener('click', startSoloGame);
+      playAgainBtn.addEventListener('click', startSoloGame);
+      document.getElementById('backToSetupBtn').addEventListener('click', function () {
+        stopYouTubeVideo();
+        gameOverView.classList.add('hidden');
+        restartTopBtn.classList.add('hidden');
+        setupView.classList.remove('hidden');
+        const _fb = document.getElementById('floatingHudBar'); if (_fb) _fb.classList.add('hidden');
+        renderRecordSummary();
+        renderTitleLadder();
+      });
+      restartTopBtn.addEventListener('click', function () {
+        if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
+        clearActiveSolo();
+        stopYouTubeVideo();
+        gameView.classList.add('hidden');
+        gameOverView.classList.add('hidden');
+        restartTopBtn.classList.add('hidden');
+        setupView.classList.remove('hidden');
+        const _fb = document.getElementById('floatingHudBar'); if (_fb) _fb.classList.add('hidden');
+        renderRecordSummary();
+      });
+      forcePlayBtn.addEventListener('click', function () {
+        if (!activeCard || turnResolved) return;
+        if (ytPlayer && typeof ytPlayer.seekTo === 'function' && lastRequestedVideoId === activeCard.id) {
+          try {
+            ytPlayer.seekTo(0, true);
+            if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+            if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+            if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+            vinylDisc.classList.remove('vinyl-paused', 'vinyl-loading-ring');
+            vinylDisc.classList.add('vinyl-live-glow');
+            mysteryEqualizer.classList.remove('eq-paused');
+            startVolumeGuard();
+            schedulePlaybackWatchdog(activeCard.id);
+            mysteryStatusTitle.textContent = '¡Sonando desde el inicio!';
+            showToast('Canción recargada desde 0:00', 'info');
+            return;
+          } catch (e) {}
+        }
+        startYouTubeVideo(activeCard.id, true);
+      });
+      skip10Btn.addEventListener('click', function () {
+        if (!activeCard || turnResolved) return;
+        if (ytPlayer && typeof ytPlayer.getCurrentTime === 'function' && typeof ytPlayer.seekTo === 'function') {
+          try {
+            ytPlayer.seekTo((ytPlayer.getCurrentTime() || 0) + 10, true);
+            if (typeof ytPlayer.unMute === 'function') ytPlayer.unMute();
+            if (typeof ytPlayer.setVolume === 'function') ytPlayer.setVolume(100);
+            if (typeof ytPlayer.playVideo === 'function') ytPlayer.playVideo();
+            startVolumeGuard();
+            schedulePlaybackWatchdog(activeCard.id);
+            showToast('Adelantado +10 s', 'info');
+            return;
+          } catch (e) {}
+        }
+        startYouTubeVideo(activeCard.id);
+      });
+
+
+      // --- Shareable PNG Result Card (1080x1350) ---
+      const DISC_COLLECTION = [
+        { hits: 3,   icon: '🥉', label: 'DISCO DE BRONCE',        name: 'Disco de Bronce',        cls: 'border-orange-400/50 bg-orange-950/50 text-orange-200',  accent: '#fdba74', rim: '#fed7aa', center: '#c2410c', glow: 'rgba(251, 146, 60, 0.30)', frame: 'rgba(251, 146, 60, 0.58)', discGrad: ['#2c1206', '#7c2d12', '#c2410c', '#fdba74'] },
+        { hits: 7,   icon: '🥈', label: 'DISCO DE PLATA',         name: 'Disco de Plata',         cls: 'border-slate-300/50 bg-slate-800/60 text-slate-100',     accent: '#cbd5e1', rim: '#e2e8f0', center: '#64748b', glow: 'rgba(203, 213, 225, 0.28)', frame: 'rgba(203, 213, 225, 0.55)', discGrad: ['#18181b', '#3f3f46', '#94a3b8', '#e2e8f0'] },
+        { hits: 12,  icon: '🥇', label: 'DISCO DE ORO',           name: 'Disco de Oro',           cls: 'border-amber-400/60 bg-amber-950/60 text-amber-200',     accent: '#fbbf24', rim: '#fef08a', center: '#d97706', glow: 'rgba(251, 191, 36, 0.34)', frame: 'rgba(251, 191, 36, 0.65)', discGrad: ['#451a03', '#b45309', '#f59e0b', '#fef08a'] },
+        { hits: 20,  icon: '🏆', label: 'DISCO DE PLATINO',       name: 'Disco de Platino',       cls: 'border-zinc-200/60 bg-zinc-800/80 text-white',           accent: '#e2e8f0', rim: '#f8fafc', center: '#94a3b8', glow: 'rgba(226, 232, 240, 0.32)', frame: 'rgba(226, 232, 240, 0.62)', discGrad: ['#1e293b', '#475569', '#cbd5e1', '#f8fafc'] },
+        { hits: 30,  icon: '❇️', label: 'DISCO DE ESMERALDA',     name: 'Disco de Esmeralda',     cls: 'border-emerald-400/60 bg-emerald-950/60 text-emerald-200', accent: '#34d399', rim: '#a7f3d0', center: '#059669', glow: 'rgba(52, 211, 153, 0.34)', frame: 'rgba(52, 211, 153, 0.62)', discGrad: ['#022c22', '#065f46', '#10b981', '#a7f3d0'] },
+        { hits: 45,  icon: '💎', label: 'DISCO DE DIAMANTE',      name: 'Disco de Diamante',      cls: 'border-sky-300/60 bg-sky-950/60 text-sky-100',           accent: '#7dd3fc', rim: '#e0f2fe', center: '#0284c7', glow: 'rgba(125, 211, 252, 0.34)', frame: 'rgba(125, 211, 252, 0.65)', discGrad: ['#0c4a6e', '#0369a1', '#38bdf8', '#e0f2fe'] },
+        { hits: 65,  icon: '♦️', label: 'DISCO DE DIAMANTE ROJO', name: 'Disco de Diamante Rojo', cls: 'border-red-400/60 bg-red-950/60 text-red-200',           accent: '#f87171', rim: '#fecaca', center: '#dc2626', glow: 'rgba(248, 113, 113, 0.36)', frame: 'rgba(248, 113, 113, 0.68)', discGrad: ['#450a0a', '#991b1b', '#ef4444', '#fecaca'] },
+        { hits: 85,  icon: '🔥', label: 'DISCO DE RUBÍ',          name: 'Disco de Rubí',          cls: 'border-rose-400/60 bg-rose-950/65 text-rose-200',        accent: '#fb7185', rim: '#ffe4e6', center: '#be123c', glow: 'rgba(251, 113, 133, 0.36)', frame: 'rgba(251, 113, 133, 0.68)', discGrad: ['#4c0519', '#9f1239', '#e11d48', '#fda4af'] },
+        { hits: 110, icon: '💠', label: 'DISCO DE DIAMANTE AZUL', name: 'Disco de Diamante Azul', cls: 'border-blue-400/60 bg-blue-950/65 text-blue-200',        accent: '#60a5fa', rim: '#dbeafe', center: '#2563eb', glow: 'rgba(96, 165, 250, 0.38)', frame: 'rgba(96, 165, 250, 0.70)', discGrad: ['#172554', '#1d4ed8', '#3b82f6', '#bfdbfe'] },
+        { hits: 150, icon: '👑', label: 'DISCO DE LEYENDA',       name: 'Disco de Leyenda',       cls: 'border-yellow-300/75 bg-amber-950/75 text-yellow-200',   accent: '#fde047', rim: '#fef9c3', center: '#ca8a04', glow: 'rgba(253, 224, 71, 0.42)', frame: 'rgba(253, 224, 71, 0.80)', discGrad: ['#3b0764', '#b45309', '#f59e0b', '#fef08a'] }
+      ];
+
+      function getRecordCertification(h) {
+        let cert = { label: 'DISCO DE VINILO', accent: '#fbbf24', rim: '#a1a1aa', center: '#f59e0b', glow: 'rgba(245, 158, 11, 0.22)', frame: 'rgba(251, 191, 36, 0.42)', discGrad: ['#09090b', '#18181b', '#27272a', '#3f3f46'] };
+        for (let i = 0; i < DISC_COLLECTION.length; i++) {
+          if (h >= DISC_COLLECTION[i].hits) cert = DISC_COLLECTION[i];
+        }
+        return cert;
+      }
+
+      function generateShareCardBlob() {
+        return new Promise(function (resolve) {
+          try {
+            const cert = getRecordCertification(hits);
+            const canvas = document.createElement('canvas');
+            canvas.width = 1080;
+            canvas.height = 1350;
+            const ctx = canvas.getContext('2d');
+
+            // Deep studio plaque background
+            const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+            bg.addColorStop(0, '#070709');
+            bg.addColorStop(0.5, '#121216');
+            bg.addColorStop(1, '#070709');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 1080, 1350);
+
+            // Metallic ambient glow
+            const glow = ctx.createRadialGradient(540, 395, 50, 540, 395, 520);
+            glow.addColorStop(0, cert.glow);
+            glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, 1080, 1350);
+
+            // Plaque double frame
+            ctx.strokeStyle = cert.frame;
+            ctx.lineWidth = 5;
+            if (ctx.roundRect) {
+              ctx.beginPath(); ctx.roundRect(48, 48, 984, 1254, 48); ctx.stroke();
+              ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+              ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.roundRect(66, 66, 948, 1218, 38); ctx.stroke();
+            } else {
+              ctx.strokeRect(48, 48, 984, 1254);
+            }
+
+            // Header brand + certification plaque title
+            ctx.textAlign = 'center';
+            ctx.fillStyle = cert.accent;
+            ctx.font = '800 32px Inter, system-ui, sans-serif';
+            ctx.fillText('ESCUCHA ERA · MODO SOLITARIO', 540, 138);
+
+            // Certified pill
+            ctx.fillStyle = 'rgba(255,255,255,0.06)';
+            ctx.strokeStyle = cert.frame;
+            ctx.lineWidth = 2;
+            if (ctx.roundRect) {
+              ctx.beginPath(); ctx.roundRect(210, 162, 660, 50, 25); ctx.fill(); ctx.stroke();
+            }
+            ctx.fillStyle = cert.rim;
+            ctx.font = '800 23px Inter, system-ui, sans-serif';
+            ctx.fillText('✦ ' + cert.label + ' ✦', 540, 196);
+
+            // Metallic certified disc illustration
+            const discG = ctx.createLinearGradient(390, 250, 690, 550);
+            discG.addColorStop(0, cert.discGrad[0]);
+            discG.addColorStop(0.35, cert.discGrad[1]);
+            discG.addColorStop(0.68, cert.discGrad[2]);
+            discG.addColorStop(1, cert.discGrad[3]);
+
+            ctx.beginPath();
+            ctx.arc(540, 402, 152, 0, Math.PI * 2);
+            ctx.fillStyle = discG;
+            ctx.fill();
+            ctx.lineWidth = 7;
+            ctx.strokeStyle = cert.rim;
+            ctx.stroke();
+
+            // Grooves
+            [132, 114, 96, 80].forEach(function (r) {
+              ctx.beginPath();
+              ctx.arc(540, 402, r, 0, Math.PI * 2);
+              ctx.lineWidth = 2;
+              ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+              ctx.stroke();
+            });
+
+            // Light sheen reflection arc across the disc
+            ctx.beginPath();
+            ctx.arc(540, 402, 138, -Math.PI * 0.8, -Math.PI * 0.25);
+            ctx.lineWidth = 10;
+            ctx.strokeStyle = 'rgba(255,255,255,0.25)';
+            ctx.stroke();
+
+            // Center label
+            ctx.beginPath();
+            ctx.arc(540, 402, 56, 0, Math.PI * 2);
+            ctx.fillStyle = cert.center;
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = cert.rim;
+            ctx.stroke();
+
+            ctx.font = '62px sans-serif';
+            ctx.fillText(lastEarnedIcon || '🎵', 540, 424);
+
+            // Earned Title
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 56px Inter, system-ui, sans-serif';
+            ctx.fillText(lastEarnedTitle || 'Principiante', 540, 622);
+
+            ctx.fillStyle = cert.accent;
+            ctx.font = '700 24px Inter, system-ui, sans-serif';
+            ctx.fillText(hits >= 150 ? '🏆 ¡RETO COMPLETADO! · TÍTULO MÁXIMO' : 'CERTIFICADO A', 540, 668);
+
+            if (playerName) {
+              ctx.fillStyle = '#ffffff';
+              ctx.font = '800 34px Inter, system-ui, sans-serif';
+              ctx.fillText('— ' + playerName.toUpperCase() + ' —', 540, 714);
+            }
+
+            // 3 Stat Cards
+            const stats = [
+              { label: 'ACIERTOS', val: String(hits), col: '#ffffff' },
+              { label: 'MEJOR RACHA', val: String(bestRunStreak), col: cert.accent },
+              { label: 'PUNTAJE', val: score.toLocaleString('es-MX'), col: '#34d399' }
+            ];
+            stats.forEach(function (st, idx) {
+              const x = 104 + idx * 296;
+              const y = 752;
+              ctx.fillStyle = 'rgba(24, 24, 27, 0.92)';
+              ctx.strokeStyle = cert.frame;
+              ctx.lineWidth = 2;
+              if (ctx.roundRect) {
+                ctx.beginPath(); ctx.roundRect(x, y, 276, 210, 28); ctx.fill(); ctx.stroke();
+              } else {
+                ctx.fillRect(x, y, 276, 210); ctx.strokeRect(x, y, 276, 210);
+              }
+              ctx.fillStyle = st.col;
+              ctx.font = '900 60px Inter, system-ui, sans-serif';
+              ctx.fillText(st.val, x + 138, y + 112);
+              ctx.fillStyle = '#a1a1aa';
+              ctx.font = '700 22px Inter, system-ui, sans-serif';
+              ctx.fillText(st.label, x + 138, y + 162);
+            });
+
+            // CTA
+            ctx.fillStyle = '#f4f4f5';
+            ctx.font = '700 34px Inter, system-ui, sans-serif';
+            ctx.fillText('¿Crees saber más de música que yo?', 540, 1084);
+            ctx.fillStyle = cert.accent;
+            ctx.font = '800 28px Inter, system-ui, sans-serif';
+            ctx.fillText('Juega gratis y sin descargar nada:', 540, 1134);
+
+            // URL pill
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.06)';
+            ctx.strokeStyle = cert.frame;
+            ctx.lineWidth = 2;
+            if (ctx.roundRect) {
+              ctx.beginPath(); ctx.roundRect(114, 1166, 852, 72, 36); ctx.fill(); ctx.stroke();
+            } else {
+              ctx.fillRect(114, 1166, 852, 72); ctx.strokeRect(114, 1166, 852, 72);
+            }
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 26px Inter, system-ui, sans-serif';
+            ctx.fillText('antonsimal.github.io/Escucha-Era/', 540, 1206);
+            const _d = new Date();
+            const dateStr = String(_d.getDate()).padStart(2, '0') + '/' + String(_d.getMonth() + 1).padStart(2, '0') + '/' + _d.getFullYear();
+            ctx.fillStyle = '#a1a1aa';
+            ctx.font = '600 21px Inter, system-ui, sans-serif';
+            const metaLine = (lastBestEraLabel ? ('Mejor era: ' + lastBestEraLabel + '  ·  ') : '') + 'Certificado el ' + dateStr;
+            ctx.fillText(metaLine, 540, 1264);
+
+            canvas.toBlob(function (blob) { resolve(blob); }, 'image/png');
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function shareResultWithImage(platformNote) {
+        const clean = buildShareText().replace(/[*_]/g, '');
+        // 1. Synchronous native share sheet using pre-cached File (keeps user gesture alive!)
+        if (cachedShareFile && navigator.share) {
+          try {
+            if (!navigator.canShare || navigator.canShare({ files: [cachedShareFile] })) {
+              await navigator.share({ files: [cachedShareFile], title: 'Escucha Era Solitario', text: clean });
+              return;
+            }
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        // 2. Fallback: copy PNG image to clipboard (paste straight into WhatsApp/IG/FB without gallery!)
+        const blob = cachedShareBlob || await generateShareCardBlob();
+        if (blob && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+          try {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('¡Imagen copiada! Solo presiona Pegar en tu chat o historia.', 'success');
+            return;
+          } catch (e) {}
+        }
+        // 3. Final fallback: download PNG + copy text
+        if (blob) {
+          try {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'escucha-era-resultado.png';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          } catch (e) {}
+        }
+        await copyShareText(platformNote || '¡Resultado y enlace copiados!');
+      }
+
+
+      function generateCollectionCardBlob() {
+        return new Promise(function (resolve) {
+          try {
+            const rec = loadRecord();
+            const bestH = rec.bestHits || 0;
+            const whoName = (playerName || (rec.lastRun && rec.lastRun.name) || '').trim();
+            const unlockedCount = DISC_COLLECTION.filter(function (d) { return bestH >= d.hits; }).length;
+
+            const canvas = document.createElement('canvas');
+            canvas.width = 1080;
+            canvas.height = 1350;
+            const ctx = canvas.getContext('2d');
+
+            // Studio dark background
+            const bg = ctx.createLinearGradient(0, 0, 1080, 1350);
+            bg.addColorStop(0, '#070709');
+            bg.addColorStop(0.5, '#121216');
+            bg.addColorStop(1, '#070709');
+            ctx.fillStyle = bg;
+            ctx.fillRect(0, 0, 1080, 1350);
+
+            const glow = ctx.createRadialGradient(540, 220, 40, 540, 220, 520);
+            glow.addColorStop(0, 'rgba(251, 191, 36, 0.24)');
+            glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = glow;
+            ctx.fillRect(0, 0, 1080, 1350);
+
+            // Outer frame
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.5)';
+            ctx.lineWidth = 4;
+            if (ctx.roundRect) {
+              ctx.beginPath(); ctx.roundRect(44, 44, 992, 1262, 44); ctx.stroke();
+            } else {
+              ctx.strokeRect(44, 44, 992, 1262);
+            }
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '800 30px Inter, system-ui, sans-serif';
+            ctx.fillText('ESCUCHA ERA · COLECCIÓN DE DISCOS', 540, 118);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 46px Inter, system-ui, sans-serif';
+            ctx.fillText(whoName ? ('VITRINA DE ' + whoName.toUpperCase()) : 'MI VITRINA MUSICAL', 540, 174);
+
+            ctx.fillStyle = '#34d399';
+            ctx.font = '800 26px Inter, system-ui, sans-serif';
+            ctx.fillText(unlockedCount + ' / ' + DISC_COLLECTION.length + ' DISCOS DESBLOQUEADOS  ·  RÉCORD: ' + bestH + ' ACIERTOS', 540, 218);
+
+            // 2 columns x 5 rows grid
+            const cardW = 468;
+            const cardH = 162;
+            const gapX = 24;
+            const gapY = 20;
+            const startX = 60;
+            const startY = 258;
+
+            DISC_COLLECTION.forEach(function (d, idx) {
+              const col = idx % 2;
+              const row = Math.floor(idx / 2);
+              const x = startX + col * (cardW + gapX);
+              const y = startY + row * (cardH + gapY);
+              const on = bestH >= d.hits;
+
+              ctx.fillStyle = on ? 'rgba(24, 24, 27, 0.96)' : 'rgba(18, 18, 22, 0.65)';
+              ctx.strokeStyle = on ? d.frame : 'rgba(255, 255, 255, 0.08)';
+              ctx.lineWidth = on ? 3 : 2;
+              if (ctx.roundRect) {
+                ctx.beginPath(); ctx.roundRect(x, y, cardW, cardH, 24); ctx.fill(); ctx.stroke();
+              } else {
+                ctx.fillRect(x, y, cardW, cardH); ctx.strokeRect(x, y, cardW, cardH);
+              }
+
+              // Mini disc circle
+              const cx = x + 76;
+              const cy = y + cardH / 2;
+              if (on) {
+                const dg = ctx.createLinearGradient(cx - 48, cy - 48, cx + 48, cy + 48);
+                dg.addColorStop(0, d.discGrad[0]);
+                dg.addColorStop(0.5, d.discGrad[2]);
+                dg.addColorStop(1, d.discGrad[3]);
+                ctx.fillStyle = dg;
+                ctx.strokeStyle = d.rim;
+              } else {
+                ctx.fillStyle = '#18181b';
+                ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+              }
+              ctx.beginPath();
+              ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.lineWidth = 3;
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+              ctx.fillStyle = on ? d.center : '#27272a';
+              ctx.fill();
+
+              ctx.font = '30px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.fillText(on ? d.icon : '🔒', cx, cy + 10);
+
+              // Label text
+              ctx.textAlign = 'left';
+              ctx.fillStyle = on ? '#ffffff' : '#71717a';
+              ctx.font = '800 24px Inter, system-ui, sans-serif';
+              ctx.fillText(d.name, x + 146, y + 70);
+
+              ctx.fillStyle = on ? d.accent : '#52525b';
+              ctx.font = '700 20px Inter, system-ui, sans-serif';
+              ctx.fillText(on ? ('✓ Desbloqueado (' + d.hits + ')') : ('Meta: ' + d.hits + ' aciertos'), x + 146, y + 108);
+            });
+
+            // Footer invite
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#f4f4f5';
+            ctx.font = '700 28px Inter, system-ui, sans-serif';
+            ctx.fillText('¿Cuántos discos puedes desbloquear tú?', 540, 1192);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.06)';
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.45)';
+            ctx.lineWidth = 2;
+            if (ctx.roundRect) {
+              ctx.beginPath(); ctx.roundRect(114, 1212, 852, 62, 31); ctx.fill(); ctx.stroke();
+            }
+            ctx.fillStyle = '#fef08a';
+            ctx.font = '700 24px Inter, system-ui, sans-serif';
+            ctx.fillText('antonsimal.github.io/Escucha-Era/', 540, 1252);
+
+            canvas.toBlob(function (blob) { resolve(blob); }, 'image/png');
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      const shareCollectionBtn = document.getElementById('shareCollectionBtn');
+      if (shareCollectionBtn) {
+        shareCollectionBtn.addEventListener('click', async function () {
+          const rec = loadRecord();
+          const bestH = rec.bestHits || 0;
+          const unlockedCount = DISC_COLLECTION.filter(function (d) { return bestH >= d.hits; }).length;
+          const who = (playerName || (rec.lastRun && rec.lastRun.name) || '').trim();
+          const txt = '💿🏆 ¡' + (who ? (who + ' lleva ') : 'Llevo ') + unlockedCount + '/10 discos certificados en Escucha Era Solitario (récord: ' + bestH + ' aciertos)!\n¿Puedes completar la colección?\n' + SOLO_URL;
+          const blob = await generateCollectionCardBlob();
+          if (blob) {
+            const file = new File([blob], 'escucha-era-coleccion.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+              try {
+                await navigator.share({ files: [file], title: 'Mi colección — Escucha Era', text: txt });
+                return;
+              } catch (e) {
+                if (e && e.name === 'AbortError') return;
+              }
+            }
+            if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+              try {
+                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+                showToast('¡Colección copiada! Solo presiona Pegar en tu chat o historia.', 'success');
+                return;
+              } catch (e) {}
+            }
+            try {
+              const url = URL.createObjectURL(blob);
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'escucha-era-coleccion.png';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+              setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+            } catch (e) {}
+          }
+          try { await navigator.clipboard.writeText(txt); } catch (e) {}
+          showToast('¡Imagen de tu colección lista y enlace copiado!', 'success');
+        });
+      }
+
+      // Share last run screenshot straight from setup screen
+      const shareLastRunBtn = document.getElementById('shareLastRunBtn');
+      if (shareLastRunBtn) {
+        shareLastRunBtn.addEventListener('click', async function () {
+          const r = loadRecord();
+          if (!r.lastRun) return;
+          const bak = { hits: hits, bestRunStreak: bestRunStreak, score: score, lastEarnedTitle: lastEarnedTitle, lastEarnedIcon: lastEarnedIcon };
+          if (r.lastRun.name) playerName = r.lastRun.name;
+          hits = r.lastRun.hits || 0;
+          bestRunStreak = r.lastRun.bestStreak || 0;
+          score = r.lastRun.score || 0;
+          lastEarnedTitle = r.lastRun.title || 'Principiante';
+          lastEarnedIcon = r.lastRun.icon || '🎵';
+          await shareResultWithImage('¡Imagen de tu última partida descargada y enlace copiado!');
+          hits = bak.hits; bestRunStreak = bak.bestRunStreak; score = bak.score; lastEarnedTitle = bak.lastEarnedTitle; lastEarnedIcon = bak.lastEarnedIcon;
+        });
+      }
+
+      // Sharing buttons (with PNG card support)
+      document.getElementById('shareWhatsAppBtn').addEventListener('click', async function () {
+        if (cachedShareFile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [cachedShareFile] }))) {
+          try {
+            await navigator.share({ files: [cachedShareFile], title: 'Escucha Era Solitario', text: buildShareText().replace(/[*_]/g, '') });
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        window.open('https://wa.me/?text=' + encodeURIComponent(buildShareText()), '_blank', 'noopener,noreferrer');
+      });
+      document.getElementById('shareFacebookBtn').addEventListener('click', async function () {
+        if (cachedShareFile && navigator.share && (!navigator.canShare || navigator.canShare({ files: [cachedShareFile] }))) {
+          try {
+            await navigator.share({ files: [cachedShareFile], title: 'Escucha Era Solitario', text: buildShareText().replace(/[*_]/g, '') });
+            return;
+          } catch (e) {
+            if (e && e.name === 'AbortError') return;
+          }
+        }
+        const quote = buildShareText().replace(/[*_]/g, '');
+        window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(SOLO_URL) + '&quote=' + encodeURIComponent(quote), '_blank', 'noopener,noreferrer');
+      });
+      document.getElementById('shareInstagramBtn').addEventListener('click', function () {
+        shareResultWithImage('¡Imagen descargada y texto copiado para tu historia de Instagram!');
+      });
+      document.getElementById('nativeShareBtn').addEventListener('click', function () {
+        shareResultWithImage('¡Imagen descargada y enlace de invitación copiado!');
+      });
+
+      // Rules modal
+      const rulesModal = document.getElementById('rulesModal');
+      document.getElementById('rulesBtn').addEventListener('click', function () { rulesModal.classList.remove('hidden'); refreshIcons(); });
+      document.getElementById('closeRulesBtn').addEventListener('click', function () { rulesModal.classList.add('hidden'); });
+      document.getElementById('closeRulesFooterBtn').addEventListener('click', function () { rulesModal.classList.add('hidden'); });
+      rulesModal.addEventListener('click', function (e) { if (e.target === rulesModal) rulesModal.classList.add('hidden'); });
+
+      // Offline Banner
+      const offlineBanner = document.getElementById('offlineBanner');
+      function updateOffline() {
+        if (navigator.onLine === false) { offlineBanner.classList.remove('hidden'); refreshIcons(); }
+        else offlineBanner.classList.add('hidden');
+      }
+      window.addEventListener('offline', updateOffline);
+      window.addEventListener('online', updateOffline);
+      updateOffline();
+
+      // Background audio guard + Wake Lock
+      let wakeLockSentinel = null;
+      async function requestWakeLock() {
+        if (!('wakeLock' in navigator) || !navigator.wakeLock) return;
+        try {
+          if (wakeLockSentinel && !wakeLockSentinel.released) return;
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', function () { wakeLockSentinel = null; });
+        } catch (e) {}
+      }
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible') requestWakeLock();
+        else stopYouTubeVideo();
+      });
+      window.addEventListener('pagehide', stopYouTubeVideo);
+      window.addEventListener('beforeunload', stopYouTubeVideo);
+      document.addEventListener('pointerdown', requestWakeLock, { passive: true });
+      requestWakeLock();
+
+      // PWA Install Button (blue theme-matched, auto-hides when installed)
+      const installBtnWrap = document.getElementById('installBtnWrap');
+      const installAppBtn = document.getElementById('installAppBtn');
+      const installModal = document.getElementById('installModal');
+      const installStepsList = document.getElementById('installStepsList');
+      let deferredInstallPrompt = null;
+      function isStandalone() {
+        return (window.matchMedia && (
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches ||
+          window.matchMedia('(display-mode: minimal-ui)').matches
+        )) || window.navigator.standalone === true;
+      }
+      function isInstalled() {
+        if (isStandalone()) {
+          try { localStorage.setItem(PWA_INSTALLED_KEY, '1'); } catch (e) {}
+          return true;
+        }
+        try { return localStorage.getItem(PWA_INSTALLED_KEY) === '1'; } catch (e) { return false; }
+      }
+      function hideInstall() { if (installBtnWrap) installBtnWrap.classList.add('hidden'); }
+      if (isInstalled()) hideInstall();
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (!isInstalled() && installBtnWrap) installBtnWrap.classList.remove('hidden');
+      });
+      window.addEventListener('appinstalled', function () {
+        deferredInstallPrompt = null;
+        try { localStorage.setItem(PWA_INSTALLED_KEY, '1'); } catch (e) {}
+        hideInstall();
+        showToast('¡Escucha Era ya está instalado!', 'success');
+      });
+      installAppBtn.addEventListener('click', async function () {
+        if (deferredInstallPrompt && typeof deferredInstallPrompt.prompt === 'function') {
+          try {
+            deferredInstallPrompt.prompt();
+            const ch = await deferredInstallPrompt.userChoice;
+            if (ch && ch.outcome === 'accepted') {
+              try { localStorage.setItem(PWA_INSTALLED_KEY, '1'); } catch (e) {}
+              hideInstall();
+            }
+            deferredInstallPrompt = null;
+            return;
+          } catch (e) { deferredInstallPrompt = null; }
+        }
+        const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+        installStepsList.innerHTML = isIOS
+          ? '<li class="flex gap-2"><span class="font-bold text-sky-300">1.</span><span>Toca <strong>Compartir</strong>.</span></li><li class="flex gap-2"><span class="font-bold text-sky-300">2.</span><span>Elige <strong>“Agregar a pantalla de inicio”</strong>.</span></li><li class="flex gap-2"><span class="font-bold text-sky-300">3.</span><span>Pulsa <strong>Agregar</strong>.</span></li>'
+          : '<li class="flex gap-2"><span class="font-bold text-sky-300">1.</span><span>Toca el menú (<strong>⋮</strong>) del navegador.</span></li><li class="flex gap-2"><span class="font-bold text-sky-300">2.</span><span>Elige <strong>“Instalar app”</strong> o <strong>“Agregar a pantalla principal”</strong>.</span></li><li class="flex gap-2"><span class="font-bold text-sky-300">3.</span><span>Confirma para tener el ícono dorado.</span></li>';
+        installModal.classList.remove('hidden');
+        refreshIcons();
+      });
+      document.getElementById('closeInstallBtn').addEventListener('click', function () { installModal.classList.add('hidden'); });
+      document.getElementById('closeInstallFooterBtn').addEventListener('click', function () { installModal.classList.add('hidden'); });
+      installModal.addEventListener('click', function (e) { if (e.target === installModal) installModal.classList.add('hidden'); });
+
+
+      // --- Brave Browser Detection Modal ---
+      const braveBanner = document.getElementById('braveBanner');
+      const openInBraveAndroid = document.getElementById('openInBraveAndroid');
+      const dismissBraveBtn = document.getElementById('dismissBraveBtn');
+      const continueBrowserBtn = document.getElementById('continueBrowserBtn');
+      const copyAppUrlBtn = document.getElementById('copyAppUrlBtn');
+
+      async function detectBraveAndSetup() {
+        const ua = navigator.userAgent || '';
+        const isAndroid = /Android/i.test(ua);
+        let isBrave = false;
+        try {
+          if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+            isBrave = await navigator.brave.isBrave();
+          }
+        } catch (e) { isBrave = false; }
+        if (!isBrave && braveBanner) {
+          if (isAndroid && openInBraveAndroid) openInBraveAndroid.classList.remove('hidden');
+          braveBanner.classList.remove('hidden');
+          refreshIcons();
+        }
+      }
+      function closeBraveModal() {
+        if (braveBanner) braveBanner.classList.add('hidden');
+      }
+      if (dismissBraveBtn) dismissBraveBtn.addEventListener('click', closeBraveModal);
+      if (continueBrowserBtn) continueBrowserBtn.addEventListener('click', closeBraveModal);
+      if (braveBanner) {
+        braveBanner.addEventListener('click', function (e) {
+          if (e.target === braveBanner) closeBraveModal();
+        });
+      }
+      if (copyAppUrlBtn) {
+        copyAppUrlBtn.addEventListener('click', async function () {
+          const url = 'https://antonsimal.github.io/Escucha-Era/solitario.html';
+          try {
+            await navigator.clipboard.writeText(url);
+            showToast('Enlace copiado. Pégalo en Brave.', 'success');
+          } catch (e) {
+            const ta = document.createElement('textarea');
+            ta.value = url;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); showToast('Enlace copiado. Pégalo en Brave.', 'success'); } catch (err) {}
+            ta.remove();
+          }
+        });
+      }
+      detectBraveAndSetup();
+
+      // SW register
+
+      // --- Service Worker Update Prompt ---
+      function showSwUpdatePrompt(reg) {
+        if (document.getElementById('swUpdateBtn')) return;
+        const btn = document.createElement('button');
+        btn.id = 'swUpdateBtn';
+        btn.type = 'button';
+        btn.className = 'fixed bottom-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-extrabold shadow-2xl shadow-amber-900/50 border border-yellow-200/70';
+        btn.textContent = '🔄 Nueva versión disponible · Toca para actualizar';
+        btn.addEventListener('click', function () {
+          if (reg && reg.waiting) {
+            reg.waiting.postMessage('SKIP_WAITING');
+          } else {
+            window.location.reload();
+          }
+        });
+        document.body.appendChild(btn);
+      }
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        let refreshingForSw = false;
+        navigator.serviceWorker.addEventListener('controllerchange', function () {
+          if (refreshingForSw) return;
+          refreshingForSw = true;
+          window.location.reload();
+        });
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').then(function (reg) {
+            if (reg.waiting && navigator.serviceWorker.controller) {
+              showSwUpdatePrompt(reg);
+            }
+            reg.addEventListener('updatefound', function () {
+              const nw = reg.installing;
+              if (!nw) return;
+              nw.addEventListener('statechange', function () {
+                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                  showSwUpdatePrompt(reg);
+                }
+              });
+            });
+          }).catch(function () {});
+        });
+      }
+
+
+      // Init
+      try {
+        playerName = (localStorage.getItem(SOLO_NAME_KEY) || '').trim();
+        if (soloNameInput && playerName) soloNameInput.value = playerName;
+      } catch (e) {}
+      if (soloNameInput) {
+        soloNameInput.addEventListener('input', function () {
+          playerName = (soloNameInput.value || '').trim();
+          try { localStorage.setItem(SOLO_NAME_KEY, playerName); } catch (e) {}
+        });
+      }
+      renderRecordSummary();
+      renderEraFilters();
+      renderPlaqueShowcase();
+      checkIncomingChallenge();
+      renderTitleLadder();
+      updateFilteredCount();
+      refreshIcons();
+      tryRestoreActiveSolo();
+    })();
+  </script>
+</body>
+</html>
