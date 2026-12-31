@@ -600,7 +600,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311621</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311637</p>
     </footer>
 
   </main>
@@ -1493,7 +1493,11 @@
         deck = shuffle(unseen);
         timeline = [deck.pop()];
         activeCard = null;
-        discs = 3;
+        const _ds = loadDailyStreak();
+        discs = (_ds && _ds.count >= 7) ? 4 : 3;
+        if (discs === 4 && typeof showToast === 'function') {
+          showToast('🔥 ¡Racha de ' + _ds.count + ' días! Arrancas con 4 discos.', 'success');
+        }
         hits = 0;
         streak = 0;
         bestRunStreak = 0;
@@ -1720,7 +1724,10 @@
         if (!badge) return;
         const st = loadDailyStreak();
         if (st.count >= 1) {
-          badge.textContent = '🔥 ' + st.count + (st.count === 1 ? ' día' : ' días');
+          let suffix = '';
+          if (st.count >= 7) suffix = ' · +1 disco inicial';
+          else if (st.count >= 3) suffix = ' · Sello PNG';
+          badge.textContent = '🔥 ' + st.count + (st.count === 1 ? ' día' : ' días') + suffix;
           badge.classList.remove('hidden');
         } else {
           badge.classList.add('hidden');
@@ -1789,7 +1796,10 @@
         renderDailyStreakSetup();
         const overStreakEl = document.getElementById('dailyStreakOverBadge');
         if (overStreakEl) {
-          overStreakEl.textContent = '🔥 Racha diaria: ' + streakDays + (streakDays === 1 ? ' día' : ' días');
+          let overSuffix = '';
+          if (streakDays >= 7) overSuffix = ' (+1 disco inicial desbloqueado)';
+          else if (streakDays >= 3) overSuffix = ' (sello en tu imagen)';
+          overStreakEl.textContent = '🔥 Racha diaria: ' + streakDays + (streakDays === 1 ? ' día' : ' días') + overSuffix;
           overStreakEl.classList.remove('hidden');
         }
 
@@ -2122,7 +2132,9 @@
             const dateStr = String(_d.getDate()).padStart(2, '0') + '/' + String(_d.getMonth() + 1).padStart(2, '0') + '/' + _d.getFullYear();
             ctx.fillStyle = '#a1a1aa';
             ctx.font = '600 21px Inter, system-ui, sans-serif';
-            const metaLine = (lastBestEraLabel ? ('Mejor era: ' + lastBestEraLabel + '  ·  ') : '') + 'Certificado el ' + dateStr;
+            const _pngStreak = loadDailyStreak();
+            const _streakTag = (_pngStreak && _pngStreak.count >= 3) ? ('🔥 ' + _pngStreak.count + ' días seguidos  ·  ') : '';
+            const metaLine = _streakTag + (lastBestEraLabel ? ('Mejor era: ' + lastBestEraLabel + '  ·  ') : '') + 'Certificado el ' + dateStr;
             ctx.fillText(metaLine, 540, 1264);
 
             canvas.toBlob(function (blob) { resolve(blob); }, 'image/png');
