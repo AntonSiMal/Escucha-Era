@@ -31,7 +31,7 @@
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <title>solitario.html</title>
   <script>document.title = "Escucha Era — Modo Solitario (Reto de Rachas)";</script>
-  <meta name="description" content="Reto solitario de Escucha Era con 498 canciones (1960–2026): 3 discos de vinilo, rachas con disco extra, títulos desbloqueables hasta los 150 aciertos y récord local." />
+  <meta name="description" content="Reto solitario de Escucha Era con canciones de 1960–2026: 3 discos de vinilo, rachas con disco extra, títulos desbloqueables hasta los 150 aciertos y récord local." />
   <meta name="keywords" content="Escucha Era solitario, juego musical solitario, adivina el año de la canción, reto musical, música mexicana y mundial, PWA" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://antonsimal.github.io/Escucha-Era/" />
@@ -39,12 +39,12 @@
   <meta property="og:locale" content="es_MX" />
   <meta property="og:site_name" content="Escucha Era" />
   <meta property="og:title" content="Escucha Era Solitario — ¿Hasta qué título llegas?" />
-  <meta property="og:description" content="3 discos de vinilo, rachas que recuperan discos y 13 títulos desbloqueables (de 3 a 150 aciertos) con 498 canciones de México y el mundo." />
+  <meta property="og:description" content="3 discos de vinilo, rachas que recuperan discos y 13 títulos desbloqueables (de 3 a 150 aciertos) con todas las canciones de México y el mundo." />
   <meta property="og:url" content="https://antonsimal.github.io/Escucha-Era/" />
   <meta property="og:image" content="https://antonsimal.github.io/Escucha-Era/icon-512.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Escucha Era Solitario — Reto Musical" />
-  <meta name="twitter:description" content="Supera tu récord con 498 canciones (1960–2026), 3 discos de vinilo y 13 títulos desbloqueables." />
+  <meta name="twitter:description" content="Supera tu récord con éxitos de 1960–2026, 3 discos de vinilo y 13 títulos desbloqueables." />
   <meta name="twitter:image" content="https://antonsimal.github.io/Escucha-Era/icon-512.png" />
   <script type="application/ld+json">
   {
@@ -52,7 +52,7 @@
     "@type": "WebApplication",
     "name": "Escucha Era — Modo Solitario",
     "url": "https://antonsimal.github.io/Escucha-Era/",
-    "description": "Versión solitario de supervivencia del juego musical Escucha Era con 498 canciones (1960–2026), 3 discos de vinilo, racha con disco extra y títulos a los 3, 7, 12, 20, 30, 42, 60, 70, 85, 100, 112, 130 y 150 aciertos.",
+    "description": "Versión solitario de supervivencia del juego musical Escucha Era con éxitos de 1960–2026, 3 discos de vinilo, racha con disco extra y títulos a los 3, 7, 12, 20, 30, 42, 60, 70, 85, 100, 112, 130 y 150 aciertos.",
     "applicationCategory": "GameApplication",
     "operatingSystem": "Android, iOS, Web",
     "inLanguage": "es-MX",
@@ -248,7 +248,10 @@
         </div>
 
         <div>
-          <h2 class="text-base font-bold text-white">Reto Solitario · Supervivencia</h2>
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-white">Reto Solitario · Supervivencia</h2>
+            <span id="dailyStreakSetupBadge" class="hidden shrink-0 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-orange-500/15 border border-orange-400/40 text-orange-200 text-[10px] font-extrabold tabular-nums"></span>
+          </div>
           <p class="text-xs text-zinc-400 mt-0.5 leading-relaxed">
             Arrancas con <strong class="text-amber-300">3 discos de vinilo</strong>. Cada fallo apaga uno. Conforme subes de nivel, desbloqueas <strong class="text-emerald-400">más tope de discos y rachas más cortas</strong> para recuperarlos.
           </p>
@@ -259,6 +262,11 @@
           <input id="soloNameInput" type="text" maxlength="22" placeholder="Ej. Ana"
             class="w-full min-h-[42px] px-3.5 rounded-xl bg-zinc-900 border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-amber-400/60" />
         </div>
+
+        <label class="flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl bg-zinc-900/80 border border-white/10 cursor-pointer select-none">
+          <span class="text-xs font-semibold text-zinc-200">Incluir canciones de <strong class="text-sky-300">USA</strong> <span class="text-zinc-400 font-normal">(<span data-usa-songs>+0</span>)</span></span>
+          <input id="soloIncludeUsaToggle" type="checkbox" class="w-4 h-4 accent-amber-500 rounded cursor-pointer" />
+        </label>
 
         <button id="startSoloBtn" type="button"
           class="w-full min-h-[52px] inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-sm font-extrabold shadow-lg shadow-amber-900/30">
@@ -303,7 +311,7 @@
         </div>
 
         <div class="rounded-xl bg-zinc-900/60 border border-white/5 px-3 py-2 text-[11px] text-zinc-300 text-center">
-          Mazo completo activo: <strong class="text-amber-300">498 canciones</strong> (MÉXICO y MUNDIAL · 1960–2026)
+          Mazo base activo: <strong class="text-amber-300"><span data-base-songs></span> canciones</strong> (MÉXICO y MUNDIAL · 1960–2026)
         </div>
 
         <!-- Certified Disc Plaque Showcase -->
@@ -428,7 +436,21 @@
     <!-- GAME OVER / RESULTS VIEW -->
     <section id="gameOverView" class="hidden flex flex-col gap-4">
       <div class="glass-panel rounded-2xl p-4 sm:p-5 text-center space-y-3 border-amber-400/35">
-        <p id="endBestEraText" class="hidden text-xs font-bold text-amber-300 bg-zinc-900/80 border border-amber-400/25 rounded-xl px-3 py-1.5"></p>
+        <div class="flex flex-wrap items-center justify-center gap-1.5">
+          <p id="endBestEraText" class="hidden text-xs font-bold text-amber-300 bg-zinc-900/80 border border-amber-400/25 rounded-xl px-3 py-1.5"></p>
+          <span id="dailyStreakOverBadge" class="hidden inline-flex items-center gap-1 text-xs font-extrabold text-orange-200 bg-orange-500/15 border border-orange-400/35 rounded-xl px-3 py-1.5 tabular-nums"></span>
+        </div>
+
+        <!-- Meta visible de "casi lo logras" hacia el siguiente disco certificado -->
+        <div id="nextDiscProgressWrap" class="rounded-xl bg-zinc-900/85 border border-white/10 p-2.5 text-left space-y-1.5">
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span id="nextDiscLabelText" class="font-bold text-amber-200"></span>
+            <span id="nextDiscCountText" class="font-mono text-zinc-400 tabular-nums shrink-0"></span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-zinc-800 overflow-hidden">
+            <div id="nextDiscBarFill" class="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-500" style="width:0%"></div>
+          </div>
+        </div>
 
         <!-- Share Results + Plaque PNG (at very top so it frames in 0ms with zero scroll!) -->
         <div class="space-y-2">
@@ -518,7 +540,7 @@
           <span>☕ Apoyar en Mercado Pago</span>
         </a>
         <p class="text-[11px] text-zinc-300 leading-relaxed">
-          Escucha Era es <strong class="text-white">gratis y sin registro</strong> (498 canciones). Tu apoyo lo mantiene activo <strong class="text-amber-200">sin anuncios propios</strong> y financia <strong class="text-amber-200">nuevas canciones, arreglos de videos caídos y más ediciones</strong> para tus próximas reuniones.
+          Escucha Era es <strong class="text-white">gratis y sin registro</strong>. Tu apoyo lo mantiene activo <strong class="text-amber-200">sin anuncios propios</strong> y financia <strong class="text-amber-200">nuevas canciones, arreglos de videos caídos y más ediciones</strong> para tus próximas reuniones.
         </p>
       </div>
 
@@ -571,7 +593,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311035</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311334</p>
     </footer>
 
   </main>
@@ -674,6 +696,26 @@
   <script>
     (function () {
       const ALL_CARDS = Array.isArray(window.ESCUCHA_ERA_ALL_CARDS) ? window.ESCUCHA_ERA_ALL_CARDS : [];
+      (function updateDynamicCatalogCounts() {
+        const list = Array.isArray(window.ESCUCHA_ERA_ALL_CARDS) ? window.ESCUCHA_ERA_ALL_CARDS : [];
+        const total = list.length;
+        const usa = list.filter(function (c) { return c.region === 'USA'; }).length;
+        const base = total - usa;
+        document.querySelectorAll('[data-total-songs]').forEach(function (el) { el.textContent = String(total); });
+        document.querySelectorAll('[data-base-songs]').forEach(function (el) { el.textContent = String(base); });
+        document.querySelectorAll('[data-usa-songs]').forEach(function (el) { el.textContent = '+' + usa; });
+      })();
+      const SOLO_USA_KEY = 'escucha_era_solo_include_usa_v1';
+      let soloIncludeUsa = false;
+      try { soloIncludeUsa = localStorage.getItem(SOLO_USA_KEY) === '1'; } catch (e) {}
+      const soloIncludeUsaToggle = document.getElementById('soloIncludeUsaToggle');
+      if (soloIncludeUsaToggle) {
+        soloIncludeUsaToggle.checked = soloIncludeUsa;
+        soloIncludeUsaToggle.addEventListener('change', function () {
+          soloIncludeUsa = !!soloIncludeUsaToggle.checked;
+          try { localStorage.setItem(SOLO_USA_KEY, soloIncludeUsa ? '1' : '0'); } catch (e) {}
+        });
+      }
       const SOLO_URL = 'https://antonsimal.github.io/Escucha-Era/';
       const RECORD_KEY = 'escucha_era_solo_record_v1';
       const SOLO_ACTIVE_KEY = 'escucha_era_solo_active_v1';
@@ -1111,7 +1153,25 @@
           } catch (e) {}
         }, 3500));
       }
+      function preloadNextSongBuffer(videoId) {
+        if (!videoId || isActivelyPlayingTurn()) return;
+        try {
+          const thumb = new Image();
+          thumb.src = 'https://i.ytimg.com/vi/' + encodeURIComponent(videoId) + '/hqdefault.jpg';
+        } catch (e) {}
+        if (ytPlayer && typeof ytPlayer.cueVideoById === 'function') {
+          try {
+            window.__isPreloadingNext = true;
+            window.__preloadedVideoId = videoId;
+            ytPlayer.cueVideoById({ videoId: videoId, startSeconds: 0 });
+          } catch (e) {
+            window.__isPreloadingNext = false;
+            window.__preloadedVideoId = null;
+          }
+        }
+      }
       function stopYouTubeVideo() {
+        window.__isPreloadingNext = false;
         stopVolumeGuard();
         clearPlaybackWatchdog();
         pendingVideoId = null;
@@ -1138,7 +1198,15 @@
           try {
             ytPlayer.unMute();
             ytPlayer.setVolume(100);
-            ytPlayer.loadVideoById({ videoId: videoId, startSeconds: 0 });
+            if (window.__preloadedVideoId === videoId && typeof ytPlayer.playVideo === 'function') {
+              window.__isPreloadingNext = false;
+              window.__preloadedVideoId = null;
+              ytPlayer.playVideo();
+            } else {
+              window.__isPreloadingNext = false;
+              window.__preloadedVideoId = null;
+              ytPlayer.loadVideoById({ videoId: videoId, startSeconds: 0 });
+            }
             startVolumeGuard();
             schedulePlaybackWatchdog(videoId);
             return;
@@ -1169,7 +1237,9 @@
               },
               onStateChange: function (ev) {
                 if (!isActivelyPlayingTurn()) {
-                  if (ev.data === window.YT.PlayerState.PLAYING || ev.data === window.YT.PlayerState.CUED || ev.data === window.YT.PlayerState.BUFFERING) {
+                  if (ev.data === window.YT.PlayerState.PLAYING || ev.data === window.YT.PlayerState.BUFFERING) {
+                    try { ev.target.pauseVideo(); ev.target.stopVideo(); } catch (e) {}
+                  } else if (ev.data === window.YT.PlayerState.CUED && !window.__isPreloadingNext) {
                     try { ev.target.pauseVideo(); ev.target.stopVideo(); } catch (e) {}
                   }
                   return;
@@ -1221,7 +1291,7 @@
 
       // --- UI Rendering ---
       function getFilteredPool() {
-        return ALL_CARDS.slice();
+        return ALL_CARDS.filter(function (c) { return soloIncludeUsa ? true : c.region !== 'USA'; });
       }
       function renderEraFilters() {
         if (!eraFiltersGrid) return;
@@ -1507,6 +1577,9 @@
           finishSoloGame();
           return;
         }
+        if (deck.length > 0 && deck[deck.length - 1] && deck[deck.length - 1].id) {
+          preloadNextSongBuffer(deck[deck.length - 1].id);
+        }
         const delayMs = unlockedMs ? 3600 : 2200;
         if (autoNextStatus) {
           autoNextStatus.textContent = 'Siguiente canción en ' + (delayMs / 1000).toFixed(1).replace('.0', '') + ' s…';
@@ -1572,6 +1645,53 @@
         } catch (e) {}
       }
 
+      const DAILY_STREAK_KEY = 'escucha_era_solo_daily_streak_v1';
+      function getLocalDateKey(d) {
+        const dt = d || new Date();
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const day = String(dt.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+      function loadDailyStreak() {
+        try {
+          const raw = JSON.parse(localStorage.getItem(DAILY_STREAK_KEY) || '{}');
+          if (!raw || !raw.lastDate || !raw.count) return { count: 0, lastDate: '' };
+          const today = getLocalDateKey();
+          const yestDate = new Date(); yestDate.setDate(yestDate.getDate() - 1);
+          const yest = getLocalDateKey(yestDate);
+          if (raw.lastDate === today || raw.lastDate === yest) return raw;
+          return { count: 0, lastDate: raw.lastDate };
+        } catch (e) {
+          return { count: 0, lastDate: '' };
+        }
+      }
+      function bumpDailyStreak() {
+        const today = getLocalDateKey();
+        const yestDate = new Date(); yestDate.setDate(yestDate.getDate() - 1);
+        const yest = getLocalDateKey(yestDate);
+        let cur = { count: 0, lastDate: '' };
+        try { cur = JSON.parse(localStorage.getItem(DAILY_STREAK_KEY) || '{}') || cur; } catch (e) {}
+        if (cur.lastDate === today) {
+          return Math.max(1, cur.count || 1);
+        }
+        const nextCount = (cur.lastDate === yest) ? ((cur.count || 0) + 1) : 1;
+        try { localStorage.setItem(DAILY_STREAK_KEY, JSON.stringify({ count: nextCount, lastDate: today })); } catch (e) {}
+        return nextCount;
+      }
+      function renderDailyStreakSetup() {
+        const badge = document.getElementById('dailyStreakSetupBadge');
+        if (!badge) return;
+        const st = loadDailyStreak();
+        if (st.count >= 1) {
+          badge.textContent = '🔥 ' + st.count + (st.count === 1 ? ' día' : ' días');
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+      }
+      renderDailyStreakSetup();
+
       function finishSoloGame() {
         if (autoNextTimer) { clearTimeout(autoNextTimer); autoNextTimer = null; }
         stopYouTubeVideo();
@@ -1628,6 +1748,45 @@
             bestEraEl.classList.add('hidden');
           }
         }
+        // Daily streak update & display
+        const streakDays = bumpDailyStreak();
+        renderDailyStreakSetup();
+        const overStreakEl = document.getElementById('dailyStreakOverBadge');
+        if (overStreakEl) {
+          overStreakEl.textContent = '🔥 Racha diaria: ' + streakDays + (streakDays === 1 ? ' día' : ' días');
+          overStreakEl.classList.remove('hidden');
+        }
+
+        // Visible "casi lo logras" progress bar toward next certified disc
+        const pWrap = document.getElementById('nextDiscProgressWrap');
+        const pLabel = document.getElementById('nextDiscLabelText');
+        const pCount = document.getElementById('nextDiscCountText');
+        const pBar = document.getElementById('nextDiscBarFill');
+        if (pWrap && pLabel && pCount && pBar && Array.isArray(DISC_COLLECTION)) {
+          let prevGoal = 0;
+          let nextDisc = null;
+          for (let i = 0; i < DISC_COLLECTION.length; i++) {
+            if (hits < DISC_COLLECTION[i].hits) {
+              nextDisc = DISC_COLLECTION[i];
+              break;
+            }
+            prevGoal = DISC_COLLECTION[i].hits;
+          }
+          if (nextDisc) {
+            const missing = nextDisc.hits - hits;
+            const span = Math.max(1, nextDisc.hits - prevGoal);
+            const pct = Math.max(6, Math.min(99, Math.round(((hits - prevGoal) / span) * 100)));
+            pLabel.textContent = 'Te faltaron ' + missing + (missing === 1 ? ' acierto' : ' aciertos') + ' para ' + nextDisc.icon + ' ' + nextDisc.name;
+            pCount.textContent = hits + '/' + nextDisc.hits;
+            pBar.style.width = pct + '%';
+          } else {
+            pLabel.textContent = '👑 ¡Completaste los 10 discos certificados!';
+            pCount.textContent = hits + '/150';
+            pBar.style.width = '100%';
+          }
+          pWrap.classList.remove('hidden');
+        }
+
         renderPlaqueShowcase();
         renderRecordSummary();
         refreshIcons();

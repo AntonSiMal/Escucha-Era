@@ -1,4 +1,4 @@
-const CACHE_NAME = 'escucha-era-v5';
+const CACHE_NAME = 'escucha-era-v7';
 const CORE_ASSETS = [
   './',
   './index.html',
