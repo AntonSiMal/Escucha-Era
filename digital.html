@@ -257,15 +257,15 @@
 
         <!-- Room Lobby Switch: Crear sala vs Unirse a sala -->
         <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-950/90 border border-white/10" role="tablist" aria-label="Sala Multiplayer">
-          <button id="tabCreateRoomBtn" type="button" role="tab" aria-selected="true"
-            class="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-800 border border-amber-400/50 text-amber-200 text-xs font-extrabold transition">
-            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
-            <span>Crear sala</span>
-          </button>
-          <button id="tabJoinRoomBtn" type="button" role="tab" aria-selected="false"
-            class="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg text-zinc-400 hover:text-white text-xs font-bold border border-transparent transition">
+          <button id="tabJoinRoomBtn" type="button" role="tab" aria-selected="true"
+            class="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-800 border border-emerald-400/50 text-emerald-200 text-xs font-extrabold transition">
             <i data-lucide="log-in" class="w-3.5 h-3.5 text-emerald-400"></i>
             <span>Unirse a sala</span>
+          </button>
+          <button id="tabCreateRoomBtn" type="button" role="tab" aria-selected="false"
+            class="min-h-[38px] inline-flex items-center justify-center gap-1.5 rounded-lg text-zinc-400 hover:text-white text-xs font-bold border border-transparent transition">
+            <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i>
+            <span>Crear sala</span>
           </button>
         </div>
 
@@ -657,7 +657,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311618</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311623</p>
     </footer>
 
   </main>
@@ -2554,7 +2554,7 @@
         } catch (e) {}
       }
 
-      if (tabCreateRoomBtn) tabCreateRoomBtn.addEventListener('click', function () { setLobbyTab('create'); });
+      if (tabCreateRoomBtn) tabCreateRoomBtn.addEventListener('click', function () { setLobbyTab('create'); if (!window.__roomConfigLocked) refreshHostRoomCode(); });
       if (tabJoinRoomBtn) tabJoinRoomBtn.addEventListener('click', function () { setLobbyTab('join'); });
 
       if (shareRoomBtn) {
@@ -2625,9 +2625,9 @@
       }
 
       syncRegionButtons();
-      setLobbyTab('create');
+      setLobbyTab('join');
       applyIncomingRoomParams();
-      if (!window.__roomConfigLocked) refreshHostRoomCode();
+      if (!window.__roomConfigLocked) ensureHostRoomSeed();
 
             startGameBtn.addEventListener('click', startGame);
 
