@@ -1,6 +1,26 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <!-- Google tag (gtag.js) con respaldo automático al contador si Brave/bloqueador lo impide -->
+  <script id="gaTagScript" async src="https://www.googletagmanager.com/gtag/js?id=G-Z40M5MSFRZ"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-Z40M5MSFRZ');
+    window.__gaState = 'loading';
+    (function() {
+      var s = document.getElementById('gaTagScript');
+      if (!s) return;
+      s.addEventListener('load', function() {
+        window.__gaState = (window.google_tag_manager && window.google_tag_manager['G-Z40M5MSFRZ']) ? 'loaded' : 'blocked';
+      });
+      s.addEventListener('error', function() {
+        window.__gaState = 'blocked';
+        if (typeof window.__activateFallbackCounter === 'function') window.__activateFallbackCounter();
+      });
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#09090b" />
@@ -9,7 +29,8 @@
   <meta name="apple-mobile-web-app-title" content="Escucha Era" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
-  <title>Escucha Era — Modo Digital (Sin tarjetas)</title>
+  <title>digital.html</title>
+  <script>document.title = "Escucha Era — Modo Digital (Sin tarjetas)";</script>
   <meta name="description" content="Juega Escucha Era en modo digital gratis sin imprimir cartas: 498 canciones únicas de México y el mundo (1960–2026) para adivinar el año y armar tu línea de tiempo musical en el celular." />
   <meta name="keywords" content="Escucha Era digital, juego musical sin cartas, adivina el año de la canción online, juego de mesa musical gratis, música mexicana 1960 2026, juego para fiestas celular" />
   <meta name="robots" content="index, follow" />
@@ -514,33 +535,71 @@
       </div>
     </section>
 
-    <!-- Apoyo voluntario Mercado Pago -->
-    <div class="rounded-2xl bg-gradient-to-br from-amber-950/60 via-zinc-900/90 to-zinc-950 border border-amber-400/45 p-3.5 text-center space-y-2.5 shadow-xl shadow-black/50">
-      <p class="text-xs font-extrabold text-amber-300">☕ ¿Te divertiste? Invítame un café</p>
-      <a href="https://link.mercadopago.com.mx/invitameuncafe" target="_blank" rel="noopener noreferrer"
-        class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-zinc-950 text-sm font-black shadow-lg shadow-amber-500/35 ring-1 ring-yellow-200/70">
-        <span>☕ Apoyar en Mercado Pago</span>
-      </a>
-      <p class="text-[11px] text-zinc-300 leading-relaxed">
-        Escucha Era es <strong class="text-white">gratis y sin registro</strong> (498 canciones). Tu apoyo lo mantiene activo <strong class="text-amber-200">sin anuncios propios</strong> y financia <strong class="text-amber-200">nuevas canciones, arreglos de videos caídos y más ediciones</strong> para tus próximas reuniones.
-      </p>
-    </div>
+    <!-- Barra inferior unificada (Apoyo · Instalar · Contador · Versión) -->
+    <footer class="space-y-3 pt-1">
+      <!-- Apoyo voluntario Mercado Pago -->
+      <div class="rounded-2xl bg-gradient-to-br from-amber-950/60 via-zinc-900/90 to-zinc-950 border border-amber-400/45 p-3.5 text-center space-y-2.5 shadow-xl shadow-black/50">
+        <p class="text-xs font-extrabold text-amber-300">☕ ¿Te divertiste? Invítame un café</p>
+        <a href="https://link.mercadopago.com.mx/invitameuncafe" target="_blank" rel="noopener noreferrer"
+          class="w-full min-h-[48px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.98] text-zinc-950 text-sm font-black shadow-lg shadow-amber-500/35 ring-1 ring-yellow-200/70 transition">
+          <span>☕ Apoyar en Mercado Pago</span>
+        </a>
+        <p class="text-[11px] text-zinc-300 leading-relaxed">
+          Escucha Era es <strong class="text-white">gratis y sin registro</strong> (498 canciones). Tu apoyo lo mantiene activo <strong class="text-amber-200">sin anuncios propios</strong> y financia <strong class="text-amber-200">nuevas canciones, arreglos de videos caídos y más ediciones</strong> para tus próximas reuniones.
+        </p>
+      </div>
 
-    <!-- Botón de instalar en dispositivo -->
-    <div id="installBtnWrap" class="pt-1">
-      <button id="installAppBtn" type="button"
-        class="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-[0.98] border border-sky-400/35 text-sky-300 text-sm font-semibold shadow-lg shadow-black/40 transition">
-        <i data-lucide="download" class="w-4 h-4"></i>
-        <span>Instalar en este dispositivo</span>
-      </button>
-    </div>
+      <!-- Botón de instalar en dispositivo -->
+      <div id="installBtnWrap">
+        <button id="installAppBtn" type="button"
+          class="w-full min-h-[46px] inline-flex items-center justify-center gap-2 px-4 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-[0.98] border border-sky-400/35 text-sky-300 text-sm font-semibold shadow-lg shadow-black/40 transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>Instalar en este dispositivo</span>
+        </button>
+      </div>
 
-    <!-- Contador de visitas -->
-    <div style="text-align:center">
-      <a href="https://websmultimedia.com/contador-de-visitas-gratis/" rel="nofollow"><img src="https://websmultimedia.com/widgets/contador/0c8e88af-f21d-4e3c-a42a-e8534409ded8/" alt="Contador de visitas" referrerpolicy="no-referrer"></a><br>
-      <a href="https://websmultimedia.com/contador-de-visitas-gratis/" rel="nofollow" class="text-[11px] text-zinc-500 hover:text-zinc-300">Contador de visitas</a>
-    </div>
-    <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-600 mt-1.5">v 26.12.302330</p>
+      <!-- Contador de visitas (solo se activa si Brave o un bloqueador impide Google Analytics) -->
+      <div id="visitorCounterWrap" class="hidden text-center">
+        <a href="https://websmultimedia.com/contador-de-visitas-gratis/" rel="nofollow"><img id="fallbackCounterImg" data-src="https://websmultimedia.com/widgets/contador/0c8e88af-f21d-4e3c-a42a-e8534409ded8/" alt="Contador de visitas" referrerpolicy="no-referrer" class="inline-block"></a><br>
+        <a href="https://websmultimedia.com/contador-de-visitas-gratis/" rel="nofollow" class="text-[11px] text-zinc-400 hover:text-zinc-200 transition">Contador de visitas (respaldo)</a>
+      </div>
+      <script>
+        (function() {
+          var wrap = document.getElementById('visitorCounterWrap');
+          var img = document.getElementById('fallbackCounterImg');
+          var activated = false;
+          window.__activateFallbackCounter = function() {
+            if (activated || !wrap || !img) return;
+            activated = true;
+            if (!img.getAttribute('src') && img.dataset.src) {
+              img.setAttribute('src', img.dataset.src);
+            }
+            wrap.classList.remove('hidden');
+          };
+          function hasGA() {
+            return !!(window.google_tag_manager && window.google_tag_manager['G-Z40M5MSFRZ']);
+          }
+          function checkFallback() {
+            if (hasGA() || window.__gaState === 'loaded') return;
+            window.__activateFallbackCounter();
+          }
+          if (window.__gaState === 'blocked') {
+            window.__activateFallbackCounter();
+          } else if (navigator.brave && typeof navigator.brave.isBrave === 'function') {
+            navigator.brave.isBrave().then(function(isBrave) {
+              setTimeout(checkFallback, isBrave ? 900 : 2000);
+            }).catch(function() {
+              setTimeout(checkFallback, 2000);
+            });
+          } else {
+            setTimeout(checkFallback, 2000);
+          }
+        })();
+      </script>
+
+      <!-- Versión -->
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311035</p>
+    </footer>
 
   </main>
 
