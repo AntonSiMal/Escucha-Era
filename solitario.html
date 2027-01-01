@@ -283,18 +283,6 @@
         </button>
 
         <!-- Personal Record Summary -->
-        <!-- Top 100 Global con insignia y disco certificado (Google Sheets / Apps Script) -->
-        <div id="globalSoloTopCard" class="hidden rounded-2xl bg-zinc-900/80 border border-sky-400/25 p-3.5 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">🌎 Top 100 global</span>
-            <span id="globalSoloTopCount" class="text-[10px] text-zinc-400">En vivo</span>
-          </div>
-          <div id="globalSoloTopList" class="space-y-1.5 text-[11px] max-h-96 overflow-y-auto pr-0.5"></div>
-          <button id="toggleFullTopBtn" type="button" class="hidden w-full min-h-[34px] rounded-xl bg-zinc-950/80 hover:bg-zinc-800 border border-white/10 text-[11px] font-bold text-sky-300 transition">
-            Ver Top 100 completo
-          </button>
-        </div>
-
         <div id="recordSummaryCard" class="rounded-2xl bg-zinc-900/80 border border-amber-400/25 p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Tu récord en este celular</span>
@@ -351,6 +339,25 @@
         <div class="rounded-xl bg-zinc-900/60 border border-white/5 p-3">
           <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400 mb-2">Títulos desbloqueables</p>
           <div id="titleLadderPreview" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Ranking de jugadores con insignia y disco certificado (Google Sheets / Apps Script) -->
+        <div id="globalSoloTopCard" class="hidden rounded-2xl bg-zinc-900/80 border border-sky-400/25 p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300">🏆 Ranking de jugadores</span>
+              <span id="globalSoloTopCount" class="ml-1.5 text-[10px] text-zinc-400">En vivo</span>
+            </div>
+            <button id="shareRankingBtn" type="button"
+              class="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/35 border border-amber-400/40 text-amber-200 text-[10px] font-bold transition">
+              <i data-lucide="share-2" class="w-3 h-3"></i>
+              <span>Compartir</span>
+            </button>
+          </div>
+          <div id="globalSoloTopList" class="space-y-1.5 text-[11px] max-h-96 overflow-y-auto pr-0.5"></div>
+          <button id="toggleFullTopBtn" type="button" class="hidden w-full min-h-[34px] rounded-xl bg-zinc-950/80 hover:bg-zinc-800 border border-white/10 text-[11px] font-bold text-sky-300 transition">
+            Ver ranking completo
+          </button>
         </div>
 
       </div>
@@ -613,7 +620,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.010827</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.010855</p>
     </footer>
 
   </main>
@@ -1785,6 +1792,7 @@
       }
 
       let __globalTopCache = [];
+      let __globalTopMyRank = null;
       let __globalTopExpanded = false;
 
       function getCertifiedDiscForHits(h) {
@@ -1796,6 +1804,52 @@
         return earned;
       }
 
+      function buildRankingRowEl(rankNum, row, isSelf) {
+        const aciertos = Number(row.aciertos || 0);
+        const disc = getCertifiedDiscForHits(aciertos);
+        const medal = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : (rankNum + ' -')));
+
+        const item = document.createElement('div');
+        item.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border ' + (
+          isSelf
+            ? 'bg-sky-500/15 border-sky-400/50'
+            : 'bg-zinc-950/75 border-white/5'
+        );
+
+        const left = document.createElement('div');
+        left.className = 'min-w-0 flex-1';
+
+        const topLine = document.createElement('p');
+        topLine.className = 'truncate font-bold text-[11px] leading-tight ' + (isSelf ? 'text-sky-200' : 'text-zinc-100');
+        topLine.textContent = medal + ' ' + (row.jugador || 'Jugador') + (isSelf ? ' (tú)' : '');
+
+        const subLine = document.createElement('p');
+        subLine.className = 'truncate text-[10px] text-zinc-400 mt-0.5 leading-tight';
+        const parts = [];
+        if (row.titulo) parts.push(String(row.titulo).trim());
+        if (disc) parts.push(disc.icon + ' Disco ' + disc.name);
+        parts.push(aciertos + ' ac.');
+        subLine.textContent = parts.join(' · ');
+
+        left.appendChild(topLine);
+        left.appendChild(subLine);
+
+        const right = document.createElement('div');
+        right.className = 'text-right shrink-0';
+        const ptsEl = document.createElement('p');
+        ptsEl.className = 'font-mono font-bold text-amber-300 text-[11px] tabular-nums leading-tight';
+        ptsEl.textContent = Number(row.puntos || 0).toLocaleString('es-MX');
+        const lblEl = document.createElement('p');
+        lblEl.className = 'text-[9px] text-zinc-500 leading-tight';
+        lblEl.textContent = 'pts';
+        right.appendChild(ptsEl);
+        right.appendChild(lblEl);
+
+        item.appendChild(left);
+        item.appendChild(right);
+        return item;
+      }
+
       function renderGlobalSoloTop() {
         const card = document.getElementById('globalSoloTopCard');
         const listEl = document.getElementById('globalSoloTopList');
@@ -1803,58 +1857,39 @@
         const toggleBtn = document.getElementById('toggleFullTopBtn');
         if (!card || !listEl || __globalTopCache.length === 0) return;
 
-        const maxShow = __globalTopExpanded ? __globalTopCache.length : Math.min(5, __globalTopCache.length);
+        const myId = getOrCreatePlayerId();
+        let myEntry = __globalTopMyRank;
+        if (!myEntry) {
+          const idxSelf = __globalTopCache.findIndex(function (r) { return r.playerId && r.playerId === myId; });
+          if (idxSelf !== -1) {
+            myEntry = Object.assign({ rank: idxSelf + 1 }, __globalTopCache[idxSelf]);
+          }
+        }
+
+        const maxShow = __globalTopExpanded ? __globalTopCache.length : Math.min(3, __globalTopCache.length);
         listEl.innerHTML = '';
         for (let idx = 0; idx < maxShow; idx++) {
           const row = __globalTopCache[idx];
-          const aciertos = Number(row.aciertos || 0);
-          const disc = getCertifiedDiscForHits(aciertos);
-          const medal = idx === 0 ? '🥇' : (idx === 1 ? '🥈' : (idx === 2 ? '🥉' : String(idx + 1) + '.'));
+          const isSelf = (myEntry && myEntry.rank === idx + 1) || (row.playerId && row.playerId === myId);
+          listEl.appendChild(buildRankingRowEl(idx + 1, row, isSelf));
+        }
 
-          const item = document.createElement('div');
-          item.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-zinc-950/75 border border-white/5';
-
-          const left = document.createElement('div');
-          left.className = 'min-w-0 flex-1';
-
-          const topLine = document.createElement('p');
-          topLine.className = 'truncate text-zinc-100 font-bold text-[11px] leading-tight';
-          topLine.textContent = medal + ' ' + (row.jugador || 'Jugador');
-
-          const subLine = document.createElement('p');
-          subLine.className = 'truncate text-[10px] text-zinc-400 mt-0.5 leading-tight';
-          const parts = [];
-          if (row.titulo) parts.push(String(row.titulo).trim());
-          if (disc) parts.push(disc.icon + ' Disco ' + disc.name);
-          parts.push(aciertos + ' ac.');
-          subLine.textContent = parts.join(' · ');
-
-          left.appendChild(topLine);
-          left.appendChild(subLine);
-
-          const right = document.createElement('div');
-          right.className = 'text-right shrink-0';
-          const ptsEl = document.createElement('p');
-          ptsEl.className = 'font-mono font-bold text-amber-300 text-[11px] tabular-nums leading-tight';
-          ptsEl.textContent = Number(row.puntos || 0).toLocaleString('es-MX');
-          const lblEl = document.createElement('p');
-          lblEl.className = 'text-[9px] text-zinc-500 leading-tight';
-          lblEl.textContent = 'pts';
-          right.appendChild(ptsEl);
-          right.appendChild(lblEl);
-
-          item.appendChild(left);
-          item.appendChild(right);
-          listEl.appendChild(item);
+        // Show current player's exact rank right below Top 3 when outside visible slice
+        if (myEntry && myEntry.rank > maxShow) {
+          const dots = document.createElement('p');
+          dots.className = 'text-center text-[10px] text-zinc-500 leading-none py-0.5 select-none';
+          dots.textContent = '• • •';
+          listEl.appendChild(dots);
+          listEl.appendChild(buildRankingRowEl(myEntry.rank, myEntry, true));
         }
 
         if (cntEl) cntEl.textContent = __globalTopCache.length + ' récords';
         if (toggleBtn) {
-          if (__globalTopCache.length > 5) {
+          if (__globalTopCache.length > 3) {
             toggleBtn.classList.remove('hidden');
             toggleBtn.textContent = __globalTopExpanded
-              ? 'Mostrar solo Top 5'
-              : ('Ver Top ' + __globalTopCache.length + ' completo');
+              ? 'Mostrar solo Top 3'
+              : ('Ver ranking completo (' + __globalTopCache.length + ')');
           } else {
             toggleBtn.classList.add('hidden');
           }
@@ -1870,14 +1905,181 @@
         });
       }
 
+      function generateRankingCardBlob() {
+        return new Promise(function (resolve) {
+          try {
+            if (!__globalTopCache || __globalTopCache.length === 0) { resolve(null); return; }
+            const canvas = document.createElement('canvas');
+            canvas.width = 1080; canvas.height = 1350;
+            const ctx = canvas.getContext('2d');
+
+            const bg = ctx.createRadialGradient(540, 260, 80, 540, 680, 900);
+            bg.addColorStop(0, '#1e293b');
+            bg.addColorStop(0.55, '#0f172a');
+            bg.addColorStop(1, '#09090b');
+            ctx.fillStyle = bg; ctx.fillRect(0, 0, 1080, 1350);
+
+            ctx.strokeStyle = 'rgba(251,191,36,0.55)'; ctx.lineWidth = 6;
+            if (ctx.roundRect) {
+              ctx.beginPath(); ctx.roundRect(48, 48, 984, 1254, 46); ctx.stroke();
+              ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2;
+              ctx.beginPath(); ctx.roundRect(66, 66, 948, 1218, 38); ctx.stroke();
+            } else {
+              ctx.strokeRect(48, 48, 984, 1254);
+            }
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = '800 32px Inter, system-ui, sans-serif';
+            ctx.fillText('ESCUCHA ERA · MODO SOLITARIO', 540, 146);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '900 54px Inter, system-ui, sans-serif';
+            ctx.fillText('🏆 RANKING DE JUGADORES', 540, 224);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 24px Inter, system-ui, sans-serif';
+            ctx.fillText('Los mejores récords globales · ' + __globalTopCache.length + ' registrados', 540, 272);
+
+            const myId = getOrCreatePlayerId();
+            let myEntry = __globalTopMyRank;
+            if (!myEntry) {
+              const iSelf = __globalTopCache.findIndex(function (r) { return r.playerId && r.playerId === myId; });
+              if (iSelf !== -1) myEntry = Object.assign({ rank: iSelf + 1 }, __globalTopCache[iSelf]);
+            }
+
+            function drawRankCard(y, rankNum, row, isSelf) {
+              ctx.fillStyle = isSelf ? 'rgba(56,189,248,0.18)' : 'rgba(255,255,255,0.06)';
+              ctx.strokeStyle = isSelf ? '#38bdf8' : (rankNum === 1 ? '#fbbf24' : 'rgba(255,255,255,0.16)');
+              ctx.lineWidth = isSelf ? 4 : (rankNum === 1 ? 3 : 2);
+              if (ctx.roundRect) {
+                ctx.beginPath(); ctx.roundRect(102, y, 876, 138, 26); ctx.fill(); ctx.stroke();
+              } else {
+                ctx.fillRect(102, y, 876, 138); ctx.strokeRect(102, y, 876, 138);
+              }
+              const badge = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : ('#' + rankNum)));
+              ctx.textAlign = 'left';
+              ctx.fillStyle = rankNum === 1 ? '#fde047' : (isSelf ? '#7dd3fc' : '#f4f4f5');
+              ctx.font = '900 40px Inter, system-ui, sans-serif';
+              ctx.fillText(badge, 138, y + 82);
+
+              const rawName = String(row.jugador || 'Jugador') + (isSelf ? ' (tú)' : '');
+              ctx.fillStyle = isSelf ? '#e0f2fe' : '#ffffff';
+              ctx.font = '800 34px Inter, system-ui, sans-serif';
+              ctx.fillText(rawName.slice(0, 20), 232, y + 58);
+
+              const ac = Number(row.aciertos || 0);
+              const disc = getCertifiedDiscForHits(ac);
+              const meta = [row.titulo ? String(row.titulo).trim() : '', disc ? (disc.icon + ' ' + disc.name) : '', ac + ' ac.'].filter(Boolean).join(' · ');
+              ctx.fillStyle = '#cbd5e1';
+              ctx.font = '600 22px Inter, system-ui, sans-serif';
+              ctx.fillText(meta.slice(0, 38), 232, y + 102);
+
+              ctx.textAlign = 'right';
+              ctx.fillStyle = '#fbbf24';
+              ctx.font = '900 36px Inter, system-ui, sans-serif';
+              ctx.fillText(Number(row.puntos || 0).toLocaleString('es-MX'), 944, y + 66);
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = '700 20px Inter, system-ui, sans-serif';
+              ctx.fillText('pts', 944, y + 98);
+            }
+
+            let curY = 330;
+            const top3 = __globalTopCache.slice(0, 3);
+            top3.forEach(function (row, idx) {
+              const isSelf = (myEntry && myEntry.rank === idx + 1) || (row.playerId && row.playerId === myId);
+              drawRankCard(curY, idx + 1, row, isSelf);
+              curY += 164;
+            });
+
+            if (myEntry && myEntry.rank > 3) {
+              ctx.textAlign = 'center';
+              ctx.fillStyle = '#64748b';
+              ctx.font = '800 34px Inter, system-ui, sans-serif';
+              ctx.fillText('•  •  •', 540, curY + 26);
+              curY += 54;
+              drawRankCard(curY, myEntry.rank, myEntry, true);
+            }
+
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#f4f4f5';
+            ctx.font = '700 32px Inter, system-ui, sans-serif';
+            ctx.fillText('¿Puedes entrar al Top 3?', 540, 1094);
+            ctx.fillStyle = 'rgba(255,255,255,0.06)';
+            ctx.strokeStyle = 'rgba(251,191,36,0.5)'; ctx.lineWidth = 2;
+            if (ctx.roundRect) {
+              ctx.beginPath(); ctx.roundRect(114, 1134, 852, 72, 36); ctx.fill(); ctx.stroke();
+            }
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '700 26px Inter, system-ui, sans-serif';
+            ctx.fillText('antonsimal.github.io/Escucha-Era/', 540, 1179);
+
+            const _d = new Date();
+            const dateStr = String(_d.getDate()).padStart(2, '0') + '/' + String(_d.getMonth() + 1).padStart(2, '0') + '/' + _d.getFullYear();
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '600 21px Inter, system-ui, sans-serif';
+            ctx.fillText('Ranking al ' + dateStr, 540, 1252);
+
+            canvas.toBlob(function (blob) { resolve(blob); }, 'image/png');
+          } catch (e) {
+            resolve(null);
+          }
+        });
+      }
+
+      async function shareRankingImage() {
+        const blob = await generateRankingCardBlob();
+        const text = '🏆 ¡Mira el Ranking de Jugadores de Escucha Era! ¿Puedes superar el Top 3? 👉 https://antonsimal.github.io/Escucha-Era/';
+        if (blob) {
+          let file = null;
+          try { file = new File([blob], 'escucha-era-ranking.png', { type: 'image/png' }); } catch (e) {}
+          if (file && navigator.share) {
+            try {
+              if (!navigator.canShare || navigator.canShare({ files: [file] })) {
+                await navigator.share({ files: [file], title: 'Escucha Era — Ranking de jugadores', text: text });
+                return;
+              }
+            } catch (e) {
+              if (e && e.name === 'AbortError') return;
+            }
+          }
+          if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+            try {
+              await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+              showToast('Imagen del ranking copiada.', 'success');
+              return;
+            } catch (e) {}
+          }
+          try {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'escucha-era-ranking.png';
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 3000);
+            showToast('Imagen del ranking descargada.', 'success');
+            return;
+          } catch (e) {}
+        }
+        try {
+          await navigator.clipboard.writeText(text);
+          showToast('Enlace del ranking copiado.', 'success');
+        } catch (e) {}
+      }
+
+      const _shareRankBtn = document.getElementById('shareRankingBtn');
+      if (_shareRankBtn) {
+        _shareRankBtn.addEventListener('click', shareRankingImage);
+      }
+
       function loadGlobalSoloTop() {
         try {
           if (!navigator.onLine) return;
-          fetch(SCORES_API_URL + '?action=solo_top')
+          fetch(SCORES_API_URL + '?action=solo_top&playerId=' + encodeURIComponent(getOrCreatePlayerId()))
             .then(function (r) { return r.json(); })
             .then(function (data) {
               if (!data || !data.ok || !Array.isArray(data.top) || data.top.length === 0) return;
               __globalTopCache = data.top.slice(0, 100);
+              __globalTopMyRank = data.myRank || null;
               renderGlobalSoloTop();
             })
             .catch(function () {});
