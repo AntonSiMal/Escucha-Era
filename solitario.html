@@ -621,7 +621,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.011409</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.011422</p>
     </footer>
 
   </main>
@@ -2151,13 +2151,53 @@
         _shareRankBtn.addEventListener('click', shareRankingImage);
       }
 
+      let __didSyncLocalBestRecord = false;
+      function syncLocalBestRecordIfHigher(remoteEntry) {
+        try {
+          if (__didSyncLocalBestRecord || !navigator.onLine) return false;
+          const rec = loadRecord() || {};
+          const localPts = Number(rec.bestScore || 0);
+          const localHits = Number(rec.bestHits || 0);
+          const localStreak = Number(rec.bestStreak || 0);
+          if (localPts <= 0 && localHits <= 0) return false;
+
+          const remotePts = remoteEntry ? Number(remoteEntry.puntos || 0) : -1;
+          const remoteHits = remoteEntry ? Number(remoteEntry.aciertos || 0) : -1;
+          const isHigher = !remoteEntry || localPts > remotePts || (localPts === remotePts && localHits > remoteHits);
+          if (!isHigher) return false;
+
+          __didSyncLocalBestRecord = true;
+          const cleanTitle = (rec.bestTitle && rec.bestTitle !== 'Sin título aún') ? String(rec.bestTitle).trim() : '';
+          const payload = {
+            action: 'solo_record',
+            fecha: getLocalDateKey(),
+            playerId: getOrCreatePlayerId(),
+            jugador: playerName || (rec.lastRun && rec.lastRun.name) || 'Jugador',
+            aciertos: localHits,
+            racha: localStreak,
+            puntos: localPts,
+            titulo: cleanTitle
+          };
+          fetch(SCORES_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          }).then(function () {
+            setTimeout(loadGlobalSoloTop, 1500);
+          }).catch(function () {});
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
       function loadGlobalSoloTop() {
         try {
           if (!navigator.onLine) return;
           fetch(SCORES_API_URL + '?action=solo_top&playerId=' + encodeURIComponent(getOrCreatePlayerId()))
             .then(function (r) { return r.json(); })
             .then(function (data) {
-              if (!data || !data.ok || !Array.isArray(data.top) || data.top.length === 0) return;
+              if (!data || !data.ok || !Array.isArray(data.top)) return;
               // Keep only the single best record per player (by playerId, fallback to normalized name)
               const bestByPlayer = new Map();
               data.top.forEach(function (r) {
@@ -2176,7 +2216,9 @@
               const myIdx = deduped.findIndex(function (r) { return r.playerId && r.playerId === myPid; });
               window.__globalTopTotal = Number(data.total || deduped.length);
               __globalTopMyRank = myIdx >= 0 ? Object.assign({ rank: myIdx + 1 }, deduped[myIdx]) : (data.myRank || null);
-              renderGlobalSoloTop();
+              // Auto-sync any higher local record played before the global ranking existed
+              syncLocalBestRecordIfHigher(__globalTopMyRank);
+              if (__globalTopCache.length > 0) renderGlobalSoloTop();
             })
             .catch(function () {});
         } catch (e) {}
