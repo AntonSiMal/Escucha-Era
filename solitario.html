@@ -621,7 +621,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.011402</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.011409</p>
     </footer>
 
   </main>
@@ -1808,7 +1808,7 @@
       function buildRankingRowEl(rankNum, row, isSelf) {
         const aciertos = Number(row.aciertos || 0);
         const disc = getCertifiedDiscForHits(aciertos);
-        const medal = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : (rankNum + ' -')));
+        const medal = rankNum === 1 ? '🥇 1 -' : (rankNum === 2 ? '🥈 2 -' : (rankNum === 3 ? '🥉 3 -' : (rankNum + ' -')));
 
         const item = document.createElement('div');
         item.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border ' + (
@@ -2001,23 +2001,23 @@
               } else {
                 ctx.fillRect(102, y, 876, 138); ctx.strokeRect(102, y, 876, 138);
               }
-              const badge = rankNum === 1 ? '🥇' : (rankNum === 2 ? '🥈' : (rankNum === 3 ? '🥉' : ('#' + rankNum)));
+              const badge = rankNum === 1 ? '🥇 #1' : (rankNum === 2 ? '🥈 #2' : (rankNum === 3 ? '🥉 #3' : ('#' + rankNum)));
               ctx.textAlign = 'left';
               ctx.fillStyle = rankNum === 1 ? '#fde047' : (isSelf ? '#7dd3fc' : '#f4f4f5');
-              ctx.font = '900 40px Inter, system-ui, sans-serif';
-              ctx.fillText(badge, 138, y + 82);
+              ctx.font = '900 34px Inter, system-ui, sans-serif';
+              ctx.fillText(badge, 132, y + 80);
 
               const rawName = String(row.jugador || 'Jugador') + (isSelf ? ' (tú)' : '');
               ctx.fillStyle = isSelf ? '#e0f2fe' : '#ffffff';
               ctx.font = '800 34px Inter, system-ui, sans-serif';
-              ctx.fillText(rawName.slice(0, 20), 232, y + 58);
+              ctx.fillText(rawName.slice(0, 19), 266, y + 58);
 
               const ac = Number(row.aciertos || 0);
               const disc = getCertifiedDiscForHits(ac);
               const meta = [row.titulo ? String(row.titulo).trim() : '', disc ? (disc.icon + ' ' + disc.name) : '', ac + ' ac.'].filter(Boolean).join(' · ');
               ctx.fillStyle = '#cbd5e1';
               ctx.font = '600 22px Inter, system-ui, sans-serif';
-              ctx.fillText(meta.slice(0, 38), 232, y + 102);
+              ctx.fillText(meta.slice(0, 36), 266, y + 102);
 
               ctx.textAlign = 'right';
               ctx.fillStyle = '#fbbf24';
