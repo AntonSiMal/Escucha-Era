@@ -462,13 +462,14 @@
     </section>
 
     <!-- 5. Option to play without physical cards -->
-    <section class="glass-panel rounded-2xl p-4 flex items-center justify-between gap-3 border border-amber-400/25">
+    <section class="rounded-2xl bg-gradient-to-br from-amber-950/60 via-zinc-900/95 to-zinc-950 p-4 flex items-center justify-between gap-3 border border-amber-400/45 shadow-xl shadow-black/50">
       <div class="min-w-0">
-        <p class="text-xs font-bold text-white">¿No tienes las tarjetas a la mano?</p>
-        <p class="text-[11px] text-zinc-400 mt-0.5">Juega con todo el catálogo directo en tu celular.</p>
+        <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-300">✨ Modo recomendado</p>
+        <p class="text-xs font-extrabold text-white mt-0.5">¿No tienes las tarjetas a la mano?</p>
+        <p class="text-[11px] text-zinc-300 mt-0.5">Juega con todo el catálogo directo en tu celular.</p>
       </div>
       <a href="https://antonsimal.github.io/Escucha-Era/digital.html"
-        class="min-h-[42px] px-4 rounded-xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-zinc-950 text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition">
+        class="min-h-[46px] px-4 rounded-xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.98] text-zinc-950 text-xs font-black inline-flex items-center gap-1.5 shrink-0 shadow-lg shadow-amber-500/35 ring-1 ring-yellow-200/70 transition">
         <i data-lucide="disc-3" class="w-4 h-4"></i>
         <span>Sin cartas</span>
       </a>
@@ -537,7 +538,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 26.12.311334</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.011124</p>
       <p class="text-center"><a href="./auditoria_videos.html" class="text-[11px] text-zinc-400 hover:text-amber-300 underline decoration-white/20">Auditar videos del catálogo (YouTube)</a></p>
     </footer>
 
@@ -613,27 +614,30 @@
       </p>
 
       <div class="mt-4 flex flex-col gap-2.5">
-        <button id="chooseCardsModeBtn" type="button"
-          class="w-full min-h-[56px] flex items-center gap-3 px-4 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 active:scale-[0.98] text-zinc-950 text-left transition shadow-lg shadow-amber-900/25">
-          <div class="w-9 h-9 rounded-xl bg-black/15 flex items-center justify-center shrink-0">
-            <i data-lucide="qr-code" class="w-5 h-5"></i>
-          </div>
-          <div class="min-w-0">
-            <p class="text-sm font-extrabold leading-tight">Con cartas</p>
-            <p class="text-[11px] font-medium text-zinc-900/80 leading-tight mt-0.5">Escanea los QR impresos</p>
-          </div>
-        </button>
-
         <a href="https://antonsimal.github.io/Escucha-Era/digital.html"
-          class="w-full min-h-[56px] flex items-center gap-3 px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] border border-emerald-400/40 text-white text-left transition">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center shrink-0">
-            <i data-lucide="smartphone" class="w-5 h-5 text-emerald-400"></i>
+          class="relative w-full min-h-[64px] flex items-center gap-3 px-4 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 active:scale-[0.98] text-zinc-950 text-left transition shadow-xl shadow-amber-500/35 ring-2 ring-yellow-200/75">
+          <div class="w-10 h-10 rounded-xl bg-black/15 flex items-center justify-center shrink-0">
+            <i data-lucide="smartphone" class="w-5 h-5"></i>
           </div>
-          <div class="min-w-0">
-            <p class="text-sm font-extrabold leading-tight text-emerald-300">Sin cartas</p>
-            <p class="text-[11px] text-zinc-400 leading-tight mt-0.5">Juega solo con el celular</p>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5">
+              <p class="text-[15px] font-black leading-tight">Sin cartas</p>
+              <span class="px-1.5 py-0.5 rounded-md bg-zinc-950/90 text-amber-300 text-[9px] font-extrabold uppercase tracking-wider">Recomendado</span>
+            </div>
+            <p class="text-[11px] font-semibold text-zinc-900/85 leading-tight mt-0.5">Multiplayer o Solitario directo en tu celular</p>
           </div>
         </a>
+
+        <button id="chooseCardsModeBtn" type="button"
+          class="w-full min-h-[54px] flex items-center gap-3 px-4 py-3 rounded-2xl bg-zinc-900 hover:bg-zinc-800 active:scale-[0.98] border border-white/15 text-zinc-100 text-left transition">
+          <div class="w-9 h-9 rounded-xl bg-zinc-800 border border-white/10 flex items-center justify-center shrink-0">
+            <i data-lucide="qr-code" class="w-5 h-5 text-zinc-300"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-sm font-bold leading-tight text-zinc-200">Con cartas</p>
+            <p class="text-[11px] text-zinc-400 leading-tight mt-0.5">Escanea los QR impresos</p>
+          </div>
+        </button>
       </div>
     </div>
   </div>
