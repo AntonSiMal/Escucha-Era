@@ -620,7 +620,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.010855</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.011037</p>
     </footer>
 
   </main>
@@ -2004,7 +2004,11 @@
             ctx.textAlign = 'center';
             ctx.fillStyle = '#f4f4f5';
             ctx.font = '700 32px Inter, system-ui, sans-serif';
-            ctx.fillText('¿Puedes entrar al Top 3?', 540, 1094);
+            let pngCta = '¿Puedes entrar al Top 3?';
+            if (myEntry && myEntry.rank === 1) pngCta = '👑 ¿Quién se atreve a bajarme del #1?';
+            else if (myEntry && myEntry.rank <= 3) pngCta = '🔥 ¿Tienes oído para sacarme del podio?';
+            else if (myEntry) pngCta = '😏 ¿Crees poder superar mi #' + myEntry.rank + '?';
+            ctx.fillText(pngCta, 540, 1094);
             ctx.fillStyle = 'rgba(255,255,255,0.06)';
             ctx.strokeStyle = 'rgba(251,191,36,0.5)'; ctx.lineWidth = 2;
             if (ctx.roundRect) {
@@ -2029,7 +2033,25 @@
 
       async function shareRankingImage() {
         const blob = await generateRankingCardBlob();
-        const text = '🏆 ¡Mira el Ranking de Jugadores de Escucha Era! ¿Puedes superar el Top 3? 👉 https://antonsimal.github.io/Escucha-Era/';
+        const myId = getOrCreatePlayerId();
+        let myEntry = __globalTopMyRank;
+        if (!myEntry) {
+          const iSelf = __globalTopCache.findIndex(function (r) { return r.playerId && r.playerId === myId; });
+          if (iSelf !== -1) myEntry = Object.assign({ rank: iSelf + 1 }, __globalTopCache[iSelf]);
+        }
+        let text = '🏆 ¡Mira el Ranking Global de Escucha Era! ¿Tienes oído para meterte al Top 3? 😏\n👉 Entra gratis (sin descargar nada): https://antonsimal.github.io/Escucha-Era/';
+        if (myEntry) {
+          const ptsTxt = Number(myEntry.puntos || 0).toLocaleString('es-MX');
+          const acTxt = Number(myEntry.aciertos || 0);
+          const who = (myEntry.jugador || playerName || 'Yo');
+          if (myEntry.rank === 1) {
+            text = '👑 ¡Soy el #1 en Escucha Era! (' + who + ' · ' + acTxt + ' aciertos · ' + ptsTxt + ' pts).\n¿Quién se atreve a quitarme la corona? 😏🔥\n👉 Pruébalo gratis: https://antonsimal.github.io/Escucha-Era/';
+          } else if (myEntry.rank <= 3) {
+            text = '🔥 ¡Ya estoy en el Top 3 (#' + myEntry.rank + ') de Escucha Era! (' + acTxt + ' aciertos · ' + ptsTxt + ' pts).\n¿Tienes oído para sacarme del podio? 😏\n👉 Juega gratis: https://antonsimal.github.io/Escucha-Era/';
+          } else {
+            text = '🎧 ¡Ya voy en el #' + myEntry.rank + ' del Ranking de Escucha Era! (' + acTxt + ' aciertos · ' + ptsTxt + ' pts).\n¿Crees que sabes más de música que yo? Intenta superarme 😏🔥\n👉 Juega gratis: https://antonsimal.github.io/Escucha-Era/';
+          }
+        }
         if (blob) {
           let file = null;
           try { file = new File([blob], 'escucha-era-ranking.png', { type: 'image/png' }); } catch (e) {}
