@@ -466,6 +466,7 @@
         <div class="flex flex-wrap items-center justify-center gap-1.5">
           <p id="endBestEraText" class="hidden text-xs font-bold text-amber-300 bg-zinc-900/80 border border-amber-400/25 rounded-xl px-3 py-1.5"></p>
           <span id="dailyStreakOverBadge" class="hidden inline-flex items-center gap-1 text-xs font-extrabold text-orange-200 bg-orange-500/15 border border-orange-400/35 rounded-xl px-3 py-1.5 tabular-nums"></span>
+          <span id="endRankBadge" class="hidden inline-flex items-center gap-1 text-xs font-extrabold text-sky-200 bg-sky-500/15 border border-sky-400/40 rounded-xl px-3 py-1.5 tabular-nums"></span>
         </div>
 
         <!-- Meta visible de "casi lo logras" hacia el siguiente disco certificado -->
@@ -620,7 +621,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.011316</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.011402</p>
     </footer>
 
   </main>
@@ -1770,7 +1771,7 @@
 
       function submitSoloRecord() {
         try {
-          if (!navigator.onLine || hits <= 0) return;
+          if (!navigator.onLine) return;
           const payload = {
             action: 'solo_record',
             fecha: getLocalDateKey(),
@@ -1857,12 +1858,26 @@
         const toggleBtn = document.getElementById('toggleFullTopBtn');
         if (!card || !listEl || __globalTopCache.length === 0) return;
 
+        function getLocalFallback109() {
+          const rec = loadRecord() || {};
+          return {
+            rank: 109,
+            isFallback109: true,
+            jugador: playerName || (rec.lastRun && rec.lastRun.name) || 'Jugador',
+            aciertos: Number(rec.bestHits || 0),
+            puntos: Number(rec.bestScore || 0),
+            titulo: '¡Dentro de los mejores 110! Sigue practicando'
+          };
+        }
+
         const myId = getOrCreatePlayerId();
         let myEntry = __globalTopMyRank;
         if (!myEntry) {
           const idxSelf = __globalTopCache.findIndex(function (r) { return r.playerId && r.playerId === myId; });
           if (idxSelf !== -1) {
             myEntry = Object.assign({ rank: idxSelf + 1 }, __globalTopCache[idxSelf]);
+          } else {
+            myEntry = getLocalFallback109();
           }
         }
 
@@ -1883,7 +1898,25 @@
           listEl.appendChild(buildRankingRowEl(myEntry.rank, myEntry, true));
         }
 
-        if (cntEl) cntEl.textContent = __globalTopCache.length + (__globalTopCache.length === 1 ? ' jugador' : ' jugadores');
+        const totalPlayers = Math.max(__globalTopCache.length, Number(window.__globalTopTotal || 0));
+        if (cntEl) {
+          cntEl.textContent = (myEntry && myEntry.isFallback109)
+            ? 'Tu lugar: #109 · ¡Dentro de los mejores 110!'
+            : (myEntry
+              ? ('Tu lugar: #' + myEntry.rank + ' de ' + totalPlayers)
+              : (totalPlayers + (totalPlayers === 1 ? ' jugador' : ' jugadores')));
+        }
+        const _endRank = document.getElementById('endRankBadge');
+        if (_endRank) {
+          if (myEntry) {
+            _endRank.textContent = myEntry.isFallback109
+              ? '🔥 #109 · ¡Dentro de los mejores 110! Sigue jugando'
+              : ('🏆 #' + myEntry.rank + ' de ' + totalPlayers);
+            _endRank.classList.remove('hidden');
+          } else {
+            _endRank.classList.add('hidden');
+          }
+        }
         if (toggleBtn) {
           if (__globalTopCache.length > 3) {
             toggleBtn.classList.remove('hidden');
@@ -1946,6 +1979,17 @@
             if (!myEntry) {
               const iSelf = __globalTopCache.findIndex(function (r) { return r.playerId && r.playerId === myId; });
               if (iSelf !== -1) myEntry = Object.assign({ rank: iSelf + 1 }, __globalTopCache[iSelf]);
+              else {
+                const _rc = loadRecord() || {};
+                myEntry = {
+                  rank: 109,
+                  isFallback109: true,
+                  jugador: playerName || (_rc.lastRun && _rc.lastRun.name) || 'Jugador',
+                  aciertos: Number(_rc.bestHits || 0),
+                  puntos: Number(_rc.bestScore || 0),
+                  titulo: '¡Dentro de los mejores 110! Sigue practicando'
+                };
+              }
             }
 
             function drawRankCard(y, rankNum, row, isSelf) {
@@ -2007,6 +2051,7 @@
             let pngCta = '¿Puedes entrar al Top 3?';
             if (myEntry && myEntry.rank === 1) pngCta = '👑 ¿Quién se atreve a bajarme del #1?';
             else if (myEntry && myEntry.rank <= 3) pngCta = '🔥 ¿Tienes oído para sacarme del podio?';
+            else if (myEntry && myEntry.isFallback109) pngCta = '🎧 ¿Crees saber más de música? ¡Supérame en el Top 110!';
             else if (myEntry) pngCta = '😏 ¿Crees poder superar mi #' + myEntry.rank + '?';
             ctx.fillText(pngCta, 540, 1094);
             ctx.fillStyle = 'rgba(255,255,255,0.06)';
@@ -2038,6 +2083,17 @@
         if (!myEntry) {
           const iSelf = __globalTopCache.findIndex(function (r) { return r.playerId && r.playerId === myId; });
           if (iSelf !== -1) myEntry = Object.assign({ rank: iSelf + 1 }, __globalTopCache[iSelf]);
+          else {
+            const _rc = loadRecord() || {};
+            myEntry = {
+              rank: 109,
+              isFallback109: true,
+              jugador: playerName || (_rc.lastRun && _rc.lastRun.name) || 'Jugador',
+              aciertos: Number(_rc.bestHits || 0),
+              puntos: Number(_rc.bestScore || 0),
+              titulo: '¡Dentro de los mejores 110! Sigue practicando'
+            };
+          }
         }
         let text = '🏆 ¡Mira el Ranking Global de Escucha Era! ¿Tienes oído para meterte al Top 3? 😏\n👉 Entra gratis (sin descargar nada): https://antonsimal.github.io/Escucha-Era/';
         if (myEntry) {
@@ -2048,6 +2104,8 @@
             text = '👑 ¡Soy el #1 en Escucha Era! (' + who + ' · ' + acTxt + ' aciertos · ' + ptsTxt + ' pts).\n¿Quién se atreve a quitarme la corona? 😏🔥\n👉 Pruébalo gratis: https://antonsimal.github.io/Escucha-Era/';
           } else if (myEntry.rank <= 3) {
             text = '🔥 ¡Ya estoy en el Top 3 (#' + myEntry.rank + ') de Escucha Era! (' + acTxt + ' aciertos · ' + ptsTxt + ' pts).\n¿Tienes oído para sacarme del podio? 😏\n👉 Juega gratis: https://antonsimal.github.io/Escucha-Era/';
+          } else if (myEntry.isFallback109) {
+            text = '🔥 ¡Ya estoy en el #109 — dentro de los mejores 110 de Escucha Era! (' + acTxt + ' aciertos · ' + ptsTxt + ' pts).\n¿Te crees muy melómano? Te reto a superar mi lugar y entrar al Top 100 antes que yo 😏🎧\n👉 Juega gratis (sin descargar nada): https://antonsimal.github.io/Escucha-Era/';
           } else {
             text = '🎧 ¡Ya voy en el #' + myEntry.rank + ' del Ranking de Escucha Era! (' + acTxt + ' aciertos · ' + ptsTxt + ' pts).\n¿Crees que sabes más de música que yo? Intenta superarme 😏🔥\n👉 Juega gratis: https://antonsimal.github.io/Escucha-Era/';
           }
@@ -2116,6 +2174,7 @@
               __globalTopCache = deduped.slice(0, 100);
               const myPid = getOrCreatePlayerId();
               const myIdx = deduped.findIndex(function (r) { return r.playerId && r.playerId === myPid; });
+              window.__globalTopTotal = Number(data.total || deduped.length);
               __globalTopMyRank = myIdx >= 0 ? Object.assign({ rank: myIdx + 1 }, deduped[myIdx]) : (data.myRank || null);
               renderGlobalSoloTop();
             })
