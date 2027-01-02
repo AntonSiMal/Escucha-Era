@@ -421,7 +421,7 @@
         </div>
         <div id="gameSettingsWarning" class="hidden px-2.5 py-1.5 rounded-lg bg-red-950/80 border border-red-500/40 text-[11px] font-bold text-red-200 text-center"></div>
                 <div class="w-full h-2 rounded-full bg-zinc-900 overflow-hidden">
-          <div id="soloProgressFill" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-[width] duration-300" style="width: 10%;"></div>
+          <div id="soloProgressFill" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-[width] duration-300" style="width: 0%;"></div>
         </div>
         <div id="liveRoomWinnerBanner" class="hidden px-2.5 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/45 text-[11px] font-extrabold text-emerald-200 text-center"></div>
         <div id="liveRoomBoard" class="hidden pt-1 border-t border-white/10 space-y-1">
@@ -664,7 +664,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.010312</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.020014</p>
     </footer>
 
   </main>
@@ -1837,7 +1837,7 @@
 
           const player = players[currentPlayerIdx];
           turnPlayerName.textContent = player.name;
-          turnProgressBadge.textContent = player.timeline.length + ' / ' + targetCards;
+          turnProgressBadge.textContent = getEarnedHits(player) + ' / ' + targetCards;
           deckRemainingText.textContent = String(getTotalUnseenInPool());
           updateSettingsWarningBadges();
           renderScoreboard();
@@ -1901,10 +1901,14 @@
         beginTurn(false);
       }
 
+      function getEarnedHits(player) {
+        return (player && Array.isArray(player.timeline)) ? Math.max(0, player.timeline.length - 1) : 0;
+      }
+
       function renderScoreboard() {
         const p = players[0];
         if (!p) return;
-        const pct = Math.min(100, Math.round((p.timeline.length / targetCards) * 100));
+        const pct = Math.min(100, Math.round((getEarnedHits(p) / targetCards) * 100));
         if (soloProgressFill) soloProgressFill.style.width = pct + '%';
         if (soloStatsLabel) soloStatsLabel.textContent = 'Intentos: ' + totalAttempts + ' · Fallos: ' + totalMisses;
         if (soloGoalLabel) soloGoalLabel.textContent = 'Meta: ' + targetCards + ' cartas';
@@ -1941,7 +1945,7 @@
 
         const player = players[currentPlayerIdx];
         turnPlayerName.textContent = player.name;
-        turnProgressBadge.textContent = player.timeline.length + ' / ' + targetCards;
+        turnProgressBadge.textContent = getEarnedHits(player) + ' / ' + targetCards;
 
         revealBox.classList.add('hidden');
         if (nextTurnCallout) nextTurnCallout.classList.add('hidden');
@@ -2094,7 +2098,7 @@
             nextTurnCallout.classList.add('hidden');
           }
         }
-        turnProgressBadge.textContent = player.timeline.length + ' / ' + targetCards;
+        turnProgressBadge.textContent = getEarnedHits(player) + ' / ' + targetCards;
 
         resolveRevealedMetadata(activeCard);
         renderScoreboard();
@@ -2102,18 +2106,18 @@
         refreshIcons();
 
         saveActiveGameState();
-        syncMultiplayerScore(player.timeline.length >= targetCards);
-        if (deck.length > 0 && player.timeline.length < targetCards) {
+        syncMultiplayerScore(getEarnedHits(player) >= targetCards);
+        if (deck.length > 0 && getEarnedHits(player) < targetCards) {
           const nextPick = deck[secureRandomInt(deck.length)];
           if (nextPick && nextPick.id) preloadNextSongBuffer(nextPick.id);
         }
-        if (isCorrect && player.timeline.length >= targetCards) {
+        if (isCorrect && getEarnedHits(player) >= targetCards) {
           showWinner(player);
         }
       }
 
       function getLeaderPlayer() {
-        return players.slice().sort(function (a, b) { return b.timeline.length - a.timeline.length; })[0];
+        return players.slice().sort(function (a, b) { return getEarnedHits(b) - getEarnedHits(a); })[0];
       }
 
       let winnerYtPlayer = null;
@@ -2168,7 +2172,7 @@
         gameView.classList.add('hidden');
         winnerView.classList.remove('hidden');
         updateSettingsWarningBadges();
-        const didWin = winner.timeline.length >= targetCards;
+        const didWin = getEarnedHits(winner) >= targetCards;
         const winTitleLabel = winnerView.querySelector('p.uppercase');
         const champCard = document.getElementById('winnerMusicCard');
         const champBox = document.getElementById('winnerYtBox');
@@ -2177,13 +2181,13 @@
           if (champCard) champCard.classList.remove('hidden');
           if (champBox) champBox.classList.remove('hidden');
           playChampionSong();
-          winnerSubtitleText.textContent = 'Completó ' + winner.timeline.length + ' cartas correctas en su línea de tiempo';
+          winnerSubtitleText.textContent = 'Completó ' + getEarnedHits(winner) + ' cartas correctas en su línea de tiempo';
         } else {
           if (winTitleLabel) winTitleLabel.textContent = 'Fin de tu mazo';
           if (champCard) champCard.classList.add('hidden');
           if (champBox) champBox.classList.add('hidden');
           stopChampionSong();
-          winnerSubtitleText.textContent = 'Se agotaron tus cartas disponibles (' + winner.timeline.length + '/' + targetCards + ' correctas)';
+          winnerSubtitleText.textContent = 'Se agotaron tus cartas disponibles (' + getEarnedHits(winner) + '/' + targetCards + ' correctas)';
         }
         winnerNameText.textContent = winner.name;
 
@@ -2739,7 +2743,7 @@
             turno: seatSelect ? (parseInt(seatSelect.value, 10) || 1) : 1,
             jugador: soloName || players[0].name || 'Jugador',
             playerId: getOrCreatePlayerId(),
-            cartas: players[0].timeline.length,
+            cartas: getEarnedHits(players[0]),
             intentos: totalAttempts,
             fallos: totalMisses,
             gano: !!won
@@ -2764,20 +2768,42 @@
         }
         wrap.classList.remove('hidden');
         listEl.innerHTML = '';
+        const myPid = getOrCreatePlayerId();
         let winnerName = '';
-        list.forEach(function (pl, idx) {
-          if (pl.gano && !winnerName) winnerName = pl.jugador;
+        let winnerPid = '';
+        const sortedList = list.slice().sort(function (a, b) {
+          return (Number(b.cartas || 0) - Number(a.cartas || 0)) || (Number(a.fallos || 0) - Number(b.fallos || 0));
+        });
+        sortedList.forEach(function (pl, idx) {
+          const plWon = (pl.gano === true || String(pl.gano || '').toUpperCase() === 'SI' || String(pl.gano || '').toLowerCase() === 'true' || Number(pl.cartas || 0) >= targetCards);
+          if (plWon && !winnerName) {
+            winnerName = pl.jugador || 'Jugador';
+            winnerPid = pl.playerId || '';
+          }
           const pill = document.createElement('span');
           const medal = idx === 0 ? '🥇 ' : (idx === 1 ? '🥈 ' : (idx === 2 ? '🥉 ' : (idx + 1) + '. '));
           pill.className = 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ' +
-            (pl.gano ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-zinc-900/90 border-white/10 text-zinc-200');
-          pill.textContent = medal + pl.jugador + ' (T' + pl.turno + ') · ' + pl.cartas + '/' + targetCards;
+            (plWon ? 'bg-emerald-500/20 border-emerald-400/50 text-emerald-200' : 'bg-zinc-900/90 border-white/10 text-zinc-200');
+          pill.textContent = medal + (pl.jugador || 'Jugador') + ' (T' + pl.turno + ') · ' + Number(pl.cartas || 0) + '/' + targetCards;
           listEl.appendChild(pill);
         });
         if (winBanner) {
           if (winnerName) {
-            winBanner.textContent = '🏆 ¡' + winnerName + ' ganó la sala ' + activeRoomCode + '!';
+            winBanner.textContent = '🏆 ¡' + winnerName + ' ganó la sala ' + activeRoomCode + '! Sigue por el podio.';
             winBanner.classList.remove('hidden');
+            const announceKey = activeRoomCode + ':' + (winnerPid || winnerName);
+            if (!window.__announcedRoomWinners) window.__announcedRoomWinners = new Set();
+            if (!window.__announcedRoomWinners.has(announceKey) && (!winnerPid || winnerPid !== myPid)) {
+              window.__announcedRoomWinners.add(announceKey);
+              showToast('🏆 ¡' + winnerName + ' ganó la sala ' + activeRoomCode + '! Puedes seguir por el 2.º/3.º lugar.', 'success');
+              if (!document.hidden && 'speechSynthesis' in window) {
+                try {
+                  const u = new SpeechSynthesisUtterance('¡' + winnerName + ' ganó la sala! Puedes seguir jugando por el podio.');
+                  u.lang = 'es-MX';
+                  window.speechSynthesis.speak(u);
+                } catch (e) {}
+              }
+            }
           } else {
             winBanner.classList.add('hidden');
           }
@@ -2792,8 +2818,9 @@
           fetch(url)
             .then(function (r) { return r.json(); })
             .then(function (data) {
-              if (data && data.ok && Array.isArray(data.jugadores)) {
-                renderLiveRoomBoard(data.jugadores);
+              const list = Array.isArray(data && data.jugadores) ? data.jugadores : (Array.isArray(data && data.players) ? data.players : null);
+              if (data && data.ok && list) {
+                renderLiveRoomBoard(list);
               }
             })
             .catch(function () {});
@@ -2881,7 +2908,7 @@
       nextTurnBtn.addEventListener('click', function () {
         stopYouTubeVideo();
         const current = players[currentPlayerIdx];
-        if (current.timeline.length >= targetCards) {
+        if (getEarnedHits(current) >= targetCards) {
           showWinner(current);
           return;
         }
@@ -2918,7 +2945,7 @@
       function buildWinShareText() {
         const w = lastWinnerObj;
         const who = (w && w.name) ? w.name : '¡Gané';
-        const cardsWon = (w && w.timeline) ? w.timeline.length : targetCards;
+        const cardsWon = (w && w.timeline) ? getEarnedHits(w) : targetCards;
         const didWin = cardsWon >= targetCards;
         const rivalsTxt = getRivalsText();
         if (didWin) {
@@ -2937,7 +2964,7 @@
           try {
             const w = lastWinnerObj;
             const who = (w && w.name) ? w.name : 'Campeón';
-            const cardsWon = (w && w.timeline) ? w.timeline.length : targetCards;
+            const cardsWon = (w && w.timeline) ? getEarnedHits(w) : targetCards;
             const didWin = cardsWon >= targetCards;
             const rivalsTxt = getRivalsText();
 
@@ -3339,7 +3366,7 @@
           timelineStickyBar.classList.add('hidden');
           return;
         }
-        const count = players[currentPlayerIdx].timeline.length;
+        const count = getEarnedHits(players[currentPlayerIdx]);
         const pct = Math.min(100, Math.round((count / targetCards) * 100));
         stickyBarLabel.textContent = count + ' / ' + targetCards + ' cartas';
         stickyBarFill.style.width = pct + '%';
