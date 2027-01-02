@@ -273,6 +273,7 @@
             <button type="button" data-solo-region="MUNDIAL" class="solo-region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-amber-500 border-amber-400 text-zinc-950">MUNDIAL</button>
             <button type="button" data-solo-region="USA" class="solo-region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">USA</button>
             <button type="button" data-solo-region="LATINOAMÉRICA" class="solo-region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">LATINOAMÉRICA</button>
+            <button type="button" data-solo-region="EUROPA" class="solo-region-btn col-span-2 min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">EUROPA</button>
           </div>
         </div>
 
@@ -621,7 +622,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.012051</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.021028</p>
     </footer>
 
   </main>
@@ -734,7 +735,7 @@
         document.querySelectorAll('[data-usa-songs]').forEach(function (el) { el.textContent = '+' + usa; });
       })();
       const SOLO_REGIONS_KEY = 'escucha_era_solo_regions_v1';
-      const ALL_SOLO_REGIONS = ['MÉXICO', 'MUNDIAL', 'USA', 'LATINOAMÉRICA'];
+      const ALL_SOLO_REGIONS = ['MÉXICO', 'MUNDIAL', 'USA', 'LATINOAMÉRICA', 'EUROPA'];
       let soloSelectedRegions = new Set(['MÉXICO', 'MUNDIAL']);
       try {
         const savedRegs = JSON.parse(localStorage.getItem(SOLO_REGIONS_KEY) || 'null');
@@ -746,7 +747,7 @@
       function syncSoloRegionButtons() {
         document.querySelectorAll('.solo-region-btn').forEach(function (b) {
           const on = soloSelectedRegions.has(b.dataset.soloRegion);
-          b.className = 'solo-region-btn min-h-[40px] rounded-xl text-xs font-bold border transition ' + (
+          b.className = 'solo-region-btn ' + (b.dataset.soloRegion === 'EUROPA' ? 'col-span-2 ' : '') + 'min-h-[40px] rounded-xl text-xs font-bold border transition ' + (
             on ? 'bg-amber-500 border-amber-400 text-zinc-950' : 'bg-zinc-900 border-white/10 text-zinc-300'
           );
         });

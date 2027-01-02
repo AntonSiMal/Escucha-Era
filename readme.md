@@ -2,7 +2,7 @@
 
 *Escanea la tarjeta o entra sin cartas. Escucha la canción. Construye tu línea de tiempo.*
 
-**Escucha Era** es un **juego de mesa musical gratis en español (1960–2026)** estilo *adivina el año de la canción*, con **948 éxitos únicos** de **MÉXICO**, **MUNDIAL**, **USA** y **LATINOAMÉRICA**. Juega directo desde tu celular en **tres modos**: **Multiplayer sin cartas**, **Modo Solitario (Reto de Rachas)** o **Con cartas** (escáner QR imprimible).
+**Escucha Era** es un **juego de mesa musical gratis en español (1960–2026)** estilo *adivina el año de la canción*, con **1,509 éxitos únicos** de **MÉXICO**, **MUNDIAL**, **USA**, **LATINOAMÉRICA** y **EUROPA**. Juega directo desde tu celular en **tres modos**: **Multiplayer sin cartas**, **Modo Solitario (Reto de Rachas)** o **Con cartas** (escáner QR imprimible).
 
      
 
@@ -29,8 +29,8 @@ Al abrir la app (`index.html`), primero recomienda usar **Brave** (para evitar a
 | Característica | 🎲 Sin cartas (`digital.html`) | 🎧 Solitario (`solitario.html`) | 🃏 Con cartas (`index.html`) |
 | :--- | :--- | :--- | :--- |
 | **¿Necesitas imprimir?** | **No** (1 jugador por celular) | **No** (1 jugador) | Sí (tarjetas QR de `5 × 5 cm`) |
-| **Canciones disponibles** | **948 canciones** en `cards.js` | **948 canciones** en `cards.js` | Según las cartas impresas |
-| **Regiones** | `MÉXICO`, `MUNDIAL`, `USA`, `LATINOAMÉRICA` | `MÉXICO`, `MUNDIAL`, `USA`, `LATINOAMÉRICA` | Según el mazo físico |
+| **Canciones disponibles** | **1,509 canciones** en `cards.js` | **1,509 canciones** en `cards.js` | Según las cartas impresas |
+| **Regiones** | `MÉXICO`, `MUNDIAL`, `USA`, `LATINOAMÉRICA`, `EUROPA` | `MÉXICO`, `MUNDIAL`, `USA`, `LATINOAMÉRICA`, `EUROPA` | Según el mazo físico |
 | **Salas y marcador** | Código de sala de **5 caracteres** + marcador en vivo | Récord personal, racha diaria y **Ranking Top 100** | Dinámica física en mesa |
 | **Meta / objetivo** | `5`, `7` o `10` cartas | Supervivencia con discos de vinilo y récords | 10 cartas (regla clásica) |
 | **¿Usa cámara o flash?** | **No** | **No** | Solo cámara para leer QR |
@@ -67,7 +67,7 @@ flowchart LR
 - **Código de sala autocontenido:** usa alfabeto Base32 sin caracteres confusos (`0/O/1/I`) y suma de verificación para rechazar errores de dedo. Codifica regiones, eras, número de jugadores (`2–8`), meta (`5`, `7` o `10`) y semilla de mezcla para evitar canciones repetidas entre celulares.
 - **Unirse en un toque:** al validar la sala, bloquea los filtros del anfitrión y muestra botones directos por turno (`Turno 1`…`Turno N`) con anuncio de voz (`es-MX`).
 - **Marcador compartido en vivo:** sincronizado con **Google Sheets + Apps Script** mediante UUID anónimo; muestra aviso cuando alguien gana y permite a los demás continuar por el 2.º y 3.º lugar.
-- **Filtros por región (`2×2`) y era:** `MÉXICO` y `MUNDIAL` activos por defecto; `USA` y `LATINOAMÉRICA` activables con un toque.
+- **Filtros por región (`2×2`) y era:** `MÉXICO` y `MUNDIAL` activos por defecto; `USA`, `LATINOAMÉRICA` y `EUROPA` activables con un toque.
 - **Audio y recuperación:** `AudioContext` compartido compatible con iPhone/Safari, botón **Reproducir sonido**, **Adelantar +10 s**, pausa inmediata al elegir posición, sin spoiler de la siguiente canción en buffer y guardado automático de partida.
 
 ### Modo Solitario — Reto de Rachas (`solitario.html`)
@@ -92,30 +92,31 @@ flowchart LR
 
 ## 🎶 Catálogo actual (`cards.js`)
 
-El mazo digital reúne **948 canciones únicas** (`1960–2026`), sin duplicados por ID de YouTube ni por canción/artista:
+El mazo digital reúne **1,509 canciones únicas** (`1960–2026`), sin duplicados por ID de YouTube ni por canción/artista:
 
 ### Por región
 
 | Región | Canciones |
 | :--- | :---: |
+| **EUROPA** | 561 |
 | **MÉXICO** | 318 |
 | **USA** | 244 |
 | **LATINOAMÉRICA** | 207 |
 | **MUNDIAL** | 179 |
-| **Total** | **948** |
+| **Total** | **1,509** |
 
 ### Por era
 
 | Era | Canciones |
 | :--- | :---: |
-| **1960s** | 139 |
-| **1970s** | 123 |
-| **1980s** | 153 |
-| **1990s** | 160 |
-| **2000s** | 186 |
-| **2010s** | 102 |
-| **2020–2026** | 85 |
-| **Total** | **948** |
+| **1960s** | 238 |
+| **1970s** | 211 |
+| **1980s** | 258 |
+| **1990s** | 245 |
+| **2000s** | 247 |
+| **2010s** | 161 |
+| **2020–2026** | 149 |
+| **Total** | **1,509** |
 
 > Las tarjetas imprimibles con QR se encuentran en la carpeta `Tarjetas de Canciones/` del repositorio.
 
@@ -138,7 +139,7 @@ Escucha-Era/
 ├── index.html              # Selector de modo y escáner QR
 ├── digital.html            # Multiplayer sin cartas y salas de 5 caracteres
 ├── solitario.html          # Modo Solitario, rachas, discos y Ranking Top 100
-├── cards.js                # Catálogo único centralizado (948 canciones)
+├── cards.js                # Catálogo único centralizado (1,509 canciones)
 ├── auditoria_videos.html   # Herramienta para auditar enlaces de YouTube
 ├── sw.js                   # Service Worker PWA (network-first)
 ├── manifest.json           # Manifiesto PWA
@@ -154,7 +155,7 @@ Escucha-Era/
 
 - **¿Necesito instalar algo o registrarme?** No; funciona gratis directo en el navegador, sin cuentas ni registro, y puede instalarse como app (PWA).
 - **¿Cuántas personas pueden jugar?** Desde **1 jugador** en Solitario hasta **8 jugadores** en Multiplayer.
-- **¿Qué música incluye?** Éxitos de **MÉXICO**, **MUNDIAL**, **USA** y **LATINOAMÉRICA** entre **1960 y 2026**.
+- **¿Qué música incluye?** Éxitos de **MÉXICO**, **MUNDIAL**, **USA**, **LATINOAMÉRICA** y **EUROPA** entre **1960 y 2026**.
 
 ---
 

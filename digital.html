@@ -369,6 +369,7 @@
             <button type="button" data-region="MUNDIAL" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-amber-500 border-amber-400 text-zinc-950">MUNDIAL</button>
             <button type="button" data-region="USA" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">USA</button>
             <button type="button" data-region="LATINOAMÉRICA" class="region-btn min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">LATINOAMÉRICA</button>
+            <button type="button" data-region="EUROPA" class="region-btn col-span-2 min-h-[40px] rounded-xl text-xs font-bold border transition bg-zinc-900 border-white/10 text-zinc-300">EUROPA</button>
           </div>
         </div>
 
@@ -664,7 +665,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.020014</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.021028</p>
     </footer>
 
   </main>
@@ -820,7 +821,7 @@
       let totalAttempts = 0;
       let totalMisses = 0;
       let targetCards = 10;
-      const ALL_REGIONS = ['MÉXICO', 'MUNDIAL', 'USA', 'LATINOAMÉRICA'];
+      const ALL_REGIONS = ['MÉXICO', 'MUNDIAL', 'USA', 'LATINOAMÉRICA', 'EUROPA'];
       let selectedRegions = new Set(['MÉXICO', 'MUNDIAL']);
       let activeRoomSeed = null; // 5-bit random seed packed into 4-char room code
       let selectedEras = new Set(ALL_ERAS);
@@ -2332,18 +2333,19 @@
         const regMask = (opts.regions.has('MÉXICO') ? 1 : 0)
           | (opts.regions.has('MUNDIAL') ? 2 : 0)
           | (opts.regions.has('USA') ? 4 : 0)
-          | (opts.regions.has('LATINOAMÉRICA') ? 8 : 0);
+          | (opts.regions.has('LATINOAMÉRICA') ? 8 : 0)
+          | (opts.regions.has('EUROPA') ? 16 : 0);
         let eraMask = 0;
         ALL_ERAS.forEach(function (era, i) { if (opts.eras.has(era)) eraMask |= (1 << i); });
         const nVal = Math.max(0, Math.min(6, (opts.numPlayers || 4) - 2));
         let tIdx = ROOM_TARGETS.indexOf(opts.target);
         if (tIdx === -1) tIdx = 2;
-        const seedVal = (typeof opts.seed === 'number' ? opts.seed : secureRandomInt(16)) & 0xF;
-        let bits = (regMask & 0xF)
-          | ((eraMask & 0x7F) << 4)
-          | ((nVal & 0x7) << 11)
-          | ((tIdx & 0x3) << 14)
-          | ((seedVal & 0xF) << 16);
+        const seedVal = (typeof opts.seed === 'number' ? opts.seed : secureRandomInt(8)) & 0x7;
+        let bits = (regMask & 0x1F)
+          | ((eraMask & 0x7F) << 5)
+          | ((nVal & 0x7) << 12)
+          | ((tIdx & 0x3) << 15)
+          | ((seedVal & 0x7) << 17);
         const digits = [];
         let code = '';
         for (let i = 0; i < 4; i++) {
@@ -2370,17 +2372,18 @@
         for (let i = 3; i >= 0; i--) {
           bits = (bits << 5) | digits[i];
         }
-        const regMask = bits & 0xF;
-        const eraMask = (bits >>> 4) & 0x7F;
-        const nVal = (bits >>> 11) & 0x7;
-        const tIdx = (bits >>> 14) & 0x3;
-        const seed = (bits >>> 16) & 0xF;
+        const regMask = bits & 0x1F;
+        const eraMask = (bits >>> 5) & 0x7F;
+        const nVal = (bits >>> 12) & 0x7;
+        const tIdx = (bits >>> 15) & 0x3;
+        const seed = (bits >>> 17) & 0x7;
         if (regMask === 0 || eraMask === 0 || nVal > 6 || tIdx >= ROOM_TARGETS.length) return null;
         const regions = new Set();
         if (regMask & 1) regions.add('MÉXICO');
         if (regMask & 2) regions.add('MUNDIAL');
         if (regMask & 4) regions.add('USA');
         if (regMask & 8) regions.add('LATINOAMÉRICA');
+        if (regMask & 16) regions.add('EUROPA');
         const eras = new Set();
         ALL_ERAS.forEach(function (era, i) { if (eraMask & (1 << i)) eras.add(era); });
         return { code: clean, regions: regions, eras: eras, numPlayers: nVal + 2, target: ROOM_TARGETS[tIdx], seed: seed };
