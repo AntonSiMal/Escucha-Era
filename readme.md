@@ -4,15 +4,7 @@
 
 **Escucha Era** es un **juego de mesa musical gratis en español (1960–2026)** estilo *adivina el año de la canción*, con **948 éxitos únicos** de **MÉXICO**, **MUNDIAL**, **USA** y **LATINOAMÉRICA**. Juega directo desde tu celular en **tres modos**: **Multiplayer sin cartas**, **Modo Solitario (Reto de Rachas)** o **Con cartas** (escáner QR imprimible).
 
-&lt;p align=&quot;center&quot;&gt;
-  &lt;img src=&quot;https://img.shields.io/badge/Estado-Activo-10b981?style=for-the-badge&quot; alt=&quot;Estado: Activo&quot; /&gt;&amp;nbsp;
-  &lt;img src=&quot;https://img.shields.io/badge/Canciones-948-f59e0b?style=for-the-badge&quot; alt=&quot;Canciones: 948&quot; /&gt;&amp;nbsp;
-  &lt;img src=&quot;https://img.shields.io/badge/Eras-1960--2026-6366f1?style=for-the-badge&quot; alt=&quot;Eras: 1960-2026&quot; /&gt;
-  &lt;br /&gt;
-  &lt;img src=&quot;https://img.shields.io/badge/Jugadores-1--8-0ea5e9?style=for-the-badge&quot; alt=&quot;Jugadores: 1-8&quot; /&gt;&amp;nbsp;
-  &lt;img src=&quot;https://img.shields.io/badge/PWA-Soportada-8b5cf6?style=for-the-badge&quot; alt=&quot;PWA: Soportada&quot; /&gt;&amp;nbsp;
-  &lt;img src=&quot;https://img.shields.io/badge/Idioma-Espanol-eab308?style=for-the-badge&quot; alt=&quot;Idioma: Español&quot; /&gt;
-&lt;/p&gt;
+     
 
 [🌐 App Principal](https://antonsimal.github.io/Escucha-Era/) | [🎲 Multiplayer](https://antonsimal.github.io/Escucha-Era/digital.html) | [🎧 Solitario](https://www.google.com/search?q=https%3A%2F%2Fantonsimal.github.io%2FEscucha-Era%2Fsolitario.html) | [💻 Repositorio GitHub](https://github.com/AntonSiMal/Escucha-Era)
 
