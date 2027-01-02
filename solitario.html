@@ -621,7 +621,7 @@
       </script>
 
       <!-- Versión -->
-      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.011422</p>
+      <p id="appVersionText" class="text-center text-[11px] font-mono text-zinc-400">v 27.01.012051</p>
     </footer>
 
   </main>
@@ -1851,6 +1851,28 @@
         return item;
       }
 
+      function findMyEntryInTop(list, myPid) {
+        if (!Array.isArray(list) || list.length === 0) return null;
+        // 1. Strict match by UUID (playerId)
+        if (myPid) {
+          const idxPid = list.findIndex(function (r) { return r.playerId && String(r.playerId) === String(myPid); });
+          if (idxPid !== -1) return Object.assign({ rank: idxPid + 1 }, list[idxPid]);
+        }
+        // 2. Fallback match when server omits playerId: normalized name + matching local best score/hits
+        const rec = loadRecord() || {};
+        const normName = String(playerName || (rec.lastRun && rec.lastRun.name) || '').trim().toLowerCase();
+        const localPts = Number(rec.bestScore || 0);
+        const localHits = Number(rec.bestHits || 0);
+        if (normName && (localPts > 0 || localHits > 0)) {
+          const idxMatch = list.findIndex(function (r) {
+            const rn = String(r.jugador || '').trim().toLowerCase();
+            return rn === normName && Number(r.puntos || 0) === localPts && Number(r.aciertos || 0) === localHits;
+          });
+          if (idxMatch !== -1) return Object.assign({ rank: idxMatch + 1 }, list[idxMatch]);
+        }
+        return null;
+      }
+
       function renderGlobalSoloTop() {
         const card = document.getElementById('globalSoloTopCard');
         const listEl = document.getElementById('globalSoloTopList');
@@ -1873,12 +1895,8 @@
         const myId = getOrCreatePlayerId();
         let myEntry = __globalTopMyRank;
         if (!myEntry) {
-          const idxSelf = __globalTopCache.findIndex(function (r) { return r.playerId && r.playerId === myId; });
-          if (idxSelf !== -1) {
-            myEntry = Object.assign({ rank: idxSelf + 1 }, __globalTopCache[idxSelf]);
-          } else {
-            myEntry = getLocalFallback109();
-          }
+          const found = findMyEntryInTop(__globalTopCache, myId);
+          myEntry = found || getLocalFallback109();
         }
 
         const maxShow = __globalTopExpanded ? __globalTopCache.length : Math.min(3, __globalTopCache.length);
@@ -1977,8 +1995,8 @@
             const myId = getOrCreatePlayerId();
             let myEntry = __globalTopMyRank;
             if (!myEntry) {
-              const iSelf = __globalTopCache.findIndex(function (r) { return r.playerId && r.playerId === myId; });
-              if (iSelf !== -1) myEntry = Object.assign({ rank: iSelf + 1 }, __globalTopCache[iSelf]);
+              const iFound = findMyEntryInTop(__globalTopCache, myId);
+              if (iFound) myEntry = iFound;
               else {
                 const _rc = loadRecord() || {};
                 myEntry = {
@@ -2081,8 +2099,8 @@
         const myId = getOrCreatePlayerId();
         let myEntry = __globalTopMyRank;
         if (!myEntry) {
-          const iSelf = __globalTopCache.findIndex(function (r) { return r.playerId && r.playerId === myId; });
-          if (iSelf !== -1) myEntry = Object.assign({ rank: iSelf + 1 }, __globalTopCache[iSelf]);
+          const iFound = findMyEntryInTop(__globalTopCache, myId);
+          if (iFound) myEntry = iFound;
           else {
             const _rc = loadRecord() || {};
             myEntry = {
@@ -2213,9 +2231,9 @@
               });
               __globalTopCache = deduped.slice(0, 100);
               const myPid = getOrCreatePlayerId();
-              const myIdx = deduped.findIndex(function (r) { return r.playerId && r.playerId === myPid; });
+              const myFound = findMyEntryInTop(deduped, myPid);
               window.__globalTopTotal = Number(data.total || deduped.length);
-              __globalTopMyRank = myIdx >= 0 ? Object.assign({ rank: myIdx + 1 }, deduped[myIdx]) : (data.myRank || null);
+              __globalTopMyRank = myFound || (data.myRank || null);
               // Auto-sync any higher local record played before the global ranking existed
               syncLocalBestRecordIfHigher(__globalTopMyRank);
               if (__globalTopCache.length > 0) renderGlobalSoloTop();
